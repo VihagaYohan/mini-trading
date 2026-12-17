@@ -1,0 +1,30 @@
+{
+  "name": "@sarwa/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design tokens generated from the OpenPencil design: CSS variables, Tailwind preset, React Native theme.",
+  "type": "module",
+  "exports": {
+    ".": "./generated/theme.ts",
+    "./css": "./generated/tokens.css",
+    "./tailwind-preset": "./generated/tailwind-preset.js"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node src/build.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@mini/config": "workspace:*",
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "style-dictionary": "^5.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

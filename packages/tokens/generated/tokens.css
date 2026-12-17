@@ -1,0 +1,148 @@
+/* Generated from the design by `pnpm tokens:sync`. Do not edit. */
+:root {
+  --mt-font-display: Fraunces, Amiri, serif;
+  --mt-font-body: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --mt-font-chart: Inter, 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --mt-color-bg-canvas: #f8f9f9;
+  --mt-color-bg-surface: #ffffff;
+  --mt-color-bg-surface-raised: #ffffff;
+  --mt-color-bg-overlay: #0a140a99;
+  --mt-color-text-primary: #0a140a;
+  --mt-color-text-secondary: #42584b;
+  --mt-color-text-muted: #607166;
+  --mt-color-text-inverse: #ffffff;
+  --mt-color-border-subtle: #e3eae5;
+  --mt-color-border-strong: #a5b6ab;
+  --mt-color-border-focus: #348054;
+  --mt-color-brand-primary: #07351a;
+  --mt-color-brand-primary-pressed: #04240f;
+  --mt-color-brand-on-primary: #f8f9f9;
+  --mt-color-price-up: #137942;
+  --mt-color-price-down: #bc303a;
+  --mt-color-price-neutral: #607166;
+  --mt-color-price-flash-up: #d9f7e3;
+  --mt-color-price-flash-down: #ffe2df;
+  --mt-color-status-success: #137942;
+  --mt-color-status-warning: #8b5809;
+  --mt-color-status-danger: #bc303a;
+  --mt-color-status-info: #265ca4;
+  --mt-color-chart-line: #14814b;
+  --mt-color-chart-area-top: #63d79866;
+  --mt-color-chart-area-bottom: #63d79800;
+  --mt-color-chart-grid: #e0e9e2;
+  --mt-color-chart-crosshair: #63796b;
+  --mt-color-star-active: #a96800;
+  --mt-color-star-inactive: #718478;
+  --mt-space-0: 0;
+  --mt-space-2: 2px;
+  --mt-space-4: 4px;
+  --mt-space-8: 8px;
+  --mt-space-12: 12px;
+  --mt-space-16: 16px;
+  --mt-space-20: 20px;
+  --mt-space-24: 24px;
+  --mt-space-32: 32px;
+  --mt-space-40: 40px;
+  --mt-space-48: 48px;
+  --mt-space-64: 64px;
+  --mt-radius-sm: 6px;
+  --mt-radius-md: 8px;
+  --mt-radius-lg: 16px;
+  --mt-radius-full: 999px;
+  --mt-motion-fast: 120ms;
+  --mt-motion-base: 200ms;
+  --mt-motion-slow: 320ms;
+  --mt-motion-reduced: 0ms;
+  --mt-font-size-display: 2.75rem;
+  --mt-font-size-title-lg: 2.25rem;
+  --mt-font-size-title-md: 1.5rem;
+  --mt-font-size-body-lg: 1.125rem;
+  --mt-font-size-body-md: 1rem;
+  --mt-font-size-label: 0.875rem;
+  --mt-font-size-caption: 0.75rem;
+  --mt-font-size-mono-price: 1rem;
+  --mt-elevation-0: 0;
+  --mt-elevation-1: 1;
+  --mt-elevation-2: 2;
+  --mt-elevation-3: 3;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --mt-color-bg-canvas: #0a140a;
+  --mt-color-bg-surface: #10241a;
+  --mt-color-bg-surface-raised: #193325;
+  --mt-color-bg-overlay: #00000099;
+  --mt-color-text-primary: #f5f9f3;
+  --mt-color-text-secondary: #c3d3c6;
+  --mt-color-text-muted: #9fb4a6;
+  --mt-color-text-inverse: #0a140a;
+  --mt-color-border-subtle: #284536;
+  --mt-color-border-strong: #55735e;
+  --mt-color-border-focus: #c5ff94;
+  --mt-color-brand-primary: #c5ff94;
+  --mt-color-brand-primary-pressed: #a4dd78;
+  --mt-color-brand-on-primary: #07351a;
+  --mt-color-price-up: #3ddc84;
+  --mt-color-price-down: #ff7777;
+  --mt-color-price-neutral: #a9baad;
+  --mt-color-price-flash-up: #174a31;
+  --mt-color-price-flash-down: #54262a;
+  --mt-color-status-success: #3ddc84;
+  --mt-color-status-warning: #ffc779;
+  --mt-color-status-danger: #ff7777;
+  --mt-color-status-info: #92c5ff;
+  --mt-color-chart-line: #3ddc84;
+  --mt-color-chart-area-top: #3ddc8455;
+  --mt-color-chart-area-bottom: #3ddc8400;
+  --mt-color-chart-grid: #284536;
+  --mt-color-chart-crosshair: #9fb4a6;
+  --mt-color-star-active: #ffd272;
+  --mt-color-star-inactive: #91aa99;
+  --mt-space-0: 0;
+  --mt-space-2: 2px;
+  --mt-space-4: 4px;
+  --mt-space-8: 8px;
+  --mt-space-12: 12px;
+  --mt-space-16: 16px;
+  --mt-space-20: 20px;
+  --mt-space-24: 24px;
+  --mt-space-32: 32px;
+  --mt-space-40: 40px;
+  --mt-space-48: 48px;
+  --mt-space-64: 64px;
+  --mt-radius-sm: 6px;
+  --mt-radius-md: 8px;
+  --mt-radius-lg: 16px;
+  --mt-radius-full: 999px;
+  --mt-motion-fast: 120ms;
+  --mt-motion-base: 200ms;
+  --mt-motion-slow: 320ms;
+  --mt-motion-reduced: 0ms;
+  --mt-font-size-display: 2.75rem;
+  --mt-font-size-title-lg: 2.25rem;
+  --mt-font-size-title-md: 1.5rem;
+  --mt-font-size-body-lg: 1.125rem;
+  --mt-font-size-body-md: 1rem;
+  --mt-font-size-label: 0.875rem;
+  --mt-font-size-caption: 0.75rem;
+  --mt-font-size-mono-price: 1rem;
+  --mt-elevation-0: 0;
+  --mt-elevation-1: 1;
+  --mt-elevation-2: 2;
+  --mt-elevation-3: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] {
+    --mt-motion-fast: var(--mt-motion-reduced);
+    --mt-motion-base: var(--mt-motion-reduced);
+    --mt-motion-slow: var(--mt-motion-reduced);
+  }
+}
