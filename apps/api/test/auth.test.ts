@@ -53,6 +53,11 @@ describe('Google ID tokens', () => {
   });
   it('reports a Google outage as unavailable, not as a wrong login', async () => {
     loadKeys.mockRejectedValueOnce(new Error('ENOTFOUND www.googleapis.com'));
+    await expect(verifier.verify('opaque')).rejects.toMatchObject({
+      name: 'Error',
+      cause: { message: 'ENOTFOUND www.googleapis.com' },
+    });
+    loadKeys.mockRejectedValueOnce(new Error('timeout'));
     await expect(verifier.verify('opaque')).rejects.toBeInstanceOf(UnavailableError);
   });
   it('rejects invalid configuration', () => {

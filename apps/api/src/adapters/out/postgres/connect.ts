@@ -16,6 +16,8 @@ export function connect(url: string, { instance, max = 10, statementTimeoutMs }:
     ...(instance ? { host: `/cloudsql/${instance}`, port: 5432 } : {}),
     max,
     connect_timeout: CONNECT_TIMEOUT_S,
+    // The default waits up to 20 s between attempts, long after the database is back.
+    backoff: (attempt) => Math.min(attempt * 0.25, 2),
     connection: statementTimeoutMs ? { statement_timeout: statementTimeoutMs } : {},
   });
 }

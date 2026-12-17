@@ -13,6 +13,7 @@ import { Auth } from './application/auth';
 import type { GoogleVerifier } from './application/ports/auth';
 import cors from '@fastify/cors';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { registerDeadline } from './adapters/in/http/deadline';
 import { registerErrorHandling, sendError } from './adapters/in/http/errors';
 import { registerStockRoutes } from './adapters/in/http/stocks.routes';
 import { registerQuotesSocket } from './adapters/in/ws/quotes.socket';
@@ -27,6 +28,9 @@ import type { Clock } from './application/ports/clock';
 import { StreamQuotes } from './application/stream-quotes';
 import type { Config } from './config';
 import { PriceModel } from './domain/price-model';
+
+/** Longer than one attempt to connect, shorter than the 10 s that clients wait. */
+const ACCOUNT_DEADLINE_MS = 8_000;
 
 /** Puts the layers together. Prices start to tick when the app is ready. */
 export async function buildApp(
@@ -71,12 +75,12 @@ export async function buildApp(
       clock,
       () => randomBytes(32).toString('base64url'),
     );
-    registerAuthRoutes(app, auth, config.CORS_ORIGINS);
-    registerWatchlistRoutes(
-      app,
-      new Watchlist(new PostgresWatchlist(db), clock, MAX_WATCHLIST_ITEMS),
-      sessions,
-    );
+    const watchlist = new Watchlist(new PostgresWatchlist(db), clock, MAX_WATCHLIST_ITEMS);
+    await app.register(async (scope) => {
+      registerDeadline(scope, ACCOUNT_DEADLINE_MS);
+      registerAuthRoutes(scope, auth, config.CORS_ORIGINS);
+      registerWatchlistRoutes(scope, watchlist, sessions);
+    });
   } else if (config.DATABASE_URL || config.GOOGLE_CLIENT_IDS) {
     app.log.warn('Accounts are off: they need both DATABASE_URL and GOOGLE_CLIENT_IDS');
   }

@@ -19,9 +19,12 @@ it('gives up on a database that accepts connections but never answers', async ()
   try {
     const headers = { authorization: 'Bearer anything' };
     const started = Date.now();
-    const response = await app.inject({ url: '/watchlist', headers });
-    expect(response.statusCode).toBe(500);
-    expect(Date.now() - started).toBeLessThan(8_000);
+    // More than the pool has connections, so most of them only wait for their turn.
+    const requests = Array.from({ length: 40 }, () => app.inject({ url: '/watchlist', headers }));
+    const statuses = (await Promise.all(requests)).map(({ statusCode }) => statusCode);
+    expect(statuses).toContain(503);
+    expect(statuses.filter((status) => status < 500)).toEqual([]);
+    expect(Date.now() - started).toBeLessThan(10_000);
 
     // A request that still waits must not keep the server from stopping.
     const waiting = app.inject({ url: '/watchlist', headers });
@@ -34,4 +37,4 @@ it('gives up on a database that accepts connections but never answers', async ()
     for (const socket of sockets) socket.destroy();
     silent.close();
   }
-}, 25_000);
+}, 30_000);

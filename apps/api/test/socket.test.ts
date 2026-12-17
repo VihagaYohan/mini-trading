@@ -108,7 +108,7 @@ describe('/ws', () => {
     app = await buildApp(config, systemClock);
     await app.listen({ host: '127.0.0.1', port: 0 });
     const [first] = [await connect(), await connect()];
-    expect(await (await connect()).closed).toBe(1013);
+    await expect(connect()).rejects.toThrow('503');
     expect((await app.inject('/health')).statusCode).toBe(200);
     first.socket.close();
     await first.closed;

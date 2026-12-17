@@ -9,6 +9,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { WebSocket } from 'ws';
 import { z } from 'zod';
+import { UnavailableError } from '../../../application/errors';
 import type { StreamQuotes } from '../../../application/stream-quotes';
 
 const MAX_MESSAGE_BYTES = 16 * 1024;
@@ -18,7 +19,6 @@ const HEARTBEAT_MS = 30_000;
 const CLOSE_TIMEOUT_MS = 2_000;
 
 const GOING_AWAY = 1001;
-const TRY_AGAIN_LATER = 1013;
 
 /** The contract drops invalid items silently, which suits apps. Here they are our own bug. */
 const outgoingSchema = z.union([
@@ -47,14 +47,15 @@ export async function registerQuotesSocket(
 
   // Inside a plugin, so that the websocket plugin is ready when the route is added.
   await app.register(async (scope) => {
-    scope.get('/ws', { websocket: true }, (socket, request) => {
+    // Before the upgrade: closing an open socket takes as long as the client wants.
+    const preValidation = async () => {
+      if (app.websocketServer.clients.size >= maxSockets) {
+        throw new UnavailableError('The limit of open sockets is reached');
+      }
+    };
+    scope.get('/ws', { websocket: true, preValidation }, (socket, request) => {
       const { log } = request;
       socket.on('error', (error) => log.warn(error, 'Socket error'));
-      if (app.websocketServer.clients.size > maxSockets) {
-        log.warn('Refusing a socket: the limit is reached');
-        socket.close(TRY_AGAIN_LATER, 'Too many connections');
-        return;
-      }
 
       const send = (message: ServerMessage) => {
         if (socket.readyState !== WebSocket.OPEN) return;
