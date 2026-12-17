@@ -105,5 +105,5 @@ export const Heading: Story = {
 };
 
 export const ReadAloud: Story = {
-  args: { tone: 'up', accessibilityLabel: 'Up 1.20 percent', children: '▲ +1.20%' },
+  args: { tone: 'up', ltr: true, accessibilityLabel: 'Up 1.20 percent', children: '▲ +1.20%' },
 };
