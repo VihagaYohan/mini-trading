@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { httpsUrlSchema } from './primitives';
 
-const LINK = /\[[^[\]]*\]\(([^\s()<>]+)\)/g;
+const LINK = /\[[^[\]]*\]\(([^\s()<>[\]]+)\)/g;
 
 /** The targets of every `[label](url)` link. The API checks them against the CMS allowlist. */
 export const linksOf = (markdown: string): string[] =>
@@ -11,6 +11,7 @@ export const linksOf = (markdown: string): string[] =>
 const FORBIDDEN = [
   { pattern: /<[a-z/!?]/i, message: 'HTML and <…> links are not supported' },
   { pattern: /!\[/, message: 'Images are not supported' },
+  { pattern: /\\/, message: 'Backslashes are not supported' },
 ];
 
 /** What is left once the links we understand are gone must not contain any other way to link. */

@@ -79,6 +79,8 @@ describe('rich text', () => {
     ['a host hidden by an escape', '[x](https://good.com\\@evil.com)'],
     ['a host hidden by an entity', '[x](https://evil.com&sol;@good.com)'],
     ['an entity in the path', '[x](https://good.com/&#x2e;)'],
+    ['a definition inside a target', '[foo](https://good.com/]:https://evil.com/)'],
+    ['a backslash escape', '[foo\\](https://good.com/x)'],
     ['an image', '![x](https://example.com/x.png)'],
     ['nothing', '  '],
   ])('rejects %s', (_case, markdown) => {
