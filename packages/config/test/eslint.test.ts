@@ -34,8 +34,25 @@ describe('ESLint presets', () => {
     expect(await ruleIds(config, 'a.tsx', component('  return <p />;'))).toEqual([]);
   });
 
+  it.each([
+    ['react', react],
+    ['react-native', reactNative],
+  ])('%s: treats *.config.js as a Node file', async (_name, config) => {
+    const code = `const path = require('node:path');\nmodule.exports = path.join(__dirname);\n`;
+    expect(await ruleIds(config, 'metro.config.js', code)).toEqual([]);
+  });
+
+  it('react-native: allows require for assets only', async () => {
+    const asset = `export const logo = require('./logo.png');\n`;
+    const code = `export const fs = require('./helper');\n`;
+    expect(await ruleIds(reactNative, 'a.js', asset)).toEqual([]);
+    expect(await ruleIds(reactNative, 'a.js', code)).toEqual([
+      '@typescript-eslint/no-require-imports',
+    ]);
+  });
+
   it('react-native: rejects DOM globals and react-dom', async () => {
-    const code = `import 'react-dom';\nwindow.alert('hi');\n`;
+    const code = `import 'react-dom/client';\nwindow.alert('hi');\n`;
     expect(await ruleIds(reactNative, 'a.ts', code)).toEqual([
       'no-restricted-imports',
       'no-restricted-globals',

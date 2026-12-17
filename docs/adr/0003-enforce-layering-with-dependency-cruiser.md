@@ -14,7 +14,7 @@ Use dependency-cruiser. The rules live in `packages/config/dependency-cruiser` a
 - apps never import apps, and packages never import apps;
 - `ui` never imports `core`, and uses `contracts` for types only;
 - `core` never imports React Native, Expo or `react-dom`;
-- `apps/api/src/domain` never imports Fastify, Drizzle, `pg` or the adapters.
+- `apps/api/src/domain` imports only itself (an allowlist, so new libraries are blocked by default), and `application` never imports `adapters`.
 
 Vitest runs the rules against small fixtures that break them, and against a linked and built workspace, so a rule that stops matching fails a test.
 

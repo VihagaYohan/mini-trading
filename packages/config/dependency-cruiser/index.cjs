@@ -59,18 +59,25 @@ module.exports = {
       from: { path: '^packages/core/' },
       to: {
         path: npm(
-          'react-native|react-native-[^/]+|@react-native[^/]*/[^/]+|expo|expo-[^/]+|react-dom',
+          'react-native|react-native-[^/]+|@react-native[^/]*/[^/]+|expo|expo-[^/]+|@expo/[^/]+|react-dom',
         ),
       },
     },
     {
       name: 'api-domain-is-pure',
-      comment: 'The domain layer knows no framework, database or adapter. Define a port instead.',
+      comment: 'The domain layer imports nothing but itself. Define a port in application instead.',
       severity: 'error',
-      from: { path: '^apps/api/src/domain/' },
-      to: {
-        path: `^apps/api/src/adapters/|${npm('fastify|@fastify/[^/]+|drizzle-orm|drizzle-kit|pg')}`,
-      },
+      // Tests need a test runner.
+      from: { path: '^apps/api/src/domain/', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^apps/api/src/domain/' },
+    },
+    {
+      name: 'api-application-not-to-adapters',
+      comment:
+        'Use cases depend on ports. Adapters implement them and main.ts wires them together.',
+      severity: 'error',
+      from: { path: '^apps/api/src/application/' },
+      to: { path: '^apps/api/src/adapters/' },
     },
   ],
   options: {

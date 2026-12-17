@@ -33,5 +33,11 @@ export function reactConfig(platformGlobals) {
         '@typescript-eslint/consistent-type-imports': 'error',
       },
     },
+    {
+      // Tool configs (Vite, Metro, Babel) run in Node, often as CommonJS.
+      files: ['**/*.config.{js,cjs,mjs,ts}'],
+      languageOptions: { globals: globals.node },
+      rules: { '@typescript-eslint/no-require-imports': 'off' },
+    },
   ];
 }

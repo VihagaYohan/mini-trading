@@ -58,6 +58,7 @@ describe('layering rules', () => {
   it('keeps core free of React Native, Expo and the DOM renderer', () => {
     expect(violationsOf('core-stays-platform-neutral')).toEqual([
       'packages/core/src/bad-dom.ts -> react-dom/client',
+      'packages/core/src/bad-native.ts -> @expo/vector-icons',
       'packages/core/src/bad-native.ts -> @react-native-async-storage/async-storage',
       'packages/core/src/bad-native.ts -> expo-secure-store',
       'packages/core/src/bad-native.ts -> react-native',
@@ -65,13 +66,21 @@ describe('layering rules', () => {
     ]);
   });
 
-  it('keeps the API domain free of frameworks, the database and adapters', () => {
+  it('lets the API domain import only itself', () => {
     expect(violationsOf('api-domain-is-pure')).toEqual([
       'apps/api/src/domain/bad-imports.ts -> @fastify/cors',
       'apps/api/src/domain/bad-imports.ts -> apps/api/src/adapters/out/stock-table.ts',
+      'apps/api/src/domain/bad-imports.ts -> apps/api/src/application/list-stocks.ts',
       'apps/api/src/domain/bad-imports.ts -> drizzle-orm/pg-core',
       'apps/api/src/domain/bad-imports.ts -> fastify',
+      'apps/api/src/domain/bad-imports.ts -> google-auth-library',
       'apps/api/src/domain/bad-imports.ts -> pg',
+    ]);
+  });
+
+  it('stops API use cases importing adapters', () => {
+    expect(violationsOf('api-application-not-to-adapters')).toEqual([
+      'apps/api/src/application/bad-adapter.ts -> apps/api/src/adapters/out/stock-table.ts',
     ]);
   });
 
@@ -82,12 +91,12 @@ describe('layering rules', () => {
 
   // Fixtures cannot contain node_modules (git-ignored), so check installed paths on the pattern.
   it.each([
-    ['node_modules/fastify/fastify.js', true],
-    ['node_modules/.pnpm/pg@8.1.0/node_modules/pg/lib/index.js', true],
-    ['node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/index.js', false],
-    ['apps/api/src/domain/pg.ts', false],
+    ['node_modules/expo/build/Expo.js', true],
+    ['node_modules/.pnpm/react-native@0.80.0/node_modules/react-native/index.js', true],
+    ['node_modules/.pnpm/react@19.0.0/node_modules/react/index.js', false],
+    ['packages/core/src/expo.ts', false],
   ])('matches installed packages by exact name: %s', (path, forbidden) => {
-    const rule = layering.forbidden?.find(({ name }) => name === 'api-domain-is-pure');
+    const rule = layering.forbidden?.find(({ name }) => name === 'core-stays-platform-neutral');
     const pattern = rule && 'to' in rule ? String(rule.to.path) : '';
     expect(pattern).not.toBe('');
     expect(new RegExp(pattern).test(path)).toBe(forbidden);
