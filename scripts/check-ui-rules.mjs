@@ -20,8 +20,10 @@ const EXEMPT = [
   /apps[\\/]api[\\/]/,
 ];
 const COLOUR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\()/;
-// Tailwind's arbitrary lengths, and font sizes written as a number.
-const RAW_SIZE = /-\[-?[\d.]+(px|rem|em)\]|\bfontSize:\s*['"`]?\d/;
+// Arbitrary Tailwind lengths for text, spacing and corners, and font sizes written as a number.
+// Widths and borders have no tokens. Numbers in other style properties and in CSS files are not seen.
+const RAW_SIZE =
+  /\b(text|leading|[pm][xytbse]?|gap(-[xy])?|space-[xy]|rounded(-[a-z]+)?)-\[(length:)?-?[\d.]+(px|rem|em)\]|\bfontSize\s*[:=][^,;]*?[\s{'"`]\d/;
 // Text between JSX tags that contains a letter, e.g. <Text>Buy now</Text>
 // Requires a closing tag so comparisons like `a > b && c < d` are not flagged.
 const JSX_TEXT = />\s*([A-Za-z\u0600-\u06FF][^<>{}=&|]*?)\s*<\//;
