@@ -1,0 +1,10 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/api/package.json
+!apps/api/src/**
+!apps/api/drizzle/**
+!packages/config/package.json
+!packages/contracts/package.json
+!packages/contracts/src/**

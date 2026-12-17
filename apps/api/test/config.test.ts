@@ -16,6 +16,12 @@ describe('config', () => {
     expect(config).toMatchObject({ PORT: 4000, CORS_ORIGINS: ['https://a.com', 'https://b.com'] });
   });
 
+  it('rejects paths in Cloud SQL connection names', () => {
+    expect(() => loadConfig({ CLOUD_SQL_CONNECTION_NAME: '../db' })).toThrow(
+      /CLOUD_SQL_CONNECTION_NAME/,
+    );
+  });
+
   it('names every wrong variable', () => {
     const load = () => loadConfig({ PORT: 'abc', TICK_INTERVAL_MS: '1', CORS_ORIGINS: '*' });
     expect(load).toThrow(/PORT[^]*CORS_ORIGINS[^]*TICK_INTERVAL_MS/);

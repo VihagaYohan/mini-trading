@@ -1,0 +1,76 @@
+name: Deploy API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-api-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WIF_PROVIDER: ${{ vars.WIF_PROVIDER }}
+      DEPLOY_SA: ${{ vars.DEPLOY_SA }}
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      REPOSITORY: ${{ vars.AR_REPOSITORY }}
+      SERVICE: ${{ vars.RUN_SERVICE }}
+      JOB: ${{ vars.MIGRATION_JOB }}
+      RUNTIME: ${{ vars.RUNTIME_SA }}
+      MIGRATOR: ${{ vars.MIGRATION_SA }}
+      INSTANCE: ${{ vars.CLOUD_SQL_CONNECTION_NAME }}
+      DATABASE: ${{ vars.DATABASE_SECRET }}
+      MIGRATION_DATABASE: ${{ vars.MIGRATION_SECRET }}
+      ORIGINS: ${{ vars.CORS_ORIGINS }}
+      AUDIENCES: ${{ vars.GOOGLE_CLIENT_IDS }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate configuration and build
+        shell: bash
+        run: |
+          for key in WIF_PROVIDER DEPLOY_SA PROJECT REGION REPOSITORY SERVICE JOB RUNTIME MIGRATOR INSTANCE DATABASE MIGRATION_DATABASE ORIGINS AUDIENCES; do
+            [[ -n "${!key}" ]] || { echo "Missing $key"; exit 1; }
+          done
+          for secret in "$DATABASE" "$MIGRATION_DATABASE"; do
+            [[ "$secret" =~ ^[a-zA-Z0-9_-]+:[1-9][0-9]*$ ]] || exit 1
+          done
+          [[ "$ORIGINS$AUDIENCES" != *"|"* ]] || exit 1
+          docker build -f apps/api/Dockerfile -t mini-api .
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: Publish, migrate and release
+        shell: bash
+        run: |
+          registry="$REGION-docker.pkg.dev"
+          image="$registry/$PROJECT/$REPOSITORY/api"
+          tag="$image:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gcloud auth configure-docker "$registry" --quiet
+          docker tag mini-api "$tag"
+          docker push "$tag"
+          digest=$(docker image inspect "$tag" --format '{{index .RepoDigests 0}}')
+          [[ "$digest" == "$image@sha256:"* ]] || exit 1
+          common=(--quiet --project="$PROJECT" --region="$REGION" --image="$digest" --set-cloudsql-instances="$INSTANCE")
+          gcloud run jobs deploy "$JOB" "${common[@]}" \
+            --service-account="$MIGRATOR" --set-secrets="DATABASE_URL=$MIGRATION_DATABASE" \
+            --set-env-vars="CLOUD_SQL_CONNECTION_NAME=$INSTANCE" \
+            --command=node --args=--import,tsx,src/database.ts,migrate \
+            --tasks=1 --parallelism=1 --max-retries=0 --execute-now --wait
+          gcloud run deploy "$SERVICE" "${common[@]}" \
+            --service-account="$RUNTIME" --set-secrets="DATABASE_URL=$DATABASE" \
+            --set-env-vars="^|^CLOUD_SQL_CONNECTION_NAME=$INSTANCE|CORS_ORIGINS=$ORIGINS|GOOGLE_CLIENT_IDS=$AUDIENCES" \
+            --execution-environment=gen2 --port=8080 --timeout=3600 --min=0 --max=2

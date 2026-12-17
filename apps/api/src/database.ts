@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
-import postgres from 'postgres';
+import { connect } from './adapters/out/postgres/connect';
 import { z } from 'zod';
 import { seedMarket } from './adapters/out/postgres/seed';
 import { loadConfig } from './config';
@@ -12,11 +12,12 @@ if (!target.hostname || target.pathname.length < 2) {
   throw new Error('DATABASE_URL must specify a host and database');
 }
 const command = z.enum(['migrate', 'seed']).parse(process.argv[2]);
-const client = postgres(url.data, { max: 1 });
+const config = loadConfig(process.env);
+const client = connect(url.data, config.CLOUD_SQL_CONNECTION_NAME, 1);
 try {
   const db = drizzle(client);
   if (command === 'migrate') await migrate(db, { migrationsFolder: './drizzle' });
-  else await seedMarket(db, loadConfig(process.env).SIMULATOR_SEED);
+  else await seedMarket(db, config.SIMULATOR_SEED);
 } finally {
   await client.end();
 }

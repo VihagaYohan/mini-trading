@@ -1,7 +1,7 @@
 import cookie from '@fastify/cookie';
 import { MAX_WATCHLIST_ITEMS } from '@mini/contracts';
 import { randomBytes } from 'node:crypto';
-import postgres from 'postgres';
+import { connect } from './adapters/out/postgres/connect';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { registerAuthRoutes } from './adapters/in/http/auth.routes';
 import { registerWatchlistRoutes } from './adapters/in/http/watchlist.routes';
@@ -56,7 +56,7 @@ export async function buildApp(
   });
   if (config.DATABASE_URL && config.GOOGLE_CLIENT_IDS) {
     await app.register(cookie);
-    const sql = postgres(config.DATABASE_URL);
+    const sql = connect(config.DATABASE_URL, config.CLOUD_SQL_CONNECTION_NAME);
     app.addHook('onClose', async () => {
       await sql.end();
     });

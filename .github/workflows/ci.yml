@@ -50,3 +50,8 @@ jobs:
       - run: pnpm --filter @mini/api test:integration
       - name: Generated tokens match the design
         run: pnpm tokens:check
+      - name: Smoke test API container
+        run: |
+          docker build -f apps/api/Dockerfile -t mini-api .
+          bash scripts/smoke-api.sh
+          bash scripts/smoke-migrations.sh

@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
+  CLOUD_SQL_CONNECTION_NAME: z
+    .string()
+    .regex(/^[a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+$/)
+    .optional(),
   DATABASE_URL: z
     .url({ protocol: /^postgres(ql)?$/ })
     .refine((value) => {
