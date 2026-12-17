@@ -224,17 +224,30 @@ it('reconnects at once when woken, and starts backing off from the beginning', (
   expect(open).toHaveBeenCalledTimes(7);
 });
 
+it('does not wait for a handshake that hangs when woken', () => {
+  const { socket, open, latest, wake, stop } = setup();
+  socket.onclose?.();
+  vi.advanceTimersByTime(500);
+  expect(open).toHaveBeenCalledTimes(2);
+  wake();
+  vi.advanceTimersByTime(5000);
+  expect(latest().close).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(500);
+  expect(open).toHaveBeenCalledTimes(3);
+  stop();
+});
+
 it('checks an open socket when woken, and keeps it when it answers', () => {
   const { socket, open, wake, stop } = setup();
   wake();
   wake();
   expect(socket.sent.filter((m) => (m as { type: string }).type === 'ping')).toHaveLength(1);
   socket.receive({ type: 'pong', time: Date.now() });
-  vi.advanceTimersByTime(3000);
+  vi.advanceTimersByTime(5000);
   expect(socket.close).not.toHaveBeenCalled();
   socket.receive({ type: 'pong', time: Date.now() });
   wake();
-  vi.advanceTimersByTime(2999);
+  vi.advanceTimersByTime(4999);
   expect(socket.close).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   expect(socket.close).toHaveBeenCalledOnce();

@@ -32,8 +32,8 @@ export interface QuoteDependencies {
   random?(): number;
 }
 const HEARTBEAT = 15000;
-/** How long an open socket may take to prove that it survived the background. */
-const PROBE_TIMEOUT = 3000;
+/** After waking up: how long a socket may take to open, or to prove that it is still alive. */
+const PROBE_TIMEOUT = 5000;
 
 /** One owner supplies the complete desired set. An empty set stops all work. */
 export function createQuoteStream({
@@ -139,8 +139,9 @@ export function createQuoteStream({
     }
     watchdog = after(HEARTBEAT, heartbeat);
     probe = () => {
-      if (!ready) return;
-      if (ping === undefined) {
+      // A handshake that began without a network hangs. Do not wait long for it.
+      if (!ready) delay = 500;
+      else if (ping === undefined) {
         ping = now();
         if (!send({ type: 'ping', time: ping })) return;
       }
