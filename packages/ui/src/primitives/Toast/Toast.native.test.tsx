@@ -10,7 +10,7 @@ function Page() {
 
 it('shows a message with an action and tells screen readers', async () => {
   const announce = jest
-    .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
     .mockImplementation(() => {});
   const onPress = jest.fn();
   await render(
@@ -21,7 +21,7 @@ it('shows a message with an action and tells screen readers', async () => {
   await act(() => show({ message: 'Not saved', action: { label: 'Retry', onPress } }));
   expect(screen.getByText('Not saved')).toBeOnTheScreen();
   // The tests run as iOS.
-  expect(announce).toHaveBeenCalledWith('Not saved');
+  expect(announce).toHaveBeenCalledWith('Not saved', { queue: true });
   await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
   expect(onPress).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Not saved')).toBeNull();

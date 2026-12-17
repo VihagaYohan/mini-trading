@@ -7,6 +7,8 @@ import { AccessibilityInfo, Platform } from 'react-native';
  */
 export function useAnnounce(message: string | undefined, occasion?: unknown) {
   useEffect(() => {
-    if (message && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
+    if (!message || Platform.OS !== 'ios') return;
+    // In a queue: several may appear at once, and the last would cut off the others.
+    AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
   }, [message, occasion]);
 }

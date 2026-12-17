@@ -1,5 +1,6 @@
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { alpha } from '../../internal/alpha';
+import { InsideRow } from '../../internal/InsideRow';
 import { raisedShadow } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import type { CardProps } from './Card.types';
@@ -24,7 +25,7 @@ export function Card({
   if (!onPress) {
     return (
       <View testID={testID} style={style}>
-        {children}
+        <InsideRow value={false}>{children}</InsideRow>
       </View>
     );
   }
@@ -36,7 +37,7 @@ export function Card({
       accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [style, pressed && { borderColor: theme.color.borderStrong }]}
     >
-      {children}
+      <InsideRow value={false}>{children}</InsideRow>
     </Pressable>
   );
 }

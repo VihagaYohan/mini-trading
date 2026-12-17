@@ -5,10 +5,10 @@ import { Banner } from '.';
 
 it('is announced on iOS, which the tests run as', async () => {
   const announce = jest
-    .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
     .mockImplementation(() => {});
   await render(<Banner tone="danger" message="Not loaded" />);
-  expect(announce).toHaveBeenCalledWith('Not loaded');
+  expect(announce).toHaveBeenCalledWith('Not loaded', { queue: true });
   announce.mockRestore();
 });
 

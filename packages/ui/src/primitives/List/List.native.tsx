@@ -1,5 +1,6 @@
 import { Children, isValidElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { InsideRow } from '../../internal/InsideRow';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { Text } from '../Text';
 import type { ListItemProps, ListProps } from './List.types';
@@ -48,7 +49,7 @@ export function ListItem({
     paddingVertical: theme.space[8],
   };
   const content = (
-    <>
+    <InsideRow value={true}>
       {leading}
       <View style={styles.text}>
         <Text weight="semibold" lines={1} tone={disabled ? 'muted' : 'primary'}>
@@ -61,7 +62,7 @@ export function ListItem({
         )}
       </View>
       {meta}
-    </>
+    </InsideRow>
   );
 
   return (
@@ -86,7 +87,11 @@ export function ListItem({
       ) : (
         <View style={[styles.row, row]}>{content}</View>
       )}
-      {action && <View style={{ paddingEnd: theme.space[8] }}>{action}</View>}
+      {action && (
+        <View style={{ paddingEnd: theme.space[8] }}>
+          <InsideRow value={true}>{action}</InsideRow>
+        </View>
+      )}
     </View>
   );
 }

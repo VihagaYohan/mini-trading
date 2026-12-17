@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { InsideRow } from '../../internal/InsideRow';
 import { useReducedMotion } from '../../internal/useReducedMotion.native';
 import { mediumWidth } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider.native';
@@ -86,7 +87,7 @@ export function Dialog({
               </View>
               <IconButton icon="close" accessibilityLabel={closeLabel} onPress={onClose} />
             </View>
-            {children}
+            <InsideRow value={false}>{children}</InsideRow>
             {actions && <View style={[centred && styles.row, { gap: space[12] }]}>{actions}</View>}
           </ScrollView>
         </View>

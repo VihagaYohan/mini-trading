@@ -1,9 +1,8 @@
-import { createContext, useContext } from 'react';
+import { useContext } from 'react';
 import { View } from 'react-native';
+import { InsideRow } from '../../internal/InsideRow';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import type { StackProps } from './Stack.types';
-
-const InsideRow = createContext(false);
 
 const FLEX = {
   start: 'flex-start',
