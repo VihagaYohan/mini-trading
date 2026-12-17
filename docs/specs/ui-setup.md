@@ -29,7 +29,7 @@ The design has 7 text sizes as variables. About half of its texts use another si
 
 `price` is the eighth variant: 16, with digits of equal width. `check:ui-rules` will reject font sizes written as numbers, so a size off the scale cannot come back.
 
-The design has no variables for weight and line height. They are read from its text layers and live in one file in `packages/ui`: titles in Fraunces Medium, the rest in Plus Jakarta Sans.
+The design has no variables for weight and line height. They are read from its text layers and live in one file in `packages/ui`: titles in Fraunces Medium, the rest in Plus Jakarta Sans. Line height is 1.5, as in the design's paragraphs; with less, Arabic titles lose the dots under their letters.
 
 ## How one package serves two platforms
 

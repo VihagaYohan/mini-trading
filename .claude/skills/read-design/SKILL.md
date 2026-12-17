@@ -13,5 +13,5 @@ The design lives in `design/design.op.fig` (Figma-format export from OpenPencil)
 3. **Inspect a frame:**
    `node .claude/skills/read-design/inspect.mjs "Markets · 390 · Light" [--depth 4]`
    Prints the layer tree with type, size, auto-layout (direction, gap, padding), fills (hex + matching token name), font family/size/weight and text content.
-4. **Tokens:** `design/out/tokens.json` has every variable with Light and Dark values. Map fills back to token names; if a colour in a frame has no token, flag it instead of hard-coding it.
+4. **Tokens:** `design/out/tokens.json` has every variable with Light and Dark values. Map fills back to token names; if a colour in a frame has no token, flag it instead of hard-coding it. Font sizes off the scale (11, 13, 15, 23, 32, 40, …) are known: use the variant from the table in `docs/specs/ui-setup.md`.
 5. Report what you found as a short spec (structure, states, tokens) before writing code. The design is the visual reference; AGENTS.md rules win on conflicts.
