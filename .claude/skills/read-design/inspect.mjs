@@ -32,7 +32,8 @@ const hex = (c) =>
 let mode = 'Light';
 const tokenFor = (h) =>
   Object.entries(tokens)
-    .filter(([, v]) => v[mode] === h)
+    // Token values may carry opacity (#rrggbbaa); compare the colour only.
+    .filter(([, v]) => String(v[mode]).slice(0, 7) === h)
     .map(([k]) => k)
     .sort(
       (a, b) =>
