@@ -3,17 +3,55 @@ name: Deploy API
 on:
   workflow_dispatch:
 
-permissions:
-  actions: read
-  contents: read
-  id-token: write
+permissions: {}
 
 concurrency:
   group: deploy-api-production
   cancel-in-progress: false
 
 jobs:
+  # No access to the cloud here: the smoke tests run code from npm packages.
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Require a green CI run for this commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          green=$(gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" \
+            --status success --limit 1 --json databaseId --jq length)
+          [[ "$green" == 1 ]] || { echo "CI has not passed for $GITHUB_SHA"; exit 1; }
+      - run: docker build -f apps/api/Dockerfile -t mini-api .
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Smoke test the image that will be released
+        run: |
+          pnpm install --frozen-lockfile
+          bash scripts/smoke-api.sh
+          bash scripts/smoke-migrations.sh
+      - run: docker save --output mini-api.tar mini-api
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image
+          path: mini-api.tar
+          retention-days: 1
+
   deploy:
+    needs: verify
+    permissions:
+      contents: read
+      id-token: write
     if: github.ref == 'refs/heads/main'
     environment: production
     runs-on: ubuntu-latest
@@ -34,18 +72,7 @@ jobs:
       ORIGINS: ${{ vars.CORS_ORIGINS }}
       AUDIENCES: ${{ vars.GOOGLE_CLIENT_IDS }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Require a green CI run for this commit
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          green=$(gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" \
-            --status success --limit 1 --json databaseId --jq length)
-          [[ "$green" == 1 ]] || { echo "CI has not passed for $GITHUB_SHA"; exit 1; }
-      - name: Validate configuration and build
+      - name: Validate configuration
         shell: bash
         run: |
           for key in WIF_PROVIDER DEPLOY_SA PROJECT REGION REPOSITORY SERVICE JOB RUNTIME MIGRATOR INSTANCE DATABASE MIGRATION_DATABASE ORIGINS AUDIENCES; do
@@ -55,16 +82,10 @@ jobs:
             [[ "$secret" =~ ^[a-zA-Z0-9_-]+:[1-9][0-9]*$ ]] || exit 1
           done
           [[ "$ORIGINS$AUDIENCES" != *"|"* ]] || exit 1
-          docker build -f apps/api/Dockerfile -t mini-api .
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          node-version-file: .nvmrc
-      - name: Smoke test the image that will be released
-        run: |
-          pnpm install --frozen-lockfile
-          bash scripts/smoke-api.sh
-          bash scripts/smoke-migrations.sh
+          name: image
+      - run: docker load --input mini-api.tar
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
           workload_identity_provider: ${{ vars.WIF_PROVIDER }}

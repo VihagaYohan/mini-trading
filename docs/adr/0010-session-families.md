@@ -27,7 +27,7 @@ Changes to one account run one at a time, so a logout cannot miss a pair that a 
 ## Consequences
 
 - An access token now lives for its full 15 minutes after a refresh. Logout and reuse still end it at once.
-- A thief who refreshes within 30 seconds of the owner is noticed only at the next old token.
+- **A theft inside the grace period goes unnoticed.** If owner and thief use the same token within 30 seconds, each gets a valid pair of their own and never needs an old one again. Both end after 90 days or with a logout. Noticing this means telling a second tab from a thief, which the API cannot.
 - A client that misses its answer and retries after 30 seconds must sign in again.
 - An active session adds a row about every 15 minutes of use. Expired ones are deleted when the account refreshes. Accounts that never return still need a periodic cleanup.
-- The migration ends all existing sessions. None exist outside development.
+- The migration ends all existing sessions. None exist outside development. It also adds required columns, so a server from before it cannot sign anyone in afterwards. That is acceptable only because nothing is deployed yet.
