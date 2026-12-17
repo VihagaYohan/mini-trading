@@ -1,6 +1,7 @@
 import { userSchema } from '@mini/contracts';
 import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
+import { UnavailableError } from '../../application/errors';
 import type { GoogleVerifier } from '../../application/ports/auth';
 
 const claims = z.object({
@@ -17,7 +18,14 @@ export class GoogleIdTokens implements GoogleVerifier {
     private readonly audience: string[],
     private readonly client = new OAuth2Client(),
   ) {}
+
   async verify(idToken: string) {
+    try {
+      // Cached by the library. Asked for first, so that a Google outage is not a wrong login.
+      await this.client.getFederatedSignonCertsAsync();
+    } catch {
+      throw new UnavailableError('Google signing keys could not be loaded');
+    }
     try {
       const ticket = await this.client.verifyIdToken({ idToken, audience: this.audience });
       const data = claims.parse(ticket.getPayload());

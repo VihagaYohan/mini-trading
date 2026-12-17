@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import {
   StockNotFoundError,
   UnauthenticatedError,
+  UnavailableError,
   WatchlistFullError,
 } from '../../../application/errors';
 
@@ -33,6 +34,8 @@ interface Failure {
 function describe(error: FastifyError | Error): Failure {
   if (error instanceof UnauthenticatedError)
     return { status: 401, code: 'unauthenticated', message: 'Valid session required' };
+  if (error instanceof UnavailableError)
+    return { status: 503, code: 'internal', message: 'Try again in a moment' };
   if (error instanceof WatchlistFullError)
     return { status: 409, code: 'conflict', message: 'Watchlist limit exceeded' };
   if (error instanceof ValidationError) {
@@ -49,6 +52,13 @@ function describe(error: FastifyError | Error): Failure {
   return { status: 500, code: 'internal', message: 'Something went wrong' };
 }
 
+/** Failed queries carry their parameters in the message and stack: emails, names and digests. */
+function loggable(error: Error): object {
+  if (!('query' in error && 'params' in error)) return error;
+  const { code, table_name, constraint_name } = (error.cause ?? {}) as Record<string, unknown>;
+  return { failedQuery: error.query, code, table: table_name, constraint: constraint_name };
+}
+
 /** Also the `frameworkErrors` option: Fastify skips the error handler for malformed URLs. */
 export function sendError(
   error: FastifyError | Error,
@@ -57,7 +67,7 @@ export function sendError(
 ): void {
   const { status, code, message, issues } = describe(error);
   if (status === 401) void reply.header('WWW-Authenticate', 'Bearer');
-  if (status >= 500) request.log.error(error);
+  if (status >= 500) request.log.error(loggable(error));
   const body: ErrorResponse = { error: { code, message, requestId: request.id, issues } };
   void reply.status(status).send(body);
 }

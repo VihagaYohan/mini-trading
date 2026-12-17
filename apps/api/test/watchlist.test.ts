@@ -37,6 +37,12 @@ it('uses server time for adds and deduplicates guest stars by earliest time', as
   expect(store.insert).toHaveBeenLastCalledWith(owner, [star], MAX_WATCHLIST_ITEMS);
 });
 
+it('does not let a device clock that is ahead pin a star to the top', async () => {
+  const { lists, store } = fixture();
+  await lists.merge(owner, [{ symbol: 'AAPL', addedAt: 9_999 }]);
+  expect(store.insert).toHaveBeenCalledWith(owner, [star], MAX_WATCHLIST_ITEMS);
+});
+
 it('rejects absent and invalid credentials before any store access', async ({ onTestFinished }) => {
   const { app, store } = fixture();
   onTestFinished(() => app.close());
