@@ -78,7 +78,9 @@ export function Icon({
       className={cx(
         'ui:shrink-0',
         toneClasses[tone],
-        (name === 'back' || name === 'forward') && 'ui:rtl:-scale-x-100',
+        (name === 'back' || name === 'forward') &&
+          // Not `rtl:`, which also turns icons in an English preview on an Arabic page.
+          'ui:[&:dir(rtl)]:-scale-x-100',
       )}
     />
   );

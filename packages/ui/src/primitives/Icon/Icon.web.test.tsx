@@ -18,7 +18,7 @@ it('is skipped by screen readers unless it has a label', () => {
 it('turns around only the icons that point somewhere', () => {
   for (const name of iconNames) render(<Icon name={name} testID={name} />);
   const mirrored = iconNames.filter((name) =>
-    screen.getByTestId(name).classList.contains('ui:rtl:-scale-x-100'),
+    screen.getByTestId(name).classList.contains('ui:[&:dir(rtl)]:-scale-x-100'),
   );
   expect(mirrored).toEqual(['back', 'forward']);
 });
