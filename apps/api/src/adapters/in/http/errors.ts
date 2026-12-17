@@ -1,7 +1,11 @@
 import type { ErrorCode, ErrorResponse } from '@mini/contracts';
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
-import { StockNotFoundError } from '../../../application/errors';
+import {
+  StockNotFoundError,
+  UnauthenticatedError,
+  WatchlistFullError,
+} from '../../../application/errors';
 
 export class ValidationError extends Error {
   constructor(readonly issues: { path: string; message: string }[]) {
@@ -27,6 +31,10 @@ interface Failure {
 }
 
 function describe(error: FastifyError | Error): Failure {
+  if (error instanceof UnauthenticatedError)
+    return { status: 401, code: 'unauthenticated', message: 'Valid session required' };
+  if (error instanceof WatchlistFullError)
+    return { status: 409, code: 'conflict', message: 'Watchlist limit exceeded' };
   if (error instanceof ValidationError) {
     const { message, issues } = error;
     return { status: 400, code: 'validation_failed', message, issues };
@@ -48,6 +56,7 @@ export function sendError(
   reply: FastifyReply,
 ): void {
   const { status, code, message, issues } = describe(error);
+  if (status === 401) void reply.header('WWW-Authenticate', 'Bearer');
   if (status >= 500) request.log.error(error);
   const body: ErrorResponse = { error: { code, message, requestId: request.id, issues } };
   void reply.status(status).send(body);

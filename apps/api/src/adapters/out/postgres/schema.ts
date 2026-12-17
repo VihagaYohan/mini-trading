@@ -8,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uuid,
 } from 'drizzle-orm/pg-core';
 
 export const stock = pgTable('stock', {
@@ -49,3 +50,24 @@ function candleTable(name: string, seconds: number) {
 export const minute = candleTable('candle_1m', 60);
 export const hour = candleTable('candle_1h', 3600);
 export const day = candleTable('candle_1d', 86400);
+
+export const appUser = pgTable('app_user', {
+  id: uuid().primaryKey().defaultRandom(),
+});
+
+export const watchlistItem = pgTable(
+  'watchlist_item',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUser.id, { onDelete: 'cascade' }),
+    stockId: integer('stock_id')
+      .notNull()
+      .references(() => stock.id),
+    addedAt: bigint('added_at', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.stockId] }),
+    check('watchlist_time', sql`${t.addedAt} between 0 and 9007199254740991`),
+  ],
+);

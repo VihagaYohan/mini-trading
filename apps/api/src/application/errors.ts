@@ -4,3 +4,6 @@ export class StockNotFoundError extends Error {
     this.name = 'StockNotFoundError';
   }
 }
+
+export class UnauthenticatedError extends Error {}
+export class WatchlistFullError extends Error {}
