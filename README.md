@@ -47,6 +47,29 @@ pnpm --filter @mini/api dev      # http://localhost:4000, restarts on changes
 
 To change the port, the market or anything else, copy [`apps/api/.env.example`](apps/api/.env.example) to `apps/api/.env`. How it works: [spec](docs/specs/api-skeleton.md), [ADR 0007](docs/adr/0007-hexagonal-api-and-simulated-prices.md).
 
+## Local market database (optional)
+
+Install Docker with Compose. In `apps/api/.env` uncomment the two database lines and set
+`POSTGRES_PASSWORD` to a local URL-safe password. Replace `REPLACE_ME` in
+`DATABASE_URL` with the same password. From the repository root run
+
+```bash
+docker compose --env-file apps/api/.env up -d --wait
+pnpm --filter @mini/api db:migrate
+pnpm --filter @mini/api db:seed
+docker compose --env-file apps/api/.env down
+```
+
+The volume retains data and the initial password across restarts. Run
+`pnpm --filter @mini/api db:generate` after schema edits and commit the SQL
+and metadata together. Run `pnpm --filter @mini/api test:integration` with
+Docker running. It uses a disposable Postgres 16 container independent of Compose.
+
+The [seed](docs/specs/api-persistence.md) upserts 20 stocks and 79,700 closed
+candles ending just before 2026-12-17 00:00 UTC, the simulator reference day.
+Rerunning replaces those buckets using the configured `SIMULATOR_SEED`.
+The HTTP and WebSocket APIs still use the simulator directly.
+
 ## Planned layout
 
 ```

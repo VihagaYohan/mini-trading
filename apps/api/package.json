@@ -9,21 +9,29 @@
     "start": "tsx --env-file-if-exists=.env src/main.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --exclude test/postgres.test.ts",
+    "test:integration": "vitest run test/postgres.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env src/database.ts migrate",
+    "db:seed": "tsx --env-file-if-exists=.env src/database.ts seed"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@fastify/websocket": "^11.3.8",
     "@mini/contracts": "workspace:*",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "postgres": "^3.4.11",
     "tsx": "^4.23.16",
     "ws": "^8.23.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@mini/config": "workspace:*",
+    "@testcontainers/postgresql": "^11.14.0",
     "@types/node": "^22.20.8",
     "@types/ws": "^8.18.2",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

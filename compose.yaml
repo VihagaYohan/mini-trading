@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mini
+      POSTGRES_DB: mini
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in apps/api/.env}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - market-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'mini', '-d', 'mini']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  market-data:
