@@ -5,6 +5,8 @@
   "description": "Client logic shared by the mobile and web apps. Platform APIs are injected, never imported.",
   "type": "module",
   "exports": {
+    "./auth": "./src/auth.ts",
+    "./flags": "./src/flags.ts",
     "./i18n": "./src/i18n/index.ts",
     "./market": "./src/market/index.ts"
   },
