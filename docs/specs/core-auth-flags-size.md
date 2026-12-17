@@ -22,7 +22,8 @@ Core stays free of React Native and the DOM. Network, storage, timers and dimens
 - **State:** `unknown` (before the first answer), `guest`, `signed_in` with the user. Components follow it with `useSession`.
 - `restore()` at launch and when the app returns to the foreground. No answer from the server is an error, not a guest.
 - `signIn(idToken)` changes the state only after it worked. A failed attempt keeps the session that was there.
-- `signOut()` takes effect on the device at once. If the server cannot be reached, a marker in storage survives a restart: the app stays signed out, and the next `restore()` or `signIn()` finishes the job.
+- `signOut()` takes effect on the device at once. If the server cannot be reached, a marker in storage survives a restart: the app stays signed out, and the next `restore()` or `signIn()` tells the server. If that `signIn()` cannot do it either, the old session ends when its refresh token expires.
+- The last action of the person wins, also when an earlier one is still waiting or running.
 - `authorized(send)` adds the access token to a request. After a 401 it refreshes and tries once more. A write never continues as another account: if the refresh belongs to someone else, it fails with `account_changed`.
 - Only a 401 means that a token is too old. Device clocks are wrong too often to decide that locally.
 - Refreshes are shared and all changes run one after another, each with a time limit. A refresh without an answer is sent once more: the API accepts the old token for 30 more seconds (ADR 0010).

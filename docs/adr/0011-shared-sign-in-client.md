@@ -25,5 +25,6 @@ The mobile app, the trading site and later the CMS keep the same kind of session
 ## Consequences
 
 - One request in about 15 minutes fails with a 401 and is sent again, so `authorized` is only for requests that are safe to repeat. A 401 comes before any change, so this holds for our API.
+- A request that takes longer than 10 s is cancelled. An answer that the browser is already processing can still set the cookie, so a sign-in that looked failed can appear after the next `restore()`.
 - Tabs learn about each other only through the server. A tab notices a sign-out or another account at its next refresh, so apps call `restore()` when they return to the foreground.
 - The web app needs a small storage adapter too, for the sign-out marker. It never contains a token.
