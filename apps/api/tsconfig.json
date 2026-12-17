@@ -1,0 +1,10 @@
+{
+  "extends": "@mini/config/tsconfig/node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Shared packages are TypeScript source without file extensions (ADR 0005), run with tsx.
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": ["src/**/*", "test/**/*"]
+}
