@@ -1,0 +1,16 @@
+export default {
+  'watchlist.title': 'Watchlist',
+  'watchlist.add': 'Add to watchlist',
+  'watchlist.remove': 'Remove from watchlist',
+  'watchlist.added': 'Added to watchlist',
+  'watchlist.removed': '{{name}} removed from watchlist',
+  'watchlist.tip': 'Star stocks to build your watchlist',
+  'watchlist.empty.title': 'No stocks yet',
+  'watchlist.empty.body': 'Star a stock to follow its price here.',
+  'watchlist.empty.action': 'Browse markets',
+  'watchlist.guest': 'Saved on this device. Sign in to sync.',
+  'watchlist.syncing': 'Syncing watchlist…',
+  'watchlist.willSync': 'Will sync when online',
+  'watchlist.synced_one': '{{count}} stock synced',
+  'watchlist.synced_other': '{{count}} stocks synced',
+} as const;

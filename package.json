@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:ui-rules": "node scripts/check-ui-rules.mjs",
+    "i18n:check": "pnpm --filter @mini/core i18n:check",
     "deps:check": "depcruise --config .dependency-cruiser.cjs .",
     "design:extract": "pnpm --filter @mini/design-tools extract",
     "tokens:sync": "pnpm design:extract && pnpm --filter @sarwa/tokens build",

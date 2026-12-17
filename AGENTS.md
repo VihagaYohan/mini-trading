@@ -32,7 +32,7 @@ Packages appear as phases land; do not create an app or package outside its phas
 3. **Contracts first.** Any data crossing the network is defined once in `packages/contracts` (zod) and inferred as types. No hand-written duplicate types.
 4. **UI comes from `@sarwa/ui`.** Screens compose library components; no one-off styled components in apps. Missing piece → add it to the library (skill `create-component`).
 5. **Tokens only.** No raw colours, font sizes or spacing values in apps or `packages/ui`. Use `@sarwa/tokens`. (`pnpm check:ui-rules` fails otherwise.)
-6. **Every user-facing string is translated.** `t('namespace.key')` with entries in both `en` and `ar`. No hard-coded text in JSX.
+6. **Every user-facing string is translated.** `t('namespace.key')` with entries in both `en` and `ar` (skill `add-translation-key`). No hard-coded text in JSX.
 7. **RTL-safe layout.** Use `start`/`end` (and Tailwind `ms-/me-/ps-/pe-`), never `left`/`right`. Charts, tickers and prices stay LTR.
 8. **State split.** Server state → TanStack Query. High-frequency live quotes and UI prefs → Redux Toolkit. No server data copied into Redux.
 9. **Live data is batched.** Socket ticks are buffered and flushed (~250 ms) into the store; components select per symbol.
@@ -50,6 +50,7 @@ pnpm typecheck          # tsc --noEmit everywhere
 pnpm test               # unit/component tests
 pnpm format             # prettier
 pnpm check:ui-rules     # raw colours / hard-coded text guard
+pnpm i18n:check         # fails when English and Arabic texts do not match
 pnpm deps:check         # layering rules 1 and 2 (dependency-cruiser)
 pnpm design:extract     # regenerate design/out/ from design/design.op.fig
 pnpm tokens:sync        # design → @sarwa/tokens (skill `sync-tokens`)

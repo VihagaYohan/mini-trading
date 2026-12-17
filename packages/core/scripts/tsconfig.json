@@ -1,0 +1,5 @@
+{
+  "extends": "@mini/config/tsconfig/node.json",
+  "compilerOptions": { "noEmit": true, "module": "ESNext", "moduleResolution": "Bundler" },
+  "include": ["**/*"]
+}

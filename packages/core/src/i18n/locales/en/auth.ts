@@ -1,0 +1,15 @@
+export default {
+  'auth.signIn': 'Sign in',
+  'auth.signInTitle': 'Sign in to Mini Trade',
+  'auth.signInWithGoogle': 'Sign in with Google',
+  'auth.continueAsGuest': 'Continue as guest',
+  'auth.benefitTitle': 'Sync your watchlist across devices',
+  'auth.benefitBody': 'Keep your favourite stocks together on every device.',
+  'auth.guest': 'Guest',
+  'auth.signedInAs': 'Signed in as {{name}}',
+  'auth.signOut': 'Sign out',
+  'auth.signOutTitle': 'Sign out of Mini Trade?',
+  'auth.signOutBody': 'Your watchlist will stay on this device.',
+  'auth.failed': 'Sign-in failed.',
+  'auth.sessionExpired': 'Session expired. Continuing as guest.',
+} as const;

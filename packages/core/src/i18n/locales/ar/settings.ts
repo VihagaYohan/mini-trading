@@ -1,0 +1,18 @@
+export default {
+  'settings.title': 'الإعدادات',
+  'settings.account': 'الحساب',
+  'settings.guestAccount': 'حساب زائر',
+  'settings.preferences': 'التفضيلات',
+  'settings.language': 'اللغة',
+  'settings.languageRestart': 'سيُعاد تشغيل التطبيق لتطبيق اتجاه العرض الجديد.',
+  'settings.theme.label': 'المظهر',
+  'settings.theme.light': 'فاتح',
+  'settings.theme.dark': 'داكن',
+  'settings.theme.system': 'النظام',
+  'settings.theme.systemHint': 'يتبع خيار النظام إعدادات جهازك.',
+  'settings.about': 'حول التطبيق',
+  'settings.version': 'الإصدار {{version}} ({{build}})',
+  'settings.privacy': 'سياسة الخصوصية',
+  'settings.terms': 'شروط الاستخدام',
+  'settings.licences': 'تراخيص المصادر المفتوحة',
+} as const;

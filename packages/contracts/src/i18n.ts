@@ -6,20 +6,27 @@ export const translationKeySchema = z
   .string()
   .regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/, 'Expected a key such as markets.search.title');
 
-/** `{{name}}`, also with an i18next format: `{{price, number}}` */
-const PLACEHOLDER = /\{\{-?\s*([\w.]+)\s*(?:,[^{}]*)?\}\}/g;
+/**
+ * Only `{{name}}`. i18next also knows `{{price, number}}` and `{{- name}}`, but apps pass values
+ * that are already formatted (a second format shows NaN), and `-` switches off the isolation that
+ * keeps prices readable inside Arabic text.
+ */
+const PLACEHOLDER = /\{\{ *(\w+) *\}\}/g;
 
 /** `'{{count}} of {{total}}'` → `['count', 'total']` */
 export const placeholdersOf = (message: string): string[] =>
   [...new Set([...message.matchAll(PLACEHOLDER)].map(([, name]) => name ?? ''))].sort();
 
-const messageSchema = z
+/** One text in one language. The CMS, `pnpm i18n:check` and the apps all use this rule. */
+export const messageSchema = z
   .string()
   .regex(/\S/, 'Text is missing')
   .refine(
-    (message) => !/\{\{|\}\}/.test(message.replace(PLACEHOLDER, '')),
+    (message) => !/[{}]/.test(message.replace(PLACEHOLDER, '')),
     'Placeholders must look like {{name}}',
-  );
+  )
+  // i18next would insert another text here, which could loop.
+  .refine((message) => !message.includes('$t('), 'Texts cannot include other texts');
 
 /** The plural forms each language has (CLDR). i18next picks one from `count`. */
 export const PLURAL_FORMS = {
@@ -43,7 +50,7 @@ const withoutCount = (message: string) =>
  * These forms stand for one number each and may say it in words: "سهمان" means two stocks. The
  * others cover many numbers and must show `{{count}}`.
  */
-const SINGLE_NUMBER_FORMS = ['zero', 'one', 'two'];
+export const SINGLE_NUMBER_FORMS: readonly string[] = ['zero', 'one', 'two'];
 
 const pluralTranslationSchema = z
   .object({

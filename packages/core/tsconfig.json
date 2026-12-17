@@ -1,0 +1,5 @@
+{
+  "extends": "@mini/config/tsconfig/base.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["src/**/*", "test/**/*"]
+}
