@@ -1,6 +1,16 @@
 import { lightTheme } from '@sarwa/tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { Banner } from '.';
+
+it('is announced on iOS, which the tests run as', async () => {
+  const announce = jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .mockImplementation(() => {});
+  await render(<Banner tone="danger" message="Not loaded" />);
+  expect(announce).toHaveBeenCalledWith('Not loaded');
+  announce.mockRestore();
+});
 
 it('shows its message on a soft background, with an action', async () => {
   const onPress = jest.fn();

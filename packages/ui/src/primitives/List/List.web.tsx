@@ -60,10 +60,10 @@ export function ListItem({
           href={href}
           disabled={disabled}
           current={selected}
+          ring="inside"
           className={cx(
             row,
-            // The list cuts off what is outside of it, so the focus ring goes inside.
-            'ui:border-0 ui:bg-transparent ui:focus-visible:-outline-offset-2',
+            'ui:border-0 ui:bg-transparent',
             !disabled && !selected && 'ui:hover:bg-border-subtle ui:active:bg-border-subtle',
           )}
         >

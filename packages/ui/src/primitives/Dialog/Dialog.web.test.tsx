@@ -57,6 +57,15 @@ it('closes the native dialog when it goes away, and lets the page scroll again',
   expect(onClose).not.toHaveBeenCalled();
 });
 
+it('comes back when the browser closes it and the app does not', async () => {
+  const onClose = vi.fn();
+  render(<Dialog {...props} open onClose={onClose} />);
+  const dialog = screen.getByRole<HTMLDialogElement>('dialog');
+  dialog.close();
+  expect(onClose).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(dialog.open).toBe(true));
+});
+
 it('stays open in strict mode, which mounts everything twice', async () => {
   function Page() {
     const [open, setOpen] = useState(false);

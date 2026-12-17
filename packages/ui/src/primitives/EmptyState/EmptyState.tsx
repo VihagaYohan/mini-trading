@@ -1,3 +1,4 @@
+import { useAnnounce } from '../../internal/useAnnounce';
 import { Button } from '../Button';
 import { Card } from '../Card';
 import { Icon, type IconName } from '../Icon';
@@ -42,6 +43,7 @@ function Message({
   testID,
   failed,
 }: EmptyStateProps & { failed?: boolean }) {
+  useAnnounce(failed ? [title, body].filter(Boolean).join('. ') : undefined);
   const page = layout === 'page';
   const align = page ? 'center' : 'start';
   const content = (

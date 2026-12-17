@@ -1,5 +1,6 @@
 import { Tinted } from '../../internal/Tinted';
 import type { StatusTone } from '../../internal/Tinted.types';
+import { useAnnounce } from '../../internal/useAnnounce';
 import { Button } from '../Button';
 import { Icon, type IconName } from '../Icon';
 import { IconButton } from '../IconButton';
@@ -16,7 +17,8 @@ const ICONS: Record<StatusTone, IconName> = {
 interface BannerBase {
   /** Translated. */
   message: string;
-  /** Default: `info`. `danger` is read aloud at once. */
+  /** Default: `info`. `danger` is read aloud at once. Screen readers on the web may skip
+   * the others when they appear; use a toast for news that must be heard. */
   tone?: StatusTone;
   /** Default: the icon of the tone. */
   icon?: IconName;
@@ -40,6 +42,7 @@ export function Banner({
   dismissLabel,
   testID,
 }: BannerProps) {
+  useAnnounce(message);
   return (
     <Tinted tone={tone} testID={testID}>
       <Stack direction="row" gap={8} padding={4} align="center">

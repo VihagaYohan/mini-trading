@@ -14,7 +14,10 @@ export interface StackProps {
   wrap?: boolean;
   /** Takes the room that is left in the Stack around it. */
   grow?: boolean;
-  /** Read aloud when it appears: `alert` at once, `status` when the person is idle. */
+  /**
+   * Read aloud when it appears: `alert` at once, `status` when the person is idle. Not on iOS, where
+   * `Banner`, `ErrorState` and toasts announce their text themselves.
+   */
   role?: 'alert' | 'status';
   testID?: string;
 }

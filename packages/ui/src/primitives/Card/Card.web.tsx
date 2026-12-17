@@ -34,7 +34,7 @@ export function Card({
           onPress={onPress}
           href={href}
           label={accessibilityLabel}
-          className="ui:absolute ui:inset-0 ui:rounded-lg ui:border-0 ui:bg-transparent ui:p-0"
+          className="ui:absolute ui:inset-0 ui:size-full ui:rounded-lg ui:border-0 ui:bg-transparent ui:p-0"
         />
       )}
     </div>

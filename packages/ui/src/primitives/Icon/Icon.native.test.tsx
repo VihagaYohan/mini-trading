@@ -12,6 +12,7 @@ it('is skipped by screen readers unless it has a label', async () => {
       <Icon name="star" accessibilityLabel="Saved" />
     </>,
   );
+  expect(screen.getByTestId('plain', { includeHiddenElements: true })).toBeOnTheScreen();
   expect(screen.queryByTestId('plain', { includeHiddenElements: false })).toBeNull();
   expect(screen.getByRole('image', { name: 'Saved' })).toBeOnTheScreen();
 });

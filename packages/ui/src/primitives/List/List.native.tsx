@@ -1,4 +1,4 @@
-import { Children } from 'react';
+import { Children, isValidElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { Text } from '../Text';
@@ -20,10 +20,12 @@ export function List({ children, accessibilityLabel, testID }: ListProps) {
         backgroundColor: theme.color.bgSurface,
       }}
     >
-      {Children.map(
-        children,
-        (child, index) => child && <View style={index > 0 && line}>{child}</View>,
-      )}
+      {/* toArray leaves out what is not shown, so the first row never gets a line. */}
+      {Children.toArray(children).map((child, index) => (
+        <View key={isValidElement(child) ? child.key : index} style={index > 0 && line}>
+          {child}
+        </View>
+      ))}
     </View>
   );
 }

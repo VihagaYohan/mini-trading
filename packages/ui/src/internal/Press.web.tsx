@@ -12,14 +12,22 @@ interface PressProps {
   /** For toggles. */
   pressed?: boolean;
   current?: boolean;
+  /** Where the focus ring goes. `inside` is for places that cut off what is around them. */
+  ring?: keyof typeof RING;
   className?: string;
   id?: string;
   testID?: string;
   children?: ReactNode;
 }
 
-const FOCUS =
-  'ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-border-focus';
+const FOCUS = 'ui:focus-visible:outline-2';
+
+// One of these, never two: which class wins depends on the order in the stylesheet.
+const RING = {
+  outside: 'ui:focus-visible:outline-offset-2 ui:focus-visible:outline-border-focus',
+  inside: 'ui:focus-visible:-outline-offset-2 ui:focus-visible:outline-border-focus',
+  insideBrand: 'ui:focus-visible:-outline-offset-2 ui:focus-visible:outline-brand-on-primary',
+};
 
 /** A button, or a link when it has an address. Removes the browser's own look. */
 export function Press({
@@ -31,6 +39,7 @@ export function Press({
   label,
   pressed,
   current,
+  ring = 'outside',
   className,
   id,
   testID,
@@ -46,6 +55,7 @@ export function Press({
       'ui:box-border ui:m-0 ui:font-body ui:text-start ui:no-underline',
       disabled || busy ? 'ui:cursor-not-allowed' : 'ui:cursor-pointer',
       FOCUS,
+      RING[ring],
       className,
     ),
   };

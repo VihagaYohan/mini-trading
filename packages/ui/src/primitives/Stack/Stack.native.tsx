@@ -1,6 +1,9 @@
+import { createContext, useContext } from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import type { StackProps } from './Stack.types';
+
+const InsideRow = createContext(false);
 
 const FLEX = {
   start: 'flex-start',
@@ -23,6 +26,7 @@ export function Stack({
   testID,
 }: StackProps) {
   const { theme } = useTheme();
+  const insideRow = useContext(InsideRow);
   return (
     <View
       testID={testID}
@@ -35,12 +39,13 @@ export function Stack({
         alignItems: FLEX[align],
         justifyContent: FLEX[justify],
         flexWrap: wrap ? 'wrap' : 'nowrap',
-        // As on the web: long text wraps instead of pushing its neighbours out.
-        flexShrink: 1,
+        // Long text in a row wraps instead of pushing its neighbours out. Not in a column, where
+        // native would let the content overlap.
+        flexShrink: insideRow ? 1 : 0,
         ...(grow && { flex: 1 }),
       }}
     >
-      {children}
+      <InsideRow value={direction === 'row'}>{children}</InsideRow>
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useAnnounce } from '../../internal/useAnnounce';
 import { touchTarget } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { textStyles } from '../../theme/typography';
@@ -31,6 +32,7 @@ export function Input({
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
   const message = error ?? hint;
+  useAnnounce(error);
   const border = error ? color.statusDanger : focused ? color.borderFocus : color.borderStrong;
 
   return (

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Dialog, Text, type DialogProps } from '../..';
+import { Button, Dialog, List, ListItem, Text, type DialogProps } from '../..';
 
 const meta = {
   title: 'Primitives/Dialog',
@@ -52,5 +52,20 @@ export const LongContent: Story = {
     children: Array.from({ length: 20 }, (_, index) => (
       <Text key={index}>Prices are simulated and not advice. · الأسعار للمحاكاة وليست نصيحة.</Text>
     )),
+  },
+};
+
+/** The dialog scrolls, not the list. */
+export const LongList: Story = {
+  args: {
+    title: 'Choose a stock · اختر سهما',
+    icon: undefined,
+    children: (
+      <List accessibilityLabel="Stocks">
+        {Array.from({ length: 20 }, (_, index) => (
+          <ListItem key={index} title={`Stock ${index + 1} · سهم`} onPress={() => {}} />
+        ))}
+      </List>
+    ),
   },
 };

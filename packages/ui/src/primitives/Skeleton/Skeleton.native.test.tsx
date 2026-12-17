@@ -14,5 +14,6 @@ it.each([
   await act(async () => {});
   expect(loop).toHaveBeenCalledTimes(loops);
   // Hidden from screen readers.
+  expect(screen.getByTestId('skeleton', { includeHiddenElements: true })).toBeOnTheScreen();
   expect(screen.queryByTestId('skeleton', { includeHiddenElements: false })).toBeNull();
 });

@@ -4,7 +4,7 @@ import { Text } from '../Text';
 import { toastIcons, type ToastHostProps } from './Toast.types';
 
 const BUTTON =
-  'ui:flex ui:min-h-11 ui:min-w-11 ui:shrink-0 ui:items-center ui:justify-center ui:rounded-md ui:border-0 ui:bg-transparent ui:px-2 ui:hover:bg-brand-primary-pressed ui:focus-visible:-outline-offset-2 ui:focus-visible:outline-brand-on-primary';
+  'ui:flex ui:min-h-11 ui:min-w-11 ui:shrink-0 ui:items-center ui:justify-center ui:rounded-md ui:border-0 ui:bg-transparent ui:px-2 ui:hover:bg-brand-primary-pressed';
 
 export function ToastHost({ toast, onClose, closeLabel, bottomOffset = 0 }: ToastHostProps) {
   return (
@@ -24,6 +24,7 @@ export function ToastHost({ toast, onClose, closeLabel, bottomOffset = 0 }: Toas
           </span>
           {toast.action && (
             <Press
+              ring="insideBrand"
               className={BUTTON}
               onPress={() => {
                 onClose();
@@ -35,7 +36,7 @@ export function ToastHost({ toast, onClose, closeLabel, bottomOffset = 0 }: Toas
               </Text>
             </Press>
           )}
-          <Press className={BUTTON} label={closeLabel} onPress={onClose}>
+          <Press ring="insideBrand" className={BUTTON} label={closeLabel} onPress={onClose}>
             <Icon name="close" tone="onBrand" />
           </Press>
         </div>

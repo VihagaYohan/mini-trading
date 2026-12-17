@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useAnnounce } from '../../internal/useAnnounce';
 import { touchTarget } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { Icon } from '../Icon';
@@ -10,10 +10,7 @@ export function ToastHost({ toast, onClose, closeLabel, bottomOffset = 0 }: Toas
   const { theme } = useTheme();
   const { color, radius, space } = theme;
 
-  useEffect(() => {
-    // iOS has no live regions.
-    if (toast && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(toast.message);
-  }, [toast]);
+  useAnnounce(toast?.message, toast);
 
   return (
     <View

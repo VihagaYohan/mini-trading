@@ -19,6 +19,7 @@ interface InputBase {
   /** At the start of the field. Default: a magnifier for `search`. */
   icon?: IconName;
   disabled?: boolean;
+  /** Only the web has a state for this, so say it in the label or the hint too. */
   required?: boolean;
   maxLength?: number;
   /** For symbols, numbers and addresses: left to right, also in Arabic. */

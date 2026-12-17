@@ -5,12 +5,17 @@ import { List, ListItem } from './List.native';
 it('shows its items and can be pressed only where asked', async () => {
   const onPress = jest.fn();
   await render(
-    <List accessibilityLabel="Settings">
+    <List accessibilityLabel="Settings" testID="list">
+      {false}
       <ListItem title="Version" />
       <ListItem title="Language" subtitle="English" onPress={onPress} />
     </List>,
   );
   expect(screen.getByText('Version')).toBeOnTheScreen();
+  const lines = screen
+    .getByTestId('list')
+    .children.map((row) => typeof row !== 'string' && Boolean(row.props.style));
+  expect(lines).toEqual([false, true]);
   await fireEvent.press(screen.getByRole('button', { name: /Language/ }));
   expect(onPress).toHaveBeenCalledTimes(1);
 });

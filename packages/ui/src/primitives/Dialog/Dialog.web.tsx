@@ -61,7 +61,13 @@ function OpenDialog({
       onClose={(event) => {
         // Some browsers close it on a second Escape, whatever the page says.
         if (event.target !== event.currentTarget) return;
-        if (!leaving.current && !event.currentTarget.open) onClose();
+        if (leaving.current || event.currentTarget.open) return;
+        onClose();
+        // The app may say no, for example while it saves. Then show it again.
+        setTimeout(() => {
+          const element = dialog.current;
+          if (element && !leaving.current && !element.open) element.showModal();
+        });
       }}
       // Only a press that starts and ends outside: selecting text may end there by accident.
       onPointerDown={(event) => {
@@ -73,26 +79,29 @@ function OpenDialog({
       className="ui:m-0 ui:mt-auto ui:box-border ui:max-h-[85dvh] ui:w-full ui:max-w-full ui:overflow-hidden ui:rounded-t-lg ui:border-0 ui:bg-bg-surface-raised ui:p-0 ui:backdrop:bg-bg-overlay ui:min-[600px]:m-auto ui:min-[600px]:max-w-[462px] ui:min-[600px]:rounded-lg"
     >
       {/* Covers the whole dialog, so a press on the dialog itself is one outside of it. */}
-      <div className="ui:box-border ui:flex ui:max-h-[85dvh] ui:flex-col ui:gap-4 ui:overflow-y-auto ui:overscroll-contain ui:p-6">
-        <div className="ui:flex ui:items-start ui:gap-3">
-          {icon && (
-            <span className="ui:flex ui:min-h-11 ui:items-center">
-              <Icon name={icon} size="lg" tone="brand" />
+      <div className="ui:max-h-[85dvh] ui:overflow-y-auto ui:overscroll-contain">
+        {/* Not the same element: content would shrink and be cut off instead of scroll. */}
+        <div className="ui:box-border ui:flex ui:flex-col ui:gap-4 ui:p-6">
+          <div className="ui:flex ui:items-start ui:gap-3">
+            {icon && (
+              <span className="ui:flex ui:min-h-11 ui:items-center">
+                <Icon name={icon} size="lg" tone="brand" />
+              </span>
+            )}
+            <span className="ui:flex ui:min-h-11 ui:min-w-0 ui:flex-1 ui:items-center">
+              <Text id={`${id}-title`} variant="titleMd" heading={2}>
+                {title}
+              </Text>
             </span>
-          )}
-          <span className="ui:flex ui:min-h-11 ui:min-w-0 ui:flex-1 ui:items-center">
-            <Text id={`${id}-title`} variant="titleMd" heading={2}>
-              {title}
-            </Text>
-          </span>
-          <IconButton icon="close" accessibilityLabel={closeLabel} onPress={onClose} />
-        </div>
-        {children}
-        {actions && (
-          <div className="ui:flex ui:flex-col ui:gap-3 ui:min-[600px]:flex-row ui:min-[600px]:flex-wrap">
-            {actions}
+            <IconButton icon="close" accessibilityLabel={closeLabel} onPress={onClose} />
           </div>
-        )}
+          {children}
+          {actions && (
+            <div className="ui:flex ui:flex-col ui:gap-3 ui:min-[600px]:flex-row ui:min-[600px]:flex-wrap">
+              {actions}
+            </div>
+          )}
+        </div>
       </div>
     </dialog>
   );
