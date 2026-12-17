@@ -28,12 +28,17 @@ describe('translations', () => {
     expect(accepts('common.retry', 'Retry', '')).toBe(false);
   });
 
-  it.each(['{{price}', '{{price, number}}', '{{- price}}', '{{first-name}}', '$t(common.ok)'])(
-    'rejects %s, which an app would show broken',
-    (text) => {
-      expect(accepts('common.price', text, text)).toBe(false);
-    },
-  );
+  it.each([
+    '{{price}',
+    '{{price, number}}',
+    '{{- price}}',
+    '{{first-name}}',
+    '{{{price}}}',
+    '{{\nprice\n}}',
+    '$t(common.ok)',
+  ])('rejects %s, which an app would show broken', (text) => {
+    expect(accepts('common.price', text, text)).toBe(false);
+  });
 
   describe('plurals', () => {
     const synced = {

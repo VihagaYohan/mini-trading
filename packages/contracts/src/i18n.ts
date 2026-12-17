@@ -11,7 +11,7 @@ export const translationKeySchema = z
  * that are already formatted (a second format shows NaN), and `-` switches off the isolation that
  * keeps prices readable inside Arabic text.
  */
-const PLACEHOLDER = /\{\{\s*(\w+)\s*\}\}/g;
+const PLACEHOLDER = /\{\{ *(\w+) *\}\}/g;
 
 /** `'{{count}} of {{total}}'` → `['count', 'total']` */
 export const placeholdersOf = (message: string): string[] =>
@@ -22,7 +22,7 @@ export const messageSchema = z
   .string()
   .regex(/\S/, 'Text is missing')
   .refine(
-    (message) => !/\{\{|\}\}/.test(message.replace(PLACEHOLDER, '')),
+    (message) => !/[{}]/.test(message.replace(PLACEHOLDER, '')),
     'Placeholders must look like {{name}}',
   )
   // i18next would insert another text here, which could loop.

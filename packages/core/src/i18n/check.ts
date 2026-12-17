@@ -12,18 +12,19 @@ type Text = string | Record<string, string>;
 const ARABIC_INDIC_DIGITS = /[٠-٩۰-۹]/;
 
 /** Plural entries become one text with several forms, as the CMS stores them. */
-function groupPlurals(messages: Record<string, string>, problems: string[]): Map<string, Text> {
+function groupPlurals(messages: Record<string, string>) {
   const texts = new Map<string, Text>();
+  const conflicts = new Set<string>();
   for (const [key, message] of Object.entries(messages)) {
     const { base, form } = splitPluralForm(key);
     const existing = texts.get(base);
     if (existing !== undefined && (form === null || typeof existing === 'string')) {
-      problems.push(`${base}: is both a plain text and a plural`);
+      conflicts.add(base);
       continue;
     }
     texts.set(base, form === null ? message : { ...(existing ?? {}), [form]: message });
   }
-  return texts;
+  return { texts, conflicts };
 }
 
 const describe = (locale: Locale) => (locale === 'en' ? 'English' : 'Arabic');
@@ -41,7 +42,11 @@ export function findProblems(namespaces: Record<Locale, Namespaces>): string[] {
         }
         if (ARABIC_INDIC_DIGITS.test(message)) problems.push(`${key}: use Western digits (0-9)`);
       }
-      for (const [key, text] of groupPlurals(messages, problems)) grouped[locale].set(key, text);
+      const { texts, conflicts } = groupPlurals(messages);
+      for (const [key, text] of texts) grouped[locale].set(key, text);
+      for (const key of conflicts) {
+        problems.push(`${key}: is both a plain text and a plural in ${describe(locale)}`);
+      }
     }
     const bundle = {
       locale,

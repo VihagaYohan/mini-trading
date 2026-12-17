@@ -53,9 +53,11 @@ describe('i18n:check', () => {
   });
 
   it('reports a key that is both plain and plural', () => {
-    const both = check({ ...english, 'common.days': 'Days' }, arabic);
-    expect(both).toEqual(['common.days: is both a plain text and a plural']);
-    expect(check({ 'common.days': 'Days', ...english }, arabic)).toContain(both[0]);
+    const problem = (language: string) =>
+      `common.days: is both a plain text and a plural in ${language}`;
+    expect(check({ ...english, 'common.days': 'Days' }, arabic)).toEqual([problem('English')]);
+    const plainFirst = check(english, { 'common.days': 'أيام', ...arabic });
+    expect(plainFirst.filter((text) => text === problem('Arabic'))).toHaveLength(1);
   });
 
   it('reports a plural form without its count', () => {
