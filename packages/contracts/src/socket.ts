@@ -6,6 +6,15 @@ export const MAX_SYMBOLS_PER_MESSAGE = 100;
 
 const symbolsSchema = z.array(symbolSchema).min(1).max(MAX_SYMBOLS_PER_MESSAGE);
 
+/** Drops items that do not parse, so one bad quote does not cost the app the whole batch. */
+const validItems = <T>(schema: z.ZodType<T>) =>
+  z.array(z.unknown()).transform((items) =>
+    items.flatMap((item) => {
+      const result = schema.safeParse(item);
+      return result.success ? [result.data] : [];
+    }),
+  );
+
 export const clientMessageSchema = z.discriminatedUnion('type', [
   /** Answered with a `snapshot`, then `tick`s. */
   z.object({ type: z.literal('subscribe'), symbols: symbolsSchema }),
@@ -16,12 +25,15 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 
 export const serverMessageSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('snapshot'), quotes: z.array(quoteSchema) }),
-  z.object({ type: z.literal('tick'), ticks: z.array(tickSchema).min(1) }),
+  /** After subscribing, and again when a new trading day starts. */
+  z.object({ type: z.literal('snapshot'), quotes: validItems(quoteSchema) }),
+  z.object({ type: z.literal('tick'), ticks: validItems(tickSchema) }),
   z.object({ type: z.literal('pong'), time: timeSchema }),
   z.object({
     type: z.literal('error'),
-    code: z.enum(['invalid_message', 'unknown_symbol', 'too_many_symbols', 'internal']),
+    code: z
+      .enum(['invalid_message', 'unknown_symbol', 'too_many_symbols', 'internal'])
+      .catch('internal'),
     message: z.string(),
     symbols: z.array(symbolSchema).optional(),
   }),

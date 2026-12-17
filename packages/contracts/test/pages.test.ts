@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
-  type Page,
+  type PageContent,
   type Route,
   type Section,
+  type WidgetRegistry,
   buildPath,
   dataSourceSchema,
+  linksOf,
   matchPath,
-  pageSchema,
+  pageContentSchema,
   parsePage,
+  richTextSchema,
   sectionSchema,
   widgetSchemas,
 } from '../src/index';
-import { carousel, detailPage, hero, homePage, stockHeader } from './fixtures';
+import { carousel, detailPage, hero, homePage, published, stockHeader } from './fixtures';
 
 const throughJson = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
 const pageWith = (...sections: unknown[]) => ({ ...homePage, sections });
 const problemsOf = (page: unknown) =>
-  (pageSchema.safeParse(page).error?.issues ?? []).map(({ path, message }) => ({
+  (pageContentSchema.safeParse(page).error?.issues ?? []).map(({ path, message }) => ({
     path: path.join('.'),
     message,
   }));
@@ -50,18 +54,52 @@ describe('routes', () => {
   );
 });
 
+describe('rich text', () => {
+  it.each([
+    'Plain text, a < b && c > d',
+    '**Bold** and [a link](https://example.com/a?b=c#d).\n\nNext paragraph [sic].',
+    'اقرأ [المزيد](https://example.com)',
+  ])('accepts %j', (markdown) => {
+    expect(richTextSchema.safeParse(markdown).error).toBeUndefined();
+  });
+
+  it.each([
+    ['a script link', '[x](javascript:alert(1))'],
+    ['a script link without brackets', '[x](javascript:void)'],
+    ['a disguised script link', '[x](javascript&#58;void)'],
+    ['an http link', '[x](http://example.com)'],
+    ['a relative link', '[x](/markets)'],
+    ['a link with a nested label', '[a [b]](javascript:void)'],
+    ['a link with a title', '[x](https://example.com "title")'],
+    ['a reference link', '[x][1]\n\n[1]: javascript:void'],
+    ['an autolink', '<javascript:void>'],
+    ['HTML', 'Hi <img src=x onerror=alert(1)>'],
+    ['an image', '![x](https://example.com/x.png)'],
+    ['nothing', '  '],
+  ])('rejects %s', (_case, markdown) => {
+    expect(richTextSchema.safeParse(markdown).success).toBe(false);
+  });
+
+  it('lists links for the domain allowlist', () => {
+    expect(linksOf('[a](https://a.com) and [b](https://b.com/x)')).toEqual([
+      'https://a.com',
+      'https://b.com/x',
+    ]);
+  });
+});
+
 describe('publishing a page (strict)', () => {
   it('accepts pages that together use every widget, unchanged after JSON', () => {
     for (const page of [homePage, detailPage]) {
-      expect(pageSchema.parse(throughJson(page))).toEqual(page);
+      expect(pageContentSchema.parse(throughJson(page))).toEqual(page);
     }
     const used = [...homePage.sections, ...detailPage.sections].map(({ widget }) => widget);
     expect([...new Set(used)].sort()).toEqual(Object.keys(widgetSchemas).sort());
   });
 
   it('lists every registered widget in the section union', () => {
-    const inUnion = sectionSchema.options.map(({ shape }) => shape.widget.value);
-    expect([...inUnion].sort()).toEqual(Object.keys(widgetSchemas).sort());
+    const registered = Object.values(widgetSchemas).flatMap((versions) => Object.values(versions));
+    expect(new Set(sectionSchema.options)).toEqual(new Set(registered));
   });
 
   it.each([
@@ -90,7 +128,7 @@ describe('publishing a page (strict)', () => {
       { ...hero, actions: { onCtaPress: { type: 'openStock', symbol: '$item.symbol' } } },
     ],
   ])('rejects %s', (_case, section) => {
-    expect(pageSchema.safeParse(pageWith(section)).success).toBe(false);
+    expect(pageContentSchema.safeParse(pageWith(section)).success).toBe(false);
   });
 
   it('explains mistakes that involve more than one field', () => {
@@ -103,11 +141,45 @@ describe('publishing a page (strict)', () => {
     expect(
       problemsOf(pageWith({ ...hero, props: { ...hero.props, ctaLabel: undefined } })),
     ).toEqual([{ path: 'sections.0.props.ctaLabel', message: 'The button has no label' }]);
-    expect(problemsOf({ ...detailPage, kind: 'custom' }).map(({ path }) => path)).toEqual([
-      'sections.0.data',
-      'sections.1.data',
-      'sections.2.data',
+    expect(
+      problemsOf({ ...detailPage, kind: 'custom', slug: 'other' }).map(({ path }) => path),
+    ).toEqual(['sections.0.data', 'sections.1.data', 'sections.2.data']);
+  });
+
+  it('points at misspelt fields instead of dropping them', () => {
+    const misspelt = {
+      ...hero,
+      props: { ...hero.props, titel: 'x' },
+      actions: { ...hero.actions, onPres: {} },
+      layout: { compat: { hidden: true } },
+    };
+    expect(problemsOf({ ...pageWith(misspelt), slugg: 'x' })).toEqual([
+      { path: 'sections.0.props.titel', message: 'Unknown field' },
+      { path: 'sections.0.actions.onPres', message: 'Unknown field' },
+      { path: 'sections.0.layout.compat', message: 'Unknown field' },
+      { path: 'slugg', message: 'Unknown field' },
     ]);
+  });
+
+  it('rejects blank and overlong text', () => {
+    const titled = (ar: string) => ({ ...hero, props: { ...hero.props, title: { en: 'Hi', ar } } });
+    const path = 'sections.0.props.title.ar';
+    expect(problemsOf(pageWith(titled(' ')))).toEqual([{ path, message: 'Text is missing' }]);
+    expect(problemsOf(pageWith(titled('س'.repeat(120))))).toEqual([]);
+    expect(problemsOf(pageWith(titled('س'.repeat(121))))).toEqual([
+      { path, message: 'At most 120 characters' },
+    ]);
+  });
+
+  it.each([
+    ['home', 'home', true],
+    ['stockDetail', 'stock-detail', true],
+    ['custom', 'investing-basics', true],
+    ['home', 'start', false],
+    ['custom', 'home', false],
+    ['custom', 'stock-detail', false],
+  ])('a %s page at "%s" is allowed: %s', (kind, slug, allowed) => {
+    expect(problemsOf({ ...pageWith(hero), kind, slug })).toHaveLength(allowed ? 0 : 1);
   });
 
   it('cannot name a data source outside the catalogue', () => {
@@ -119,15 +191,15 @@ describe('publishing a page (strict)', () => {
 
 describe('reading a page (tolerant)', () => {
   const read = (page: unknown) => {
-    const result = parsePage(throughJson(page));
+    const result = parsePage(throughJson({ ...published(homePage), ...Object(page) }));
     if (result.status !== 'ok') throw new Error(`Page was ${result.status}`);
     return result;
   };
   const ok = (section: Section) => ({ supported: true, section });
 
-  it.each([homePage, detailPage])('reads a valid $kind page in full', (page: Page) => {
-    const { page: result, droppedActions } = read(page);
-    expect(result).toEqual({ ...page, sections: page.sections.map(ok) });
+  it.each([homePage, detailPage])('reads a valid $kind page in full', (content: PageContent) => {
+    const { page, droppedActions } = read(content);
+    expect(page).toEqual({ ...published(content), sections: content.sections.map(ok) });
     expect(droppedActions).toEqual([]);
   });
 
@@ -167,6 +239,43 @@ describe('reading a page (tolerant)', () => {
     expect(droppedActions).toEqual([{ sectionId: 'movers', event: 'onItemPress' }]);
   });
 
+  it('removes a button whose action it does not know', () => {
+    const actions = { onCtaPress: { type: 'buyNow' } };
+    const { page, droppedActions } = read(pageWith({ ...hero, actions }));
+    expect(page.sections).toMatchObject([
+      { supported: true, section: { id: 'hero', actions: {} } },
+    ]);
+    expect(page.sections[0]).not.toHaveProperty('section.props.ctaLabel');
+    expect(droppedActions).toEqual([{ sectionId: 'hero', event: 'onCtaPress' }]);
+  });
+
+  it('reads two versions of one widget side by side', () => {
+    const spacerV1 = widgetSchemas.spacer[1];
+    const spacerV2 = spacerV1.extend({
+      version: z.literal(2),
+      props: z.object({ height: z.int() }),
+    });
+    // The union that widgets.ts tells you to write must build and pick the right version.
+    const union = z.discriminatedUnion('widget', [
+      z.discriminatedUnion('version', [spacerV1, spacerV2]),
+      widgetSchemas.divider[1],
+    ]);
+    const v1 = homePage.sections.find(({ widget }) => widget === 'spacer');
+    const v2 = { ...v1, id: 'gap2', version: 2, props: { height: 12 } };
+    expect([v1, v2].map((section) => union.parse(section))).toEqual([v1, v2]);
+
+    const registry = { spacer: { 1: spacerV1, 2: spacerV2 } } as unknown as WidgetRegistry;
+    const page = published({ ...homePage, sections: [v1, v2] as Section[] });
+    const newApp = parsePage(page, registry);
+    const oldApp = parsePage(page);
+    expect(newApp).toMatchObject({
+      page: { sections: [{ supported: true }, { supported: true }] },
+    });
+    expect(oldApp).toMatchObject({
+      page: { sections: [{ supported: true }, { supported: false, problem: 'unknownVersion' }] },
+    });
+  });
+
   it('ignores optional props added later', () => {
     const newer = { ...hero, props: { ...hero.props, badge: 'New' } };
     expect(read(pageWith(newer)).page.sections).toEqual([ok(hero)]);
@@ -174,7 +283,7 @@ describe('reading a page (tolerant)', () => {
 
   it('tells a page that is too new from a broken one', () => {
     expect(parsePage({ schemaVersion: 2, blocks: [] })).toEqual({ status: 'tooNew' });
-    expect(parsePage({ ...homePage, title: undefined })).toEqual({ status: 'invalid' });
+    expect(parsePage({ ...published(homePage), title: undefined })).toEqual({ status: 'invalid' });
     for (const junk of [null, undefined, 'page', [], {}]) {
       expect(parsePage(junk)).toEqual({ status: 'invalid' });
     }

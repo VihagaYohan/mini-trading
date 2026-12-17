@@ -13,8 +13,8 @@ One API serves a mobile app, a web app and a CMS over REST and WebSocket. The CM
 
 CMS pages have two readers for one set of schemas:
 
-- **Strict (`pageSchema`)** for publishing. Every widget, data source, action and translation must be valid, so a broken page cannot go live.
-- **Tolerant (`parsePage`)** for apps. It never throws. A widget, widget version or section it does not understand is marked and skipped; an unknown action is dropped and its section stays.
+- **Strict (`pageContentSchema`)** for publishing. Every widget, data source, action, link and translation must be valid, and unknown fields are errors, so a broken page cannot go live.
+- **Tolerant (`parsePage`)** for apps. It never throws. A widget, widget version or section it does not understand is marked and skipped; an unknown action is dropped, together with its button, and the section stays.
 
 Two version numbers keep this predictable. `schemaVersion` covers the page shape: if it is newer than the app knows, the app keeps its cached or bundled page. `version` on a section covers one widget. Adding an optional field changes neither; anything an older app would show wrongly raises one.
 
@@ -32,7 +32,7 @@ Two version numbers keep this predictable. `schemaVersion` covers the page shape
 
 - A contract change shows up as a type error in every consumer in the same pull request.
 - An older app may show fewer sections than a new one. It reports skipped sections and dropped actions so we can see how often.
-- Raising a widget's version means keeping the old schema until old apps are gone.
+- Raising a widget's version means keeping the old schema beside the new one until old apps are gone. The registry is keyed by name and version for this.
 - The package exports TypeScript source without file extensions, because Metro does not map `.js` imports to `.ts` files. The API therefore needs a bundler or `tsx`, not plain `node`.
 - Validating costs CPU on the client. Ticks are small and batched; if profiling shows a cost, validate snapshots fully and ticks by shape only.
 - Revisit if a client in another language needs the API: zod 4 can export JSON Schema.

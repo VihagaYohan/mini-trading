@@ -6,6 +6,7 @@ export * from './i18n';
 export * from './market';
 export * from './page';
 export * from './primitives';
+export * from './rich-text';
 export * from './routes';
 export * from './socket';
 export * from './watchlist';

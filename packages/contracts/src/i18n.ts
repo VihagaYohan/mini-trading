@@ -1,25 +1,77 @@
 import { z } from 'zod';
-import { localeSchema, timeSchema } from './primitives';
+import { type Locale, localeSchema, timeSchema } from './primitives';
 
 /** `namespace.key`, at least two parts: `markets.search.placeholder` */
 export const translationKeySchema = z
   .string()
   .regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/, 'Expected a key such as markets.search.title');
 
+/** `{{name}}`, also with an i18next format: `{{price, number}}` */
+const PLACEHOLDER = /\{\{-?\s*([\w.]+)\s*(?:,[^{}]*)?\}\}/g;
+
 /** `'{{count}} of {{total}}'` → `['count', 'total']` */
 export const placeholdersOf = (message: string): string[] =>
-  [
-    ...new Set([...message.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map(([, name]) => name ?? '')),
-  ].sort();
+  [...new Set([...message.matchAll(PLACEHOLDER)].map(([, name]) => name ?? ''))].sort();
 
-/** One string as the CMS edits and publishes it. */
-export const translationSchema = z
-  .object({ key: translationKeySchema, en: z.string().min(1), ar: z.string().min(1) })
+const messageSchema = z
+  .string()
+  .regex(/\S/, 'Text is missing')
+  .refine(
+    (message) => !/\{\{|\}\}/.test(message.replace(PLACEHOLDER, '')),
+    'Placeholders must look like {{name}}',
+  );
+
+/** The plural forms each language has (CLDR). i18next picks one from `count`. */
+export const PLURAL_FORMS = {
+  en: ['one', 'other'],
+  ar: ['zero', 'one', 'two', 'few', 'many', 'other'],
+} as const satisfies Record<Locale, readonly string[]>;
+
+const simpleTranslationSchema = z
+  .object({ key: translationKeySchema, en: messageSchema, ar: messageSchema })
   .refine(({ en, ar }) => placeholdersOf(en).join() === placeholdersOf(ar).join(), {
     path: ['ar'],
     message: 'English and Arabic must use the same {{placeholders}}',
   });
+
+const withoutCount = (message: string) =>
+  placeholdersOf(message)
+    .filter((name) => name !== 'count')
+    .join();
+
+/** A form may say the number in words ("سهمان" means two stocks), so `{{count}}` is optional. */
+const pluralTranslationSchema = z
+  .object({
+    key: translationKeySchema,
+    en: z.record(z.enum(PLURAL_FORMS.en), messageSchema),
+    ar: z.record(z.enum(PLURAL_FORMS.ar), messageSchema),
+  })
+  .superRefine(({ en, ar }, context) => {
+    const expected = withoutCount(en.other);
+    for (const [locale, forms] of Object.entries({ en, ar })) {
+      for (const [form, message] of Object.entries(forms)) {
+        if (withoutCount(message) === expected) continue;
+        context.addIssue({
+          code: 'custom',
+          path: [locale, form],
+          message: 'Every form must use the same {{placeholders}}, apart from {{count}}',
+        });
+      }
+    }
+  });
+
+/** One string as the CMS edits and publishes it: plain in both languages, or plural in both. */
+export const translationSchema = z.union([simpleTranslationSchema, pluralTranslationSchema]);
 export type Translation = z.infer<typeof translationSchema>;
+
+/** Bundle entries for one string, with i18next's plural keys: `auth.synced_few`. */
+export function toMessages({ key, ...texts }: Translation, locale: Locale): Record<string, string> {
+  const text = texts[locale];
+  if (typeof text === 'string') return { [key]: text };
+  return Object.fromEntries(
+    Object.entries(text).map(([form, message]) => [`${key}_${form}`, message]),
+  );
+}
 
 /**
  * Every published string in one language, as an app downloads it. Keys are not checked here: one

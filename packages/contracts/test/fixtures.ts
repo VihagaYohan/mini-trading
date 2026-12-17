@@ -1,4 +1,4 @@
-import type { Page, Quote, Section, User } from '../src/index';
+import type { Page, PageContent, Quote, Section, User } from '../src/index';
 
 export const quote: Quote = {
   symbol: 'AAPL',
@@ -60,11 +60,16 @@ export const stockHeader: Section = {
 const pageBase = {
   schemaVersion: 1,
   title: text('Page'),
-  version: 7,
-  publishedAt: 1_766_000_000_000,
 } as const;
 
-export const homePage: Page = {
+/** What the API adds on publish. */
+export const published = (content: PageContent): Page => ({
+  ...content,
+  version: 7,
+  publishedAt: 1_766_000_000_000,
+});
+
+export const homePage: PageContent = {
   ...pageBase,
   slug: 'home',
   kind: 'home',
@@ -104,7 +109,7 @@ export const homePage: Page = {
   ],
 };
 
-export const detailPage: Page = {
+export const detailPage: PageContent = {
   ...pageBase,
   slug: 'stock-detail',
   kind: 'stockDetail',

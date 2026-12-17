@@ -1,15 +1,18 @@
 import { z } from 'zod';
-import { priceSchema, symbolSchema, timeSchema } from './primitives';
+import { httpsUrlSchema, priceSchema, symbolSchema, timeSchema } from './primitives';
 
 export const stockSchema = z.object({
   symbol: symbolSchema,
   name: z.string().min(1),
   exchange: z.string().min(1),
-  logoUrl: z.url().nullable(),
+  logoUrl: httpsUrlSchema.nullable(),
 });
 export type Stock = z.infer<typeof stockSchema>;
 
-/** The change is not sent: clients derive it from `price` and `previousClose`. */
+/**
+ * The change is not sent: clients derive it from `price` and `previousClose`. When a new trading
+ * day starts, the server sends a new snapshot, because ticks do not carry `previousClose`.
+ */
 export const quoteSchema = z.object({
   symbol: symbolSchema,
   price: priceSchema,
@@ -17,6 +20,7 @@ export const quoteSchema = z.object({
   open: priceSchema,
   high: priceSchema,
   low: priceSchema,
+  /** Shares traded since the day opened, not in the last trade. */
   volume: z.int().nonnegative(),
   time: timeSchema,
 });

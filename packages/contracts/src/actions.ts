@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { symbolSchema } from './primitives';
+import { httpsUrlSchema, symbolSchema } from './primitives';
 import { createRouteSchema } from './routes';
 
 /** In item events: the symbol of the stock that was tapped. */
@@ -12,7 +12,7 @@ const createActionSchema = <S extends z.ZodType<string>>(symbol: S) =>
     z.object({ type: z.literal('openStock'), symbol }),
     z.object({ type: z.literal('toggleWatchlist'), symbol }),
     /** The API also checks the domain against the CMS allowlist on publish. */
-    z.object({ type: z.literal('openUrl'), url: z.url({ protocol: /^https$/ }) }),
+    z.object({ type: z.literal('openUrl'), url: httpsUrlSchema }),
   ]);
 
 export const actionSchema = createActionSchema(symbolSchema);

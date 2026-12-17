@@ -1,13 +1,16 @@
 import { z } from 'zod';
-import { timeSchema } from './primitives';
+import { httpsUrlSchema, timeSchema } from './primitives';
 
 export const userSchema = z.object({
   id: z.uuid(),
   email: z.email(),
   name: z.string().min(1),
-  pictureUrl: z.url().nullable(),
-  /** `admin` may use the CMS. */
-  role: z.enum(['user', 'admin']),
+  pictureUrl: httpsUrlSchema.nullable(),
+  /**
+   * `admin` may use the CMS. A role added after this app was built reads as `user`, the least
+   * powerful one. For display only: the API checks its own records.
+   */
+  role: z.enum(['user', 'admin']).catch('user'),
 });
 export type User = z.infer<typeof userSchema>;
 
@@ -36,9 +39,13 @@ const sessionFields = {
   accessTokenExpiresAt: timeSchema,
 };
 
-/** Strict for web, so a refresh token can never slip into a body that scripts can read. */
+/** On web a refresh token is an error: page scripts could read it from the body. */
 export const sessionResponseSchema = z.discriminatedUnion('platform', [
-  z.strictObject({ platform: z.literal('web'), ...sessionFields }),
+  z.object({
+    platform: z.literal('web'),
+    ...sessionFields,
+    refreshToken: z.never().optional(),
+  }),
   z.object({
     platform: z.literal('native'),
     ...sessionFields,

@@ -94,8 +94,20 @@ describe('auth', () => {
     expect(accepts(refreshRequestSchema, { platform: 'native' })).toBe(false);
   });
 
-  it('rejects an unknown role', () => {
-    expect(accepts(userSchema, { ...user, role: 'owner' })).toBe(false);
+  it('reads a role it does not know as the least powerful one', () => {
+    expect(userSchema.parse({ ...user, role: 'admin' }).role).toBe('admin');
+    expect(userSchema.parse({ ...user, role: 'editor' }).role).toBe('user');
+  });
+
+  it('still signs in on web when the API adds a field', () => {
+    const newer = { platform: 'web', ...session, plan: 'free' };
+    expect(sessionResponseSchema.parse(newer)).toEqual({ platform: 'web', ...session });
+  });
+
+  it('only accepts https pictures', () => {
+    for (const pictureUrl of ['http://a.com/p.png', 'javascript:alert(1)']) {
+      expect(accepts(userSchema, { ...user, pictureUrl })).toBe(false);
+    }
   });
 });
 
@@ -131,7 +143,7 @@ describe('socket', () => {
 
   it.each([
     { type: 'snapshot', quotes: [quote] },
-    { type: 'tick', ticks: [{ symbol: 'AAPL', price: 189.3, volume: 10, time: 2 }] },
+    { type: 'tick', ticks: [{ symbol: 'AAPL', price: 189.3, volume: 1_200_100, time: 2 }] },
     { type: 'pong', time: 1 },
     { type: 'error', code: 'unknown_symbol', message: 'No such stock', symbols: ['NOPE'] },
     { type: 'layout.updated', slug: 'home', version: 8 },
@@ -148,6 +160,20 @@ describe('socket', () => {
   ])('both sides return null for %s', (_case, raw) => {
     expect(parseClientMessage(raw)).toBeNull();
     expect(parseServerMessage(raw)).toBeNull();
+  });
+
+  it('keeps the good items of a batch that contains a bad one', () => {
+    const tick = { symbol: 'AAPL', price: 189.3, volume: 1_200_100, time: 2 };
+    const ticks = [tick, { ...tick, price: -1 }, null];
+    expect(parseServerMessage(frame({ type: 'tick', ticks }))).toEqual({
+      type: 'tick',
+      ticks: [tick],
+    });
+  });
+
+  it('reads an error code it does not know as internal', () => {
+    const error = { type: 'error', code: 'slow_down', message: 'New in v2' };
+    expect(parseServerMessage(frame(error))).toEqual({ ...error, code: 'internal' });
   });
 
   it('limits how much one message can subscribe to', () => {
