@@ -72,12 +72,12 @@ module.exports = {
       to: { pathNot: '^apps/api/src/domain/' },
     },
     {
-      name: 'api-application-not-to-adapters',
+      name: 'api-application-only-to-domain',
       comment:
-        'Use cases depend on ports. Adapters implement them and main.ts wires them together.',
+        'Use cases know the domain and their ports. Adapters implement the ports with libraries, and app.ts wires them together.',
       severity: 'error',
-      from: { path: '^apps/api/src/application/' },
-      to: { path: '^apps/api/src/adapters/' },
+      from: { path: '^apps/api/src/application/', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^apps/api/src/(application|domain)/' },
     },
   ],
   options: {

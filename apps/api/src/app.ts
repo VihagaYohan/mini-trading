@@ -1,0 +1,44 @@
+import cors from '@fastify/cors';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { registerErrorHandling, sendError } from './adapters/in/http/errors';
+import { registerStockRoutes } from './adapters/in/http/stocks.routes';
+import { registerQuotesSocket } from './adapters/in/ws/quotes.socket';
+import { InMemoryStockCatalog } from './adapters/out/in-memory-stock-catalog';
+import { SEED_STOCKS } from './adapters/out/seed-stocks';
+import { SimulatedCandleHistory } from './adapters/out/simulated-candle-history';
+import { SimulatedPriceFeed } from './adapters/out/simulated-price-feed';
+import { GetCandles } from './application/get-candles';
+import { GetStock } from './application/get-stock';
+import { ListStocks } from './application/list-stocks';
+import type { Clock } from './application/ports/clock';
+import { StreamQuotes } from './application/stream-quotes';
+import type { Config } from './config';
+import { PriceModel } from './domain/price-model';
+
+/** Puts the layers together. Prices start to tick when the app is ready. */
+export async function buildApp(config: Config, clock: Clock): Promise<FastifyInstance> {
+  const models = new Map(
+    SEED_STOCKS.map((stock) => [
+      stock.symbol,
+      new PriceModel({ ...stock, seed: config.SIMULATOR_SEED }),
+    ]),
+  );
+  const catalog = new InMemoryStockCatalog(SEED_STOCKS);
+  const history = new SimulatedCandleHistory(models);
+  const feed = new SimulatedPriceFeed(models, clock);
+
+  const app = Fastify({ logger: { level: config.LOG_LEVEL }, frameworkErrors: sendError });
+  app.addHook('onReady', async () => feed.start(config.TICK_INTERVAL_MS));
+  app.addHook('onClose', async () => feed.stop());
+
+  registerErrorHandling(app);
+  await app.register(cors, { origin: config.CORS_ORIGINS });
+  app.get('/health', { logLevel: 'warn' }, async () => ({ status: 'ok' }));
+  registerStockRoutes(app, {
+    listStocks: new ListStocks(catalog, feed, history, clock),
+    getStock: new GetStock(catalog, feed),
+    getCandles: new GetCandles(catalog, history, clock),
+  });
+  await registerQuotesSocket(app, new StreamQuotes(feed));
+  return app;
+}

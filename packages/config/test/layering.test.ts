@@ -78,9 +78,11 @@ describe('layering rules', () => {
     ]);
   });
 
-  it('stops API use cases importing adapters', () => {
-    expect(violationsOf('api-application-not-to-adapters')).toEqual([
+  it('lets API use cases import only the domain', () => {
+    expect(violationsOf('api-application-only-to-domain')).toEqual([
+      'apps/api/src/application/bad-adapter.ts -> @mini/contracts',
       'apps/api/src/application/bad-adapter.ts -> apps/api/src/adapters/out/stock-table.ts',
+      'apps/api/src/application/bad-adapter.ts -> fastify',
     ]);
   });
 
