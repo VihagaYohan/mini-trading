@@ -19,7 +19,7 @@ export const Variants: Story = {
       <IconButton icon="back" accessibilityLabel="Back" />
       <IconButton icon="filter" accessibilityLabel="Filter" variant="secondary" />
       <IconButton icon="plus" accessibilityLabel="Add" variant="primary" />
-      <IconButton icon="trash" accessibilityLabel="Delete" variant="danger" />
+      <IconButton icon="trash" accessibilityLabel="Delete" variant="destructive" />
     </Stack>
   ),
 };

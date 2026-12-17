@@ -12,13 +12,13 @@ export function variantStyle(
     primary: pressed ? color.brandPrimaryPressed : color.brandPrimary,
     secondary: pressed ? color.borderSubtle : color.bgSurface,
     ghost: pressed ? color.borderSubtle : 'transparent',
-    danger: color.statusDanger,
+    destructive: color.statusDanger,
   };
   return {
     borderWidth: 1,
     borderRadius: radius.md,
     borderColor: variant === 'secondary' && !disabled ? color.borderStrong : 'transparent',
     backgroundColor: disabled ? color.borderSubtle : background[variant],
-    opacity: variant === 'danger' && pressed ? 0.9 : 1,
+    opacity: variant === 'destructive' && pressed ? 0.9 : 1,
   };
 }

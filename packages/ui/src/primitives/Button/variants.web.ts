@@ -8,6 +8,6 @@ export const variantClasses: Record<ButtonVariant, string> = {
     'ui:border-border-strong ui:bg-bg-surface ui:hover:bg-border-subtle ui:active:bg-border-subtle',
   ghost:
     'ui:border-transparent ui:bg-transparent ui:hover:bg-border-subtle ui:active:bg-border-subtle',
-  danger: 'ui:border-transparent ui:bg-status-danger ui:hover:opacity-90 ui:active:opacity-90',
+  destructive: 'ui:border-transparent ui:bg-status-danger ui:hover:opacity-90 ui:active:opacity-90',
 };
 export const DISABLED = 'ui:border-transparent ui:bg-border-subtle';
