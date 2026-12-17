@@ -83,22 +83,28 @@ export class PriceModel {
     while (start <= to) {
       const end = (Math.floor(start / interval) + 1) * interval;
       // The last candle is still forming: it ends now, at the live price.
-      result.push(end > to ? this.candle(start, to, this.priceAt(to)) : this.closed(start, end));
+      // It is sampled like a finished one: coarser samples would drop highs already shown.
+      const step = sampleStep(end - start);
+      result.push(
+        end > to
+          ? this.candle(start, to, this.priceAt(to), step)
+          : this.candle(start, end, this.priceBefore(end), step),
+      );
       start = end;
     }
     return result;
   }
 
-  private closed(from: number, to: number): Candle {
-    const lastDay = dayOf(to - 1);
-    return this.candle(from, to, this.priceInDay(lastDay, to - startOfDay(lastDay)));
+  /** At midnight this is the close of the old day, not the open of the new one. */
+  private priceBefore(time: number): number {
+    const day = dayOf(time - 1);
+    return this.priceInDay(day, time - startOfDay(day));
   }
 
-  private candle(from: number, to: number, close: number): Candle {
+  private candle(from: number, to: number, close: number, step: number): Candle {
     const open = this.priceAt(from);
     let high = Math.max(open, close);
     let low = Math.min(open, close);
-    const step = sampleStep(to - from);
     for (let time = (Math.floor(from / step) + 1) * step; time < to; time += step) {
       const price = this.priceAt(time);
       high = Math.max(high, price);

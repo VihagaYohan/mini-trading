@@ -45,7 +45,10 @@ export class SimulatedPriceFeed implements PriceFeed {
     const time = this.clock.now();
     return symbols.flatMap((symbol) => {
       const model = this.models.get(symbol);
-      return model ? [this.quote(model, time)] : [];
+      if (!model) return [];
+      // The reader now knows this price, the others still know the last tick. Send the next one.
+      this.lastSent.delete(symbol);
+      return [this.quote(model, time)];
     });
   }
 

@@ -58,6 +58,17 @@ describe('simulated feed', () => {
     expect(feed.quotes(['AAPL', 'NOPE'])).toEqual([expect.objectContaining(tick)]);
   });
 
+  it('corrects a reader whose quote was newer than the last tick', () => {
+    vi.setSystemTime(midnight);
+    const { feed, ticks } = start();
+    vi.advanceTimersByTime(MINUTE);
+    vi.advanceTimersByTime(250);
+    feed.quotes(['KO']);
+    const before = ticks.length;
+    vi.advanceTimersByTime(250);
+    expect(ticks.slice(before).map(({ symbol }) => symbol)).toContain('KO');
+  });
+
   it('starts a new session at midnight, before the first tick of the day', () => {
     const { feed, listener, models } = start();
     const order: string[] = [];
