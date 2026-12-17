@@ -1,6 +1,7 @@
 import type { ErrorCode, ErrorResponse } from '@mini/contracts';
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
+import { DeadlineError } from './deadline';
 import {
   StockNotFoundError,
   UnauthenticatedError,
@@ -68,7 +69,8 @@ export function sendError(
   const { status, code, message, issues } = describe(error);
   if (status === 401) void reply.header('WWW-Authenticate', 'Bearer');
   // A full server or an outage elsewhere is expected. It must not bury our own bugs.
-  if (error instanceof UnavailableError) request.log.warn(error);
+  const expected = error instanceof UnavailableError && !(error instanceof DeadlineError);
+  if (expected) request.log.warn(error);
   else if (status >= 500) request.log.error(loggable(error));
   const body: ErrorResponse = { error: { code, message, requestId: request.id, issues } };
   void reply.status(status).send(body);
