@@ -8,6 +8,8 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      '**/dist-package/**',
+      '**/storybook-static/**',
       '**/build/**',
       '**/coverage/**',
       '**/.turbo/**',

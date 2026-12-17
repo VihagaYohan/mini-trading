@@ -1,0 +1,14 @@
+/* Compiled into dist/styles.css: the design tokens and the classes that the components use. */
+
+/*
+ * The order keeps an app's own reset below our classes, whichever stylesheet loads first.
+ * The prefix (`ui:block`) keeps our classes apart from those of an app that uses Tailwind too.
+ */
+@layer theme, base, components, utilities;
+
+@import '@sarwa/tokens/css';
+@import 'tailwindcss/theme.css' layer(theme) prefix(ui);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none) prefix(ui);
+
+@config '@sarwa/tokens/tailwind-preset';
+@source './**/*.web.tsx';

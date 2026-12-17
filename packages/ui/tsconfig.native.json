@@ -1,0 +1,6 @@
+{
+  "extends": "@mini/config/tsconfig/react-native.json",
+  "compilerOptions": { "noEmit": true, "jsx": "react-jsx", "types": ["jest"] },
+  "include": ["src/**/*"],
+  "exclude": ["**/*.web.tsx", "**/*.stories.tsx", "**/*.web.test.tsx"]
+}

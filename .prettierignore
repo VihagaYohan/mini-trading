@@ -2,6 +2,8 @@ pnpm-lock.yaml
 design/
 packages/tokens/generated/
 dist/
+dist-package/
+storybook-static/
 build/
 coverage/
 .turbo/

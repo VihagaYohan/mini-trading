@@ -49,8 +49,10 @@ pnpm lint               # eslint everywhere
 pnpm typecheck          # tsc --noEmit everywhere
 pnpm test               # unit/component tests
 pnpm format             # prettier
-pnpm check:ui-rules     # raw colours / hard-coded text guard
+pnpm check:ui-rules     # raw colours / sizes / hard-coded text guard
 pnpm i18n:check         # fails when English and Arabic texts do not match
+pnpm --filter @sarwa/ui storybook # the UI library in the browser
+pnpm changeset          # with every change to packages/ui
 pnpm deps:check         # layering rules 1 and 2 (dependency-cruiser)
 pnpm design:extract     # regenerate design/out/ from design/design.op.fig
 pnpm tokens:sync        # design → @sarwa/tokens (skill `sync-tokens`)

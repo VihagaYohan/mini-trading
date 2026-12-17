@@ -10,6 +10,7 @@ build/
 .DS_Store
 coverage/
 storybook-static/
+dist-package/
 design/out/nodes.json
 design/out/thumbnail.png
 .claude/settings.local.json

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@latest/schema.json",
+  "baseBranch": "main",
+  "access": "restricted",
+  "privatePackages": { "version": true, "tag": false }
+}
