@@ -17,7 +17,7 @@ How this project is built with AI, kept as a running log. The setup itself is co
 
 1. **Plan** — `/feature <idea>` → `architect` agent writes a spec in `docs/specs/` → human approves or edits.
 2. **Branch** — one feature branch per change; `main` only via PR.
-3. **Build** — agent implements using skills (`add-endpoint`, `create-component`, `add-translation-key`, `read-design`, `write-adr`). Hooks format every edit and block raw colours / hard-coded strings.
+3. **Build** — agent implements using skills (`add-endpoint`, `create-component`, `create-widget`, `add-translation-key`, `read-design`, `write-adr`). Hooks format every edit and block raw colours / hard-coded strings.
 4. **Verify** — typecheck, lint, tests, UI rules; same commands locally and in CI.
 5. **Review** — `code-reviewer` agent checks the diff against `AGENTS.md` and ADRs; its report is posted on the PR; human reviews and merges.
 6. **Log** — one entry below: what AI did, what the human corrected.

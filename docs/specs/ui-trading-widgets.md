@@ -43,6 +43,9 @@
 - **Colours of the Google button are Google's**, from its branding guidelines, in one file that is marked for the colour check.
 - **The star uses `star.active` for fill and border.** The lighter fill in the design has no variable.
 
+- **A narrow row drops its sparkline**, not its symbol. The design has 390 for the whole row; in a card on a small phone there is less. The drawing hides when it does not fit next to 64 px of text.
+- **A selected row has half of the selected colour**, because the falling red on the full colour has a contrast of only 3.96.
+
 ## Tests
 
 - Web and native for each widget: texts, roles, names, presses, states.
