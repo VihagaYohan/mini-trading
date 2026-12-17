@@ -48,6 +48,8 @@ jobs:
       - run: pnpm deps:check
       - run: pnpm test
       - run: pnpm --filter @mini/api test:integration
+      - name: Storybook builds
+        run: pnpm --filter @sarwa/ui storybook:build
       - name: Generated tokens match the design
         run: pnpm tokens:check
       - name: Smoke test API container
