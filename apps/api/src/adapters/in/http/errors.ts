@@ -1,0 +1,63 @@
+import type { ErrorCode, ErrorResponse } from '@mini/contracts';
+import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { z } from 'zod';
+import { StockNotFoundError } from '../../../application/errors';
+
+export class ValidationError extends Error {
+  constructor(readonly issues: { path: string; message: string }[]) {
+    super('The request is not valid');
+    this.name = 'ValidationError';
+  }
+}
+
+/** Parses client input, or answers 400 with the fields that were wrong. */
+export function parseInput<T>(schema: z.ZodType<T>, input: unknown): T {
+  const { success, data, error } = schema.safeParse(input);
+  if (success) return data;
+  throw new ValidationError(
+    error.issues.map(({ path, message }) => ({ path: path.join('.'), message })),
+  );
+}
+
+interface Failure {
+  status: number;
+  code: ErrorCode;
+  message: string;
+  issues?: ErrorResponse['error']['issues'];
+}
+
+function describe(error: FastifyError | Error): Failure {
+  if (error instanceof ValidationError) {
+    const { message, issues } = error;
+    return { status: 400, code: 'validation_failed', message, issues };
+  }
+  if (error instanceof StockNotFoundError) {
+    return { status: 404, code: 'not_found', message: error.message };
+  }
+  // Raised by Fastify itself, such as a malformed URL.
+  if ('statusCode' in error && error.statusCode && error.statusCode < 500) {
+    return { status: error.statusCode, code: 'validation_failed', message: error.message };
+  }
+  return { status: 500, code: 'internal', message: 'Something went wrong' };
+}
+
+/** Also the `frameworkErrors` option: Fastify skips the error handler for malformed URLs. */
+export function sendError(
+  error: FastifyError | Error,
+  request: FastifyRequest,
+  reply: FastifyReply,
+): void {
+  const { status, code, message, issues } = describe(error);
+  if (status >= 500) request.log.error(error);
+  const body: ErrorResponse = { error: { code, message, requestId: request.id, issues } };
+  void reply.status(status).send(body);
+}
+
+export function registerErrorHandling(app: FastifyInstance): void {
+  app.setErrorHandler<FastifyError | Error>(sendError);
+  app.setNotFoundHandler((request, reply) => {
+    const message = `No route ${request.method} ${request.url.split('?')[0]}`;
+    const body: ErrorResponse = { error: { code: 'not_found', message, requestId: request.id } };
+    return reply.status(404).send(body);
+  });
+}
