@@ -1,0 +1,19 @@
+{
+  "name": "@mini/design-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads the OpenPencil/Figma design export so agents and scripts can use frames and variables.",
+  "type": "commonjs",
+  "bin": {
+    "design-extract": "./extract.js"
+  },
+  "scripts": {
+    "extract": "node extract.js ../../design/design.op.fig ../../design/out"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "fzstd": "^0.1.1",
+    "kiwi-schema": "^0.5.0",
+    "pako": "^2.1.0"
+  }
+}
