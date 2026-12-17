@@ -19,5 +19,8 @@ export * from './primitives/Switch';
 export * from './primitives/Text';
 export * from './primitives/Toast';
 export * from './widgets/ChangeBadge';
+export * from './widgets/PriceChart';
 export * from './widgets/PriceText';
+export * from './widgets/RangeSelector';
+export * from './widgets/Sparkline';
 export * from './widgets/WatchlistStar';

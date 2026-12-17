@@ -1,0 +1,11 @@
+import { render, screen } from '@testing-library/react-native';
+import { Sparkline } from './Sparkline.native';
+
+it('keeps its place without prices', async () => {
+  const hidden = { includeHiddenElements: true };
+  const { rerender } = await render(<Sparkline prices={[]} direction="up" testID="line" />);
+  expect(screen.getByTestId('line', hidden)).toHaveStyle({ width: 64, height: 32 });
+  expect(screen.getByTestId('line', hidden).children).toHaveLength(0);
+  await rerender(<Sparkline prices={[1, 2]} direction="up" testID="line" />);
+  expect(screen.getByTestId('line', hidden).children).toHaveLength(1);
+});
