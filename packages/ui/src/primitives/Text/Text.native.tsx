@@ -1,5 +1,5 @@
 import type { Theme } from '@sarwa/tokens';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { Text as NativeText, type TextStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { fontWeights, textStyles } from '../../theme/typography';
@@ -49,11 +49,12 @@ export function Text({
   const color = tone ?? (nested ? undefined : 'primary');
   const fontWeight = weight ?? text?.weight;
 
-  if (__DEV__ && nested && (accessibilityLabel || heading)) {
-    console.warn(
-      'Text: put accessibilityLabel and heading on the outer Text, not on a nested one.',
-    );
-  }
+  const ignored = nested && Boolean(accessibilityLabel || heading);
+  useEffect(() => {
+    if (__DEV__ && ignored) {
+      console.warn('Text: put accessibilityLabel and heading on the outer Text, not a nested one.');
+    }
+  }, [ignored]);
 
   const size = text && theme.fontSize[text.size];
   const style: TextStyle = {

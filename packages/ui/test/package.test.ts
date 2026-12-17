@@ -35,11 +35,19 @@ it('ships the tokens and every class that the components use', () => {
   const css = read('dist/styles.css');
   expect(css).toContain('--mt-color-bg-canvas:');
   expect(css).toMatch(/\[data-theme=["']?dark/);
-  const classes = new Set(read(entry.default).match(/\bui:[a-z0-9-]+/g));
+  const classes = new Set(read(entry.default).match(/\bui:[^\s"'`]+/g));
   // Without this one, labels for screen readers would show on screen.
   expect(classes).toContain('ui:sr-only');
   expect(classes.size).toBeGreaterThan(30);
-  for (const name of classes) expect(css).toContain(`.${name.replace(':', '\\:')}{`);
+  for (const name of classes) {
+    const selector = `.${name.replace(/[^\w-]/g, '\\$&')}`;
+    // A longer name may start the same way, and variants go on with :hover and the like.
+    const found = css.split(selector).slice(1);
+    expect(
+      found.some((rest) => /^[{,:[ ]/.test(rest)),
+      name,
+    ).toBe(true);
+  }
 });
 
 it('leaves the page reset and all other class names to the app', () => {
