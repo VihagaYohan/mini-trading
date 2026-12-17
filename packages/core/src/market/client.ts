@@ -7,7 +7,7 @@ import {
   type HistoryRequest,
 } from '@mini/contracts';
 import type { QueryFunctionContext } from '@tanstack/react-query';
-import { HttpError as MarketError, requestJson, type HttpResponse } from '../http';
+import { ApiError as MarketError, requestJson, type HttpResponse } from '../http';
 
 export { MarketError };
 
