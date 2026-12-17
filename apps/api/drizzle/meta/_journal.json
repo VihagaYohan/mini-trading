@@ -8,6 +8,13 @@
       "when": 1797508300984,
       "tag": "0000_market",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797509431643,
+      "tag": "0001_watchlist",
+      "breakpoints": true
     }
   ]
 }

@@ -114,3 +114,12 @@ describe('platform', () => {
     expect(await allowedFor('https://evil.example')).toBeUndefined();
   });
 });
+
+it('leaves account routes unregistered until session verification exists', async () => {
+  const response = await app.inject({
+    method: 'GET',
+    url: '/watchlist',
+    headers: { 'x-user-id': crypto.randomUUID() },
+  });
+  expect(response.statusCode).toBe(404);
+});
