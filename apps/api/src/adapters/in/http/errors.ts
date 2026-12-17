@@ -67,7 +67,9 @@ export function sendError(
 ): void {
   const { status, code, message, issues } = describe(error);
   if (status === 401) void reply.header('WWW-Authenticate', 'Bearer');
-  if (status >= 500) request.log.error(loggable(error));
+  // A full server or an outage elsewhere is expected. It must not bury our own bugs.
+  if (error instanceof UnavailableError) request.log.warn(error);
+  else if (status >= 500) request.log.error(loggable(error));
   const body: ErrorResponse = { error: { code, message, requestId: request.id, issues } };
   void reply.status(status).send(body);
 }
