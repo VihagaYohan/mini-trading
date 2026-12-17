@@ -3,7 +3,10 @@
     "open-pencil": {
       "command": "npx",
       "args": ["-y", "-p", "@open-pencil/mcp@0.17.0", "openpencil-mcp"],
-      "env": { "OPENPENCIL_MCP_ROOT": "${CLAUDE_PROJECT_DIR:-.}" }
+      "env": {
+        "OPENPENCIL_MCP_ROOT": "${CLAUDE_PROJECT_DIR:-.}",
+        "OPENPENCIL_MCP_DISABLED_TOOLS": "save_document,create_document,close_document"
+      }
     }
   }
 }

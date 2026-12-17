@@ -4,14 +4,14 @@ How this project is built with AI, kept as a running log. The setup itself is co
 
 ## Tools
 
-| Tool                                                 | Used for                                                                      |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Claude Code (Opus)                                   | Planning, implementation, reviews, docs                                       |
-| Expo plugin for Claude Code (Expo Skills + Expo MCP) | Current Expo / EAS / Expo Router APIs instead of model memory                 |
-| OpenPencil (+ its MCP on the local machine)          | UI design, generated from `docs/features/*`                                   |
-| `open-pencil` MCP server (`.mcp.json`)               | Reads the design open in the OpenPencil desktop app (app must be running)     |
-| `tools/design` + `read-design` skill                 | Decodes the design export so agents read real frames, sizes, fonts and tokens |
-| GitHub Actions                                       | Deterministic gates that AI output must pass                                  |
+| Tool                                                 | Used for                                                                                                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Claude Code (Opus)                                   | Planning, implementation, reviews, docs                                                                     |
+| Expo plugin for Claude Code (Expo Skills + Expo MCP) | Current Expo / EAS / Expo Router APIs instead of model memory                                               |
+| OpenPencil                                           | UI design, generated from `docs/features/*`                                                                 |
+| `open-pencil` MCP server (`.mcp.json`)               | Reads (and, only when asked, edits) the design open in the OpenPencil desktop app; saving files is disabled |
+| `tools/design` + `read-design` skill                 | Decodes the design export so agents read real frames, sizes, fonts and tokens                               |
+| GitHub Actions                                       | Deterministic gates that AI output must pass                                                                |
 
 ## The loop
 
