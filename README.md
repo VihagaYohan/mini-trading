@@ -25,6 +25,28 @@ pnpm design:extract   # decode design/design.op.fig into design/out/
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
+## Run the API
+
+Needs Node 22 and pnpm. No database and no configuration: prices come from a built-in simulator.
+
+```bash
+pnpm install
+pnpm --filter @mini/api dev      # http://localhost:4000, restarts on changes
+```
+
+| Try                                                  | What                                        |
+| ---------------------------------------------------- | ------------------------------------------- |
+| `curl localhost:4000/stocks`                         | 20 stocks with quotes and sparklines        |
+| `curl localhost:4000/stocks/AAPL`                    | One stock                                   |
+| `curl "localhost:4000/stocks/AAPL/candles?range=1D"` | Chart data: `1D`, `1W`, `1M`, `1Y`, `5Y`    |
+| `npx wscat -c ws://localhost:4000/ws`                | Then send the line below to see live prices |
+
+```json
+{ "type": "subscribe", "symbols": ["AAPL", "NVDA"] }
+```
+
+To change the port, the market or anything else, copy [`apps/api/.env.example`](apps/api/.env.example) to `apps/api/.env`. How it works: [spec](docs/specs/api-skeleton.md), [ADR 0007](docs/adr/0007-hexagonal-api-and-simulated-prices.md).
+
 ## Planned layout
 
 ```
