@@ -16,6 +16,13 @@ const VARIANT: Record<TextVariant, string> = {
 };
 const FONT = { display: 'ui:font-display', body: 'ui:font-body' };
 const ALIGN = { start: 'ui:text-start', center: 'ui:text-center', end: 'ui:text-end' };
+// English that is cut off on an Arabic page must lose its end, not its beginning. So the content sets
+// the direction of the line, and the page still sets the side where it starts.
+const CUT_ALIGN = {
+  start: 'ui:[unicode-bidi:plaintext] ui:text-left ui:[&:dir(rtl)]:text-right',
+  center: 'ui:[unicode-bidi:plaintext] ui:text-center',
+  end: 'ui:[unicode-bidi:plaintext] ui:text-right ui:[&:dir(rtl)]:text-left',
+};
 const LINES = {
   1: 'ui:line-clamp-1 ui:break-all',
   2: 'ui:line-clamp-2 ui:break-words',
@@ -50,7 +57,10 @@ export function Text({
     text && FONT[text.font],
     text?.numeric && 'ui:tabular-nums',
     color && toneClasses[color],
-    !nested && ['ui:m-0', ALIGN[align], lines ? LINES[lines] : 'ui:block'].join(' '),
+    !nested &&
+      ['ui:m-0', lines ? `${CUT_ALIGN[align]} ${LINES[lines]}` : `${ALIGN[align]} ui:block`].join(
+        ' ',
+      ),
     accessibilityLabel && 'ui:relative',
   ]
     .filter(Boolean)

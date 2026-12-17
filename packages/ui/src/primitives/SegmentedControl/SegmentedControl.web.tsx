@@ -18,7 +18,7 @@ export function SegmentedControl<Value extends string>({
       aria-label={accessibilityLabel}
       aria-disabled={disabled || undefined}
       data-testid={testID}
-      className="ui:box-border ui:flex ui:max-w-full ui:overflow-x-auto ui:rounded-md ui:border ui:border-border-subtle ui:bg-bg-surface"
+      className="ui:box-border ui:flex ui:max-w-full ui:overflow-x-auto ui:[scrollbar-width:none] ui:rounded-md ui:border ui:border-border-subtle ui:bg-bg-surface"
     >
       {options.map((option) => {
         const selected = option.value === value;
