@@ -1,6 +1,6 @@
 ---
 name: create-component
-description: Create or extend a component or widget in the cross-platform UI library @sarwa/ui (packages/ui), with web and native implementations, stories and tests. Use whenever a screen needs a UI piece that the library does not have.
+description: Create or extend a component in the cross-platform UI library @sarwa/ui (packages/ui), with web and native implementations, stories and tests. Use whenever a screen needs a UI piece that the library does not have.
 ---
 
 # Create a @sarwa/ui component
