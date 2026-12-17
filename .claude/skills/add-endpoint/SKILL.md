@@ -7,7 +7,7 @@ description: Add or change a backend REST endpoint or WebSocket message end to e
 
 Follow the hexagonal rules in AGENTS.md. Work in this order and do not skip steps.
 
-1. **Contract** — `packages/contracts/src/<area>.ts`: zod schemas for params, query, body, response (and socket message if any). Export inferred types. Add a unit test for edge cases (invalid input rejected).
+1. **Contract** — `packages/contracts/src/<area>.ts`: zod schemas for params, query, body, response (and socket message if any). Export inferred types, and the file from `src/index.ts`. Installed apps outlive the API: add optional fields freely, but never rename, remove or narrow one (ADR 0005). Add a unit test for edge cases (invalid input rejected).
 2. **Domain** — `apps/api/src/domain/<area>/`: pure types and functions only. Imports nothing outside `src/domain` (`pnpm deps:check` enforces this), including `@mini/contracts` and `node:*`: map contract types in the adapters.
 3. **Port** — `apps/api/src/application/ports/`: an interface for anything external (repository, feed, clock).
 4. **Use case** — `apps/api/src/application/<area>/<verb-noun>.ts`: a function or class that takes ports in its constructor. Unit test it with in-memory fakes.
