@@ -9,3 +9,7 @@ build/
 *.log
 .DS_Store
 coverage/
+storybook-static/
+design/out/nodes.json
+design/out/thumbnail.png
+.claude/settings.local.json
