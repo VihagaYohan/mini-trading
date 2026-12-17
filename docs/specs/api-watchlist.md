@@ -14,7 +14,7 @@ verified account UUID selects an owner. Never create users from requests.
   idempotent. PUT uses server time for new entries.
 - POST /watchlist/merge takes the shared guest contract and returns items
   and added. Keep existing timestamps, take the earliest guest timestamp
-  per new symbol and count only new symbols. Empty and repeated merges work.
+  per new symbol, but never a future one, and count only new symbols. Empty and repeated merges work.
 - Reject invalid sessions (401), malformed inputs (400), unknown stocks
   (404) and unions over MAX_WATCHLIST_ITEMS (409). Serialize mutations
   per account and reject the entire change on failure.

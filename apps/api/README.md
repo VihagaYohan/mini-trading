@@ -10,10 +10,11 @@ requests. Prefer same-site hosting to avoid third-party cookie blocking.
 Use the [auth contracts](../../packages/contracts/src/auth.ts) for JSON bodies.
 
 - POST /auth/google exchanges an ID token and platform for a session.
-- POST /auth/refresh rotates the pair once. Serialize refresh requests.
+- POST /auth/refresh returns a new pair. The old refresh token works for 30 more seconds, for other tabs and retries.
 - POST /auth/logout uses the refresh request and returns 204. Clear local credentials.
 
-Access lasts 15 minutes. Refresh lasts 30 days from issue or rotation. Web
+Access lasts 15 minutes. Refresh lasts 30 days from issue or rotation, and at most 90 days
+from sign-in. Web
 requests require Origin and use a Secure HttpOnly cookie. Native clients
 send the refresh token from secure storage in JSON.
 

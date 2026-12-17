@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { and, eq, gt, isNotNull } from 'drizzle-orm';
+import { createHash, randomUUID } from 'node:crypto';
+import { and, eq, gt, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type { Credentials, GoogleIdentity, SessionStore } from '../../../application/ports/auth';
 import type { Clock } from '../../../application/ports/clock';
@@ -26,7 +26,7 @@ export class PostgresSessions implements SessionStore, SessionVerifier {
     private readonly db: PostgresJsDatabase,
     private readonly clock: Clock,
   ) {}
-  create({ subject, ...profile }: GoogleIdentity, pair: Credentials) {
+  create({ subject, ...profile }: GoogleIdentity, pair: Credentials, familyExpiresAt: number) {
     return this.db.transaction(async (tx) => {
       const [account] = await tx
         .insert(appUser)
@@ -34,28 +34,76 @@ export class PostgresSessions implements SessionStore, SessionVerifier {
         .onConflictDoUpdate({ target: appUser.googleSubject, set: profile })
         .returning({ id: appUser.id });
       if (!account) throw new Error('Account upsert failed');
-      await tx.insert(session).values({ userId: account.id, ...hashes(pair) });
+      const family = { userId: account.id, familyId: randomUUID(), familyExpiresAt };
+      await tx.insert(session).values({ ...family, ...hashes(pair) });
       return { ...profile, id: account.id };
     });
   }
-  rotate(token: string, now: number, next: Credentials) {
-    return this.db.transaction(async (tx) => {
-      // PostgreSQL rechecks the old digest after a competing update releases its lock.
-      const [row] = await tx
+
+  rotate(token: string, now: number, next: Credentials, graceMs: number) {
+    return this.change(token, next.platform, async (tx, row, account) => {
+      if (row.refreshExpiresAt <= now) return null;
+      if (row.replacedAt !== null && now - row.replacedAt > graceMs) {
+        await tx.delete(session).where(eq(session.familyId, row.familyId));
+        return null;
+      }
+      const { googleSubject, email, name, pictureUrl, id } = account;
+      if (!googleSubject || !email || !name) return null;
+
+      const { userId, familyId, familyExpiresAt, refreshHash } = row;
+      await tx
         .update(session)
-        .set(hashes(next))
-        .where(and(matches(token, next.platform), gt(session.refreshExpiresAt, now)))
-        .returning({ userId: session.userId });
-      if (!row) return null;
-      const [account] = await tx.select().from(appUser).where(eq(appUser.id, row.userId));
-      if (!account?.googleSubject || !account.email || !account.name) return null;
-      const { id, email, name, pictureUrl } = account;
+        .set({ replacedAt: now })
+        .where(and(eq(session.refreshHash, refreshHash), isNull(session.replacedAt)));
+      await tx.insert(session).values({
+        ...hashes(next),
+        userId,
+        familyId,
+        familyExpiresAt,
+        refreshExpiresAt: Math.min(next.refreshExpiresAt, familyExpiresAt),
+      });
+      await tx
+        .delete(session)
+        .where(and(eq(session.userId, userId), lte(session.refreshExpiresAt, now)));
       return { id, email, name, pictureUrl };
     });
   }
+
   async revoke(token: string, platform: Credentials['platform']) {
-    await this.db.delete(session).where(matches(token, platform));
+    await this.change(token, platform, async (tx, row) => {
+      await tx.delete(session).where(eq(session.familyId, row.familyId));
+      return null;
+    });
   }
+
+  /**
+   * Runs one change per account at a time. Without the lock, a sign-out could miss the pair that a
+   * refresh in another tab is just adding.
+   */
+  private change<T>(
+    token: string,
+    platform: Credentials['platform'],
+    apply: (
+      tx: PostgresJsDatabase,
+      row: typeof session.$inferSelect,
+      account: typeof appUser.$inferSelect,
+    ) => Promise<T | null>,
+  ) {
+    return this.db.transaction(async (tx) => {
+      const find = () => tx.select().from(session).where(matches(token, platform));
+      const [found] = await find();
+      if (!found) return null;
+      const [account] = await tx
+        .select()
+        .from(appUser)
+        .where(eq(appUser.id, found.userId))
+        .for('no key update');
+      // Read again: it may have changed while this waited for the lock.
+      const [row] = await find();
+      return row && account ? apply(tx, row, account) : null;
+    });
+  }
+
   async verifyAccessToken(token: string) {
     const [row] = await this.db
       .select({ id: appUser.id })

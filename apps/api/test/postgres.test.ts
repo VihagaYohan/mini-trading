@@ -4,7 +4,13 @@ import { sessionResponseSchema } from '@mini/contracts';
 import { MAX_WATCHLIST_ITEMS } from '@mini/contracts';
 import { PostgresWatchlist } from '../src/adapters/out/postgres/watchlist';
 import { Watchlist } from '../src/application/watchlist';
-import { StockNotFoundError, WatchlistFullError } from '../src/application/errors';
+import { PostgresSessions } from '../src/adapters/out/postgres/sessions';
+import { Auth } from '../src/application/auth';
+import {
+  StockNotFoundError,
+  UnauthenticatedError,
+  WatchlistFullError,
+} from '../src/application/errors';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { count } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -21,7 +27,7 @@ import {
   refreshToken,
   watchlistItem,
 } from '../src/adapters/out/postgres/schema';
-import { seedMarket } from '../src/adapters/out/postgres/seed';
+import { seedMarket, seedStocks } from '../src/adapters/out/postgres/seed';
 import { SEED_STOCKS } from '../src/adapters/out/seed-stocks';
 import { PriceModel, REFERENCE_DAY } from '../src/domain/price-model';
 import { MINUTE, HOUR, DAY, startOfDay } from '../src/domain/time';
@@ -88,7 +94,11 @@ it('isolates watchlists and serializes changes at capacity', async () => {
     await db
       .insert(stock)
       .values(symbols.map((symbol) => ({ symbol, name: symbol, exchange: 'NYSE' })));
-    const lists = new Watchlist(new PostgresWatchlist(db), { now: () => 50 }, MAX_WATCHLIST_ITEMS);
+    const lists = new Watchlist(
+      new PostgresWatchlist(db),
+      { now: () => 1_000 },
+      MAX_WATCHLIST_ITEMS,
+    );
     const first = { symbol: 'S0', addedAt: 20 };
     expect(await lists.merge(a, [first, first])).toEqual({ items: [first], added: 1 });
     expect(await lists.merge(a, [{ ...first, addedAt: 10 }])).toEqual({ items: [first], added: 0 });
@@ -97,7 +107,7 @@ it('isolates watchlists and serializes changes at capacity', async () => {
     await lists.add(b, 'S0');
     await lists.remove(a, 'S0');
     expect(await lists.remove(a, 'S0')).toEqual([]);
-    expect(await lists.list(b)).toEqual([{ symbol: 'S0', addedAt: 50 }]);
+    expect(await lists.list(b)).toEqual([{ symbol: 'S0', addedAt: 1_000 }]);
     await expect(lists.merge(a, [first, { symbol: 'UNKNOWN', addedAt: 1 }])).rejects.toThrow(
       StockNotFoundError,
     );
@@ -112,7 +122,7 @@ it('isolates watchlists and serializes changes at capacity', async () => {
     ]);
     const all = await lists.list(a);
     expect(all).toHaveLength(MAX_WATCHLIST_ITEMS);
-    expect(all[0]?.addedAt).toBe(MAX_WATCHLIST_ITEMS - 2);
+    expect(all[0]?.addedAt).toBe(1_000);
     const [row] = await db.select().from(watchlistItem).limit(1);
     if (!row) throw new Error('Missing watchlist row');
     await expect(db.insert(watchlistItem).values(row)).rejects.toMatchObject({
@@ -207,18 +217,24 @@ it('binds Google sessions to isolated watchlists and rotates web and native cred
     const refreshed = await post('refresh', web, cookie);
     expect(refreshed.statusCode).toBe(200);
     expect(refreshed.json()).not.toHaveProperty('refreshToken');
-    expect((await post('refresh', web, cookie)).statusCode).toBe(401);
-    expect((await list(b.accessToken)).statusCode).toBe(401);
+    // Another tab that sent the old cookie at the same time, or a retry after a lost response.
+    now += 30_000;
+    const otherTab = await post('refresh', web, cookie);
+    expect(otherTab.statusCode).toBe(200);
+    for (const access of [b.accessToken, refreshed.json().accessToken, otherTab.json().accessToken])
+      expect((await list(access)).statusCode).toBe(200);
     const nextCookie = String(refreshed.headers['set-cookie']).split(';')[0]!;
     const logout = await post('logout', web, nextCookie);
     expect(logout.statusCode).toBe(204);
     expect(logout.cookies[0]!.value).toBe('');
     expect((await post('refresh', web, nextCookie)).statusCode).toBe(401);
+    for (const access of [b.accessToken, otherTab.json().accessToken])
+      expect((await list(access)).statusCode).toBe(401);
     now = a.accessTokenExpiresAt;
     expect((await list(a.accessToken)).statusCode).toBe(401);
     const rotate = () => post('refresh', { ...native, refreshToken: a.refreshToken });
     const results = await Promise.all([rotate(), rotate()]);
-    expect(results.map((r) => r.statusCode).sort()).toEqual([200, 401]);
+    expect(results.map((r) => r.statusCode).sort()).toEqual([200, 200]);
     const next = results.find((r) => r.statusCode === 200)!.json();
     expect(next.refreshToken).not.toBe(a.refreshToken);
     expect((await list(next.accessToken)).json().items).toHaveLength(1);
@@ -239,3 +255,87 @@ it('binds Google sessions to isolated watchlists and rotates web and native cred
     await container.stop();
   }
 }, 120000);
+
+it('ends a session family on reuse, after its lifetime and on a sign-out during a refresh', async () => {
+  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const client = postgres(container.getConnectionUri());
+  try {
+    const db = drizzle(client);
+    await migrate(db, { migrationsFolder: './drizzle' });
+    let now = 1_000_000;
+    let count = 0;
+    const clock = { now: () => now };
+    const sessions = new PostgresSessions(db, clock);
+    const google = {
+      verify: async (subject: string) => ({
+        subject,
+        email: 'a@example.org',
+        name: 'A',
+        pictureUrl: null,
+      }),
+    };
+    const auth = new Auth(google, sessions, clock, () => `token-${count++}`);
+    const oneDay = 86_400_000;
+
+    // Someone copied a token and used it first. The owner's next refresh ends it for both.
+    const owner = (await auth.signIn('alice', 'native')).credentials;
+    const otherDevice = (await auth.signIn('alice', 'native')).credentials;
+    const thief = (await auth.refresh(owner.refreshToken, 'native')).credentials;
+    now += 30_001;
+    await expect(auth.refresh(owner.refreshToken, 'native')).rejects.toThrow(UnauthenticatedError);
+    await expect(auth.refresh(thief.refreshToken, 'native')).rejects.toThrow(UnauthenticatedError);
+    expect(await sessions.verifyAccessToken(thief.accessToken)).toBeNull();
+    expect(await sessions.verifyAccessToken(otherDevice.accessToken)).not.toBeNull();
+
+    // Used every 20 days, a session still ends after 90. Replaced pairs go when they expire.
+    let current = (await auth.signIn('bob', 'native')).credentials;
+    const ends = now + 90 * oneDay;
+    for (let use = 0; use < 4; use++) {
+      now += 20 * oneDay;
+      current = (await auth.refresh(current.refreshToken, 'native')).credentials;
+    }
+    now = ends - 1;
+    current = (await auth.refresh(current.refreshToken, 'native')).credentials;
+    const rows = await db.select().from(refreshToken);
+    expect(rows.filter(({ familyExpiresAt }) => familyExpiresAt === ends)).toHaveLength(3);
+    now = ends;
+    await expect(auth.refresh(current.refreshToken, 'native')).rejects.toThrow(
+      UnauthenticatedError,
+    );
+
+    // Whichever comes first, no pair survives a sign-out.
+    for (let round = 0; round < 20; round++) {
+      const { credentials } = await auth.signIn(`user-${round}`, 'web');
+      const [refreshed] = await Promise.allSettled([
+        auth.refresh(credentials.refreshToken, 'web'),
+        auth.logout(credentials.refreshToken, 'web'),
+      ]);
+      if (refreshed.status === 'fulfilled') {
+        const { accessToken } = refreshed.value.credentials;
+        expect(await sessions.verifyAccessToken(accessToken)).toBeNull();
+      }
+    }
+  } finally {
+    await client.end();
+    await container.stop();
+  }
+}, 120_000);
+
+it('adds new stocks with every migration, without touching candles', async () => {
+  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const client = postgres(container.getConnectionUri());
+  try {
+    const db = drizzle(client);
+    await migrate(db, { migrationsFolder: './drizzle' });
+    await db.insert(stock).values({ symbol: 'AAPL', name: 'Old name', exchange: 'NASDAQ' });
+    await seedStocks(db);
+    await seedStocks(db);
+    const stocks = await db.select().from(stock);
+    expect(stocks).toHaveLength(SEED_STOCKS.length);
+    expect(stocks.find(({ symbol }) => symbol === 'AAPL')?.name).toBe('Apple Inc.');
+    expect(await db.select().from(day)).toEqual([]);
+  } finally {
+    await client.end();
+    await container.stop();
+  }
+}, 120_000);
