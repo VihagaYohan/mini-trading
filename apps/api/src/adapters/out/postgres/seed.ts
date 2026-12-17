@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { PriceModel, REFERENCE_DAY } from '../../../domain/price-model';
 import { DAY, HOUR, MINUTE, startOfDay } from '../../../domain/time';
@@ -11,17 +11,24 @@ const windows = [
   [day, DAY, 5 * 365 * DAY],
 ] as const;
 
+/** Watchlists refer to these rows. Runs with every migration, so a new stock can be starred. */
+export async function seedStocks(db: PostgresJsDatabase) {
+  for (const { symbol, name, exchange, logoUrl } of SEED_STOCKS) {
+    const metadata = { name, exchange, logoUrl };
+    await db
+      .insert(stock)
+      .values({ symbol, ...metadata })
+      .onConflictDoUpdate({ target: stock.symbol, set: metadata });
+  }
+}
+
 export async function seedMarket(db: PostgresJsDatabase, seed: number) {
   const cutoff = startOfDay(REFERENCE_DAY);
   await db.transaction(async (tx) => {
+    await seedStocks(tx);
     for (const options of SEED_STOCKS) {
-      const { symbol, name, exchange, logoUrl } = options;
-      const metadata = { name, exchange, logoUrl };
-      const [row] = await tx
-        .insert(stock)
-        .values({ symbol, ...metadata })
-        .onConflictDoUpdate({ target: stock.symbol, set: metadata })
-        .returning({ id: stock.id });
+      const { symbol } = options;
+      const [row] = await tx.select({ id: stock.id }).from(stock).where(eq(stock.symbol, symbol));
       if (!row) throw new Error(`Missing stock after upsert: ${symbol}`);
 
       const model = new PriceModel({ ...options, seed });

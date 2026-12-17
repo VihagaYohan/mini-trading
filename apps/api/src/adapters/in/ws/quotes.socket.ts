@@ -18,6 +18,7 @@ const HEARTBEAT_MS = 30_000;
 const CLOSE_TIMEOUT_MS = 2_000;
 
 const GOING_AWAY = 1001;
+const TRY_AGAIN_LATER = 1013;
 
 /** The contract drops invalid items silently, which suits apps. Here they are our own bug. */
 const outgoingSchema = z.union([
@@ -29,6 +30,7 @@ const outgoingSchema = z.union([
 export async function registerQuotesSocket(
   app: FastifyInstance,
   streamQuotes: StreamQuotes,
+  maxSockets: number,
 ): Promise<void> {
   await app.register(websocket, {
     options: { maxPayload: MAX_MESSAGE_BYTES },
@@ -47,6 +49,12 @@ export async function registerQuotesSocket(
   await app.register(async (scope) => {
     scope.get('/ws', { websocket: true }, (socket, request) => {
       const { log } = request;
+      socket.on('error', (error) => log.warn(error, 'Socket error'));
+      if (app.websocketServer.clients.size > maxSockets) {
+        log.warn('Refusing a socket: the limit is reached');
+        socket.close(TRY_AGAIN_LATER, 'Too many connections');
+        return;
+      }
 
       const send = (message: ServerMessage) => {
         if (socket.readyState !== WebSocket.OPEN) return;
@@ -102,7 +110,6 @@ export async function registerQuotesSocket(
         alive = true;
       });
 
-      socket.on('error', (error) => log.warn(error, 'Socket error'));
       socket.on('close', () => {
         clearInterval(heartbeat);
         stream.close();

@@ -1,7 +1,7 @@
 import cookie from '@fastify/cookie';
 import { MAX_WATCHLIST_ITEMS } from '@mini/contracts';
 import { randomBytes } from 'node:crypto';
-import { connect } from './adapters/out/postgres/connect';
+import { connect, disconnect } from './adapters/out/postgres/connect';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { registerAuthRoutes } from './adapters/in/http/auth.routes';
 import { registerWatchlistRoutes } from './adapters/in/http/watchlist.routes';
@@ -56,9 +56,12 @@ export async function buildApp(
   });
   if (config.DATABASE_URL && config.GOOGLE_CLIENT_IDS) {
     await app.register(cookie);
-    const sql = connect(config.DATABASE_URL, config.CLOUD_SQL_CONNECTION_NAME);
+    const sql = connect(config.DATABASE_URL, {
+      instance: config.CLOUD_SQL_CONNECTION_NAME,
+      statementTimeoutMs: 5_000,
+    });
     app.addHook('onClose', async () => {
-      await sql.end();
+      await disconnect(sql);
     });
     const db = drizzle(sql);
     const sessions = new PostgresSessions(db, clock);
@@ -74,6 +77,8 @@ export async function buildApp(
       new Watchlist(new PostgresWatchlist(db), clock, MAX_WATCHLIST_ITEMS),
       sessions,
     );
+  } else if (config.DATABASE_URL || config.GOOGLE_CLIENT_IDS) {
+    app.log.warn('Accounts are off: they need both DATABASE_URL and GOOGLE_CLIENT_IDS');
   }
   app.get('/health', { logLevel: 'warn' }, async () => ({ status: 'ok' }));
   registerStockRoutes(app, {
@@ -81,6 +86,6 @@ export async function buildApp(
     getStock: new GetStock(catalog, feed),
     getCandles: new GetCandles(catalog, history, clock),
   });
-  await registerQuotesSocket(app, new StreamQuotes(feed));
+  await registerQuotesSocket(app, new StreamQuotes(feed), config.MAX_SOCKETS);
   return app;
 }

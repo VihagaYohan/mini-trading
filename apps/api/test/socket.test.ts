@@ -3,6 +3,7 @@ import { type ServerMessage, parseServerMessage } from '@mini/contracts';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
+import { SEED_STOCKS } from '../src/adapters/out/seed-stocks';
 import { systemClock } from '../src/adapters/out/system-clock';
 import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
@@ -100,6 +101,38 @@ describe('/ws', () => {
     send('x'.repeat(17 * 1024));
     expect(await closed).toBe(1009);
   });
+
+  it('refuses sockets above the limit, and accepts again when one leaves', async () => {
+    await app.close();
+    const config = loadConfig({ LOG_LEVEL: 'silent', MAX_SOCKETS: '2' });
+    app = await buildApp(config, systemClock);
+    await app.listen({ host: '127.0.0.1', port: 0 });
+    const [first] = [await connect(), await connect()];
+    expect(await (await connect()).closed).toBe(1013);
+    expect((await app.inject('/health')).statusCode).toBe(200);
+    first.socket.close();
+    await first.closed;
+    const { next, send } = await connect();
+    send({ type: 'ping', time: 1 });
+    await next('pong');
+  });
+
+  it('disconnects a client that does not read, and keeps serving the others', async () => {
+    const slow = await connect();
+    const other = await connect();
+    slow.socket.pause();
+    // Every answer stays unread. The limit is 1 MB, on top of what the system buffers.
+    const ping = JSON.stringify({ type: 'subscribe', symbols: SEED_STOCKS.map((s) => s.symbol) });
+    const { clients } = app.websocketServer;
+    for (let round = 0; round < 400 && clients.size === 2; round++) {
+      for (let count = 0; count < 50; count++) slow.socket.send(ping);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    expect(clients.size).toBe(1);
+    other.send({ type: 'ping', time: 1 });
+    await other.next('pong');
+    slow.socket.terminate();
+  }, 20_000);
 
   it('says goodbye to open clients on shutdown, without waiting long', async () => {
     const { send, closed } = await connect();
