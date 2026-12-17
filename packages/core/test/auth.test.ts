@@ -323,6 +323,44 @@ describe('order of actions', () => {
     expect(auth.getState().status).toBe('signed_in');
   });
 
+  it('holds a sign-out when storage cannot be read at that moment', async () => {
+    const { auth, storage, launch, onProblem } = setup();
+    await auth.signIn('alice');
+    storage.read.mockRejectedValueOnce(new Error('Keychain is locked'));
+    await auth.signOut();
+    expect(onProblem).toHaveBeenCalledWith('storage', expect.any(Error));
+    expect((await auth.restore()).status).toBe('guest');
+    expect((await launch().restore()).status).toBe('guest');
+  });
+
+  it('respects an offline sign-out in another tab while this one refreshes', async () => {
+    const { auth: first, api, launch } = setup('web');
+    const second = launch();
+    await first.signIn('alice');
+    const held = holdNext(api);
+    api.next.push(offline);
+    const refreshed = first.restore();
+    await held.isSent;
+    await second.signOut();
+    held.answer();
+    expect((await refreshed).status).toBe('guest');
+    expect((await second.restore()).status).toBe('guest');
+    expect(api.paths().at(-1)).toBe('logout');
+  });
+
+  it('is a guest, not a failure, when a refresh fails after the sign-out', async () => {
+    const { auth, api } = setup('native', saved('old'));
+    let fail = () => {};
+    api.next.push(() => new Promise((_, reject) => (fail = () => reject(new Error('Offline')))));
+    const restored = auth.restore();
+    await vi.waitFor(() => expect(api.post).toHaveBeenCalled());
+    const signOut = auth.signOut();
+    fail();
+    expect((await restored).status).toBe('guest');
+    await signOut;
+    expect(api.paths()).toEqual(['refresh', 'logout']);
+  });
+
   it('does not end the session that another tab started after an offline sign-out', async () => {
     const { auth: first, api, launch } = setup('web');
     const second = launch();

@@ -125,8 +125,8 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
     let stopTimer = () => {};
     const timeout = new Promise<never>((_, reject) => {
       stopTimer = after(TIMEOUT, () => {
-        call.cancel();
         reject(new ApiError('network'));
+        call.cancel();
       });
     });
     const answer = call.response.then(async (response) => {
@@ -191,12 +191,19 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
       try {
         const result = await exchange('/auth/refresh', body).catch((error: unknown) => {
           // The answer may have been lost after the API replaced the token.
-          if (!isOutage(error)) throw error;
+          if (!isOutage(error) || started !== epoch) throw error;
           return exchange('/auth/refresh', body);
         });
+        // Another tab may have signed out since, without reaching the server.
+        const { signedOut } = await load().catch((): Saved => ({}));
+        if (signedOut) {
+          becomeGuest();
+          throw new ApiError('signed_out');
+        }
         await adopt(result, started);
       } catch (error) {
-        if (!(error instanceof ApiError && error.status === 401) || started !== epoch) throw error;
+        if (started !== epoch) throw new ApiError('signed_out');
+        if (!(error instanceof ApiError && error.status === 401)) throw error;
         becomeGuest();
         await save({});
       }
@@ -254,7 +261,12 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
       becomeGuest();
       return enqueue(async () => {
         try {
-          await save({ ...(await load()), signedOut: true });
+          // Without the token the server cannot be told, but the sign-out must hold here.
+          const before = await load().catch((error: unknown): Saved => {
+            onProblem?.('storage', error);
+            return {};
+          });
+          await save({ ...before, signedOut: true });
           await finishSignOut();
         } catch (error) {
           onProblem?.('sign_out_pending', error);
