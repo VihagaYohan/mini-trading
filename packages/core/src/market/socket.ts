@@ -17,6 +17,8 @@ export interface MarketSocket {
   close(): void;
 }
 type Cancel = () => void;
+/** `reconnecting` lasts until a socket opens again. Prices on screen may be old until then. */
+export type QuoteStreamStatus = 'idle' | 'connecting' | 'live' | 'reconnecting';
 export interface QuoteDependencies {
   /** Open a fresh socket to /ws. Events arrive asynchronously. */
   open(): MarketSocket;
@@ -24,11 +26,26 @@ export interface QuoteDependencies {
   after(ms: number, run: () => void): Cancel;
   dispatch(action: ReturnType<typeof quoteActions.snapshot | typeof quoteActions.ticks>): void;
   onError?(error: Extract<ServerMessage, { type: 'error' }>): void;
+  /** Called on every change. Feeds the connection banner. */
+  onStatus?(status: QuoteStreamStatus): void;
+  /** From 0 to 1. Spreads retries, so that clients do not all return at once after a deploy. */
+  random?(): number;
 }
 const HEARTBEAT = 15000;
+/** After waking up: how long a socket may take to open, or to prove that it is still alive. */
+const PROBE_TIMEOUT = 5000;
 
 /** One owner supplies the complete desired set. An empty set stops all work. */
-export function createQuoteStream({ open, now, after, dispatch, onError }: QuoteDependencies) {
+export function createQuoteStream({
+  open,
+  now,
+  after,
+  dispatch,
+  onError,
+  onStatus,
+  random = Math.random,
+}: QuoteDependencies) {
+  let status: QuoteStreamStatus = 'idle';
   let wanted = new Set<string>();
   let socket: MarketSocket | undefined;
   let ready = false;
@@ -37,7 +54,14 @@ export function createQuoteStream({ open, now, after, dispatch, onError }: Quote
   let watchdog: Cancel | undefined;
   let flush: Cancel | undefined;
   let pending: Tick[] = [];
+  let probe: (() => void) | undefined;
   const synced = new Set<string>();
+
+  function report(next: QuoteStreamStatus) {
+    if (next === status) return;
+    status = next;
+    onStatus?.(next);
+  }
 
   function disconnect() {
     const old = socket;
@@ -45,7 +69,7 @@ export function createQuoteStream({ open, now, after, dispatch, onError }: Quote
     ready = false;
     watchdog?.();
     flush?.();
-    watchdog = flush = undefined;
+    watchdog = flush = probe = undefined;
     pending = [];
     synced.clear();
     if (old) {
@@ -60,8 +84,9 @@ export function createQuoteStream({ open, now, after, dispatch, onError }: Quote
 
   function recover() {
     disconnect();
-    retry = after(delay, connect);
+    retry = after(delay * (0.5 + random() / 2), connect);
     delay = Math.min(delay * 2, 30000);
+    report('reconnecting');
   }
 
   function send(message: ClientMessage) {
@@ -113,6 +138,16 @@ export function createQuoteStream({ open, now, after, dispatch, onError }: Quote
       if (send({ type: 'ping', time: ping })) watchdog = after(HEARTBEAT, heartbeat);
     }
     watchdog = after(HEARTBEAT, heartbeat);
+    probe = () => {
+      // A handshake that began without a network hangs. Do not wait long for it.
+      if (!ready) delay = 500;
+      else if (ping === undefined) {
+        ping = now();
+        if (!send({ type: 'ping', time: ping })) return;
+      }
+      watchdog?.();
+      watchdog = after(PROBE_TIMEOUT, heartbeat);
+    };
     current.onclose = current.onerror = () => {
       if (current === socket) recover();
     };
@@ -121,6 +156,7 @@ export function createQuoteStream({ open, now, after, dispatch, onError }: Quote
       ready = true;
       watchdog?.();
       watchdog = after(HEARTBEAT, heartbeat);
+      report('live');
       change('subscribe', [...wanted]);
     };
     current.onmessage = ({ data }) => {
@@ -163,13 +199,28 @@ export function createQuoteStream({ open, now, after, dispatch, onError }: Quote
       retry = undefined;
       delay = 500;
       disconnect();
-    } else if (!socket && !retry) connect();
-    else if (ready) {
+      report('idle');
+    } else if (!socket && !retry) {
+      report('connecting');
+      connect();
+    } else if (ready) {
       for (const s of removed) synced.delete(s);
       pending = pending.filter((t) => wanted.has(t.symbol));
       change('unsubscribe', removed);
       change('subscribe', added);
     }
   }
-  return { setSymbols, stop: () => setSymbols([]) };
+
+  /**
+   * Call when the device is online again or the app returns to the foreground. Retries at once
+   * instead of waiting up to 30 s, and checks a socket the system may have closed silently.
+   */
+  function wake() {
+    if (retry) {
+      retry();
+      delay = 500;
+      connect();
+    } else probe?.();
+  }
+  return { setSymbols, wake, stop: () => setSymbols([]) };
 }

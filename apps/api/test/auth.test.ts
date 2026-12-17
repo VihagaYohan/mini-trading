@@ -1,14 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GoogleIdTokens } from '../src/adapters/out/google';
 import { Auth } from '../src/application/auth';
-import { UnauthenticatedError } from '../src/application/errors';
+import { UnauthenticatedError, UnavailableError } from '../src/application/errors';
 import { loadConfig } from '../src/config';
 import { buildApp } from '../src/app';
 
-const verifyIdToken = vi.hoisted(() => vi.fn());
+const { verifyIdToken, loadKeys } = vi.hoisted(() => ({
+  verifyIdToken: vi.fn(),
+  loadKeys: vi.fn(),
+}));
 vi.mock('google-auth-library', () => ({
   OAuth2Client: class {
     verifyIdToken = verifyIdToken;
+    getFederatedSignonCertsAsync = loadKeys;
   },
 }));
 
@@ -46,6 +50,15 @@ describe('Google ID tokens', () => {
     await expect(auth.signIn('invalid', 'native')).rejects.toBeInstanceOf(UnauthenticatedError);
     expect(store.create).not.toHaveBeenCalled();
     expect(issue).not.toHaveBeenCalled();
+  });
+  it('reports a Google outage as unavailable, not as a wrong login', async () => {
+    loadKeys.mockRejectedValueOnce(new Error('ENOTFOUND www.googleapis.com'));
+    await expect(verifier.verify('opaque')).rejects.toMatchObject({
+      name: 'Error',
+      cause: { message: 'ENOTFOUND www.googleapis.com' },
+    });
+    loadKeys.mockRejectedValueOnce(new Error('timeout'));
+    await expect(verifier.verify('opaque')).rejects.toBeInstanceOf(UnavailableError);
   });
   it('rejects invalid configuration', () => {
     const malformed = () => loadConfig({ DATABASE_URL: 'invalid-private-value' });

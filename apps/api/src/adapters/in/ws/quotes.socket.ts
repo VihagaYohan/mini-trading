@@ -9,6 +9,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { WebSocket } from 'ws';
 import { z } from 'zod';
+import { UnavailableError } from '../../../application/errors';
 import type { StreamQuotes } from '../../../application/stream-quotes';
 
 const MAX_MESSAGE_BYTES = 16 * 1024;
@@ -29,6 +30,7 @@ const outgoingSchema = z.union([
 export async function registerQuotesSocket(
   app: FastifyInstance,
   streamQuotes: StreamQuotes,
+  maxSockets: number,
 ): Promise<void> {
   await app.register(websocket, {
     options: { maxPayload: MAX_MESSAGE_BYTES },
@@ -45,8 +47,15 @@ export async function registerQuotesSocket(
 
   // Inside a plugin, so that the websocket plugin is ready when the route is added.
   await app.register(async (scope) => {
-    scope.get('/ws', { websocket: true }, (socket, request) => {
+    // Before the upgrade: closing an open socket takes as long as the client wants.
+    const preValidation = async () => {
+      if (app.websocketServer.clients.size >= maxSockets) {
+        throw new UnavailableError('The limit of open sockets is reached');
+      }
+    };
+    scope.get('/ws', { websocket: true, preValidation }, (socket, request) => {
       const { log } = request;
+      socket.on('error', (error) => log.warn(error, 'Socket error'));
 
       const send = (message: ServerMessage) => {
         if (socket.readyState !== WebSocket.OPEN) return;
@@ -102,7 +111,6 @@ export async function registerQuotesSocket(
         alive = true;
       });
 
-      socket.on('error', (error) => log.warn(error, 'Socket error'));
       socket.on('close', () => {
         clearInterval(heartbeat);
         stream.close();

@@ -23,7 +23,10 @@ export class Watchlist {
   }
   merge(owner: string, guest: Star[]) {
     const unique = new Map<string, Star>();
-    for (const star of guest) {
+    const now = this.clock.now();
+    for (const { symbol, addedAt } of guest) {
+      // A device clock can be ahead, which would keep the star on top of the list for good.
+      const star = { symbol, addedAt: Math.min(addedAt, now) };
       const previous = unique.get(star.symbol);
       if (!previous || star.addedAt < previous.addedAt) unique.set(star.symbol, star);
     }

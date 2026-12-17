@@ -3,6 +3,7 @@ import {
   bigint,
   check,
   doublePrecision,
+  index,
   integer,
   pgTable,
   primaryKey,
@@ -76,13 +77,25 @@ export const watchlistItem = pgTable(
   ],
 );
 
-export const refreshToken = pgTable('refresh_token', {
-  refreshHash: text('refresh_hash').primaryKey(),
-  accessHash: text('access_hash').notNull().unique(),
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => appUser.id, { onDelete: 'cascade' }),
-  platform: text({ enum: ['web', 'native'] }).notNull(),
-  accessExpiresAt: bigint('access_expires_at', { mode: 'number' }).notNull(),
-  refreshExpiresAt: bigint('refresh_expires_at', { mode: 'number' }).notNull(),
-});
+/**
+ * One row per issued pair. All pairs that follow from one sign-in form a family. A replaced pair
+ * stays until it expires, because seeing it again later means that it was copied.
+ */
+export const refreshToken = pgTable(
+  'refresh_token',
+  {
+    refreshHash: text('refresh_hash').primaryKey(),
+    accessHash: text('access_hash').notNull().unique(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUser.id, { onDelete: 'cascade' }),
+    familyId: uuid('family_id').notNull(),
+    platform: text({ enum: ['web', 'native'] }).notNull(),
+    accessExpiresAt: bigint('access_expires_at', { mode: 'number' }).notNull(),
+    refreshExpiresAt: bigint('refresh_expires_at', { mode: 'number' }).notNull(),
+    /** The whole family ends here, however often it is renewed. */
+    familyExpiresAt: bigint('family_expires_at', { mode: 'number' }).notNull(),
+    replacedAt: bigint('replaced_at', { mode: 'number' }),
+  },
+  (t) => [index('refresh_token_user').on(t.userId), index('refresh_token_family').on(t.familyId)],
+);

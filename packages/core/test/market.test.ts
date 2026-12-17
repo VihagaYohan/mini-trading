@@ -89,3 +89,10 @@ it('rejects cross-symbol prices in a valid list envelope', async () => {
   );
   await expect(client.list()).rejects.toMatchObject({ kind: 'invalid_response' });
 });
+
+it('serves a chart from the cache, and refreshes it while it is open', () => {
+  const q = marketQueries(createMarketClient(vi.fn()));
+  const optionsFor = (range: '1D' | '5Y') => q.history({ symbol: 'A', range });
+  expect(optionsFor('1D')).toMatchObject({ staleTime: 60_000, refetchInterval: 60_000 });
+  expect(optionsFor('5Y')).toMatchObject({ staleTime: 3_600_000, refetchInterval: 3_600_000 });
+});

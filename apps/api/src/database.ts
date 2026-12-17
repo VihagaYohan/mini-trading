@@ -1,8 +1,8 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
-import { connect } from './adapters/out/postgres/connect';
+import { connect, disconnect } from './adapters/out/postgres/connect';
 import { z } from 'zod';
-import { seedMarket } from './adapters/out/postgres/seed';
+import { seedMarket, seedStocks } from './adapters/out/postgres/seed';
 import { loadConfig } from './config';
 
 const url = z.url({ protocol: /^postgres(ql)?$/ }).safeParse(process.env.DATABASE_URL);
@@ -13,11 +13,13 @@ if (!target.hostname || target.pathname.length < 2) {
 }
 const command = z.enum(['migrate', 'seed']).parse(process.argv[2]);
 const config = loadConfig(process.env);
-const client = connect(url.data, config.CLOUD_SQL_CONNECTION_NAME, 1);
+const client = connect(url.data, { instance: config.CLOUD_SQL_CONNECTION_NAME, max: 1 });
 try {
   const db = drizzle(client);
-  if (command === 'migrate') await migrate(db, { migrationsFolder: './drizzle' });
-  else await seedMarket(db, config.SIMULATOR_SEED);
+  if (command === 'migrate') {
+    await migrate(db, { migrationsFolder: './drizzle' });
+    await seedStocks(db);
+  } else await seedMarket(db, config.SIMULATOR_SEED);
 } finally {
-  await client.end();
+  await disconnect(client);
 }

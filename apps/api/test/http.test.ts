@@ -4,10 +4,12 @@ import {
   stockDetailResponseSchema,
   stockListResponseSchema,
 } from '@mini/contracts';
+import { DrizzleQueryError } from 'drizzle-orm';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registerErrorHandling } from '../src/adapters/in/http/errors';
 import { registerStockRoutes } from '../src/adapters/in/http/stocks.routes';
+import { UnavailableError } from '../src/application/errors';
 import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
 
@@ -20,8 +22,11 @@ beforeAll(async () => {
 afterAll(() => app.close());
 
 /** The routes with use cases that misbehave. */
-const brokenApp = (execute: () => Promise<unknown>) => {
-  const broken = Fastify();
+const brokenApp = (
+  execute: () => Promise<unknown>,
+  logger?: { level: string; stream: { write(line: string): void } },
+) => {
+  const broken = logger ? Fastify({ logger }) : Fastify();
   const useCase = { execute } as never;
   registerErrorHandling(broken);
   registerStockRoutes(broken, { listStocks: useCase, getStock: useCase, getCandles: useCase });
@@ -92,6 +97,23 @@ describe('errors', () => {
     expect(response.statusCode).toBe(500);
     expect(response.body).not.toContain('hunter2');
     expect(errorResponseSchema.parse(response.json()).error.code).toBe('internal');
+  });
+
+  it('keeps the parameters of a failed query out of the log', async () => {
+    const lines: string[] = [];
+    const stream = { write: (line: string) => void lines.push(line) };
+    const cause = Object.assign(new Error('denied'), { code: '42501', table_name: 'app_user' });
+    const failure = new DrizzleQueryError('insert into "app_user" values ($1)', ['a@b.org'], cause);
+    const broken = brokenApp(() => Promise.reject(failure), { level: 'info', stream });
+    const response = await broken.inject('/stocks');
+    expect(response.statusCode).toBe(500);
+    expect(lines.join()).toContain('42501');
+    expect(lines.join() + response.body).not.toContain('a@b.org');
+  });
+
+  it('answers 503 when a dependency is down, so that apps try again', async () => {
+    const broken = brokenApp(() => Promise.reject(new UnavailableError('Google')));
+    expect((await broken.inject('/stocks')).statusCode).toBe(503);
   });
 
   it('never sends a response that breaks the contract', async () => {

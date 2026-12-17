@@ -22,6 +22,13 @@ describe('config', () => {
     );
   });
 
+  it.each(['https://a.com/', 'https://a.com/app', 'HTTPS://A.com'])(
+    'refuses %s, which never equals an Origin header',
+    (origin) => {
+      expect(() => loadConfig({ CORS_ORIGINS: origin })).toThrow(/CORS_ORIGINS[^]*trailing slash/);
+    },
+  );
+
   it('names every wrong variable', () => {
     const load = () => loadConfig({ PORT: 'abc', TICK_INTERVAL_MS: '1', CORS_ORIGINS: '*' });
     expect(load).toThrow(/PORT[^]*CORS_ORIGINS[^]*TICK_INTERVAL_MS/);

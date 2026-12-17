@@ -27,7 +27,7 @@ The apps need live prices for about 20 stocks and up to five years of history. R
 
 - The chart ends exactly at the live price, restarts are invisible, and any number of servers with the same seed agree. Scaling out needs no shared state for prices.
 - The same seed always gives the same future. Fine for a demo, and the reason this must never look like real market data.
-- Highs and lows of long candles are sampled, so they can miss a short spike. Today's high and low are exact for every price that was sent by this server, and to 30 s for the time before it started.
+- Highs and lows of candles are sampled, so they can miss a short spike. Today's high and low are exact for every price that was sent by this server, and to 30 s for the time before it started.
 - Stocks move independently: no market-wide crash, no news, no closing hours.
 - There is more structure than four endpoints need. It pays off with the next pull requests; if it does not, merge `application` into the routes.
 - The API runs from TypeScript source with `tsx`. The Docker pull request decides whether to bundle.

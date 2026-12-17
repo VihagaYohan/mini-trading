@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+/** Compared with the Origin header letter by letter, so a path or trailing slash never matches. */
+const webOriginSchema = z
+  .url({ protocol: /^https?$/ })
+  .refine((value) => URL.canParse(value) && new URL(value).origin === value, {
+    message: 'Use an origin such as https://example.com, without a path or trailing slash',
+  });
+
 const envSchema = z.object({
   CLOUD_SQL_CONNECTION_NAME: z
     .string()
@@ -26,9 +33,14 @@ const envSchema = z.object({
     .string()
     .default('http://localhost:5173,http://localhost:5174')
     .transform((list) => list.split(',').map((origin) => origin.trim()))
-    .pipe(z.array(z.url({ protocol: /^https?$/ }))),
+    .pipe(z.array(webOriginSchema)),
   /** Another seed gives another market. Servers with the same seed show the same prices. */
   SIMULATOR_SEED: z.coerce.number().int().default(42),
+  /**
+   * Open price sockets per server. Cloud Run counts each one as a running request, so this stays
+   * below its concurrency limit and leaves room for REST.
+   */
+  MAX_SOCKETS: z.coerce.number().int().min(1).default(400),
   TICK_INTERVAL_MS: z.coerce.number().int().min(50).max(60_000).default(500),
 });
 export type Config = z.infer<typeof envSchema>;

@@ -129,6 +129,26 @@ describe('candles', () => {
     }
   });
 
+  it('never lose a high or low while they form', () => {
+    for (const { interval } of Object.values(RANGES)) {
+      const start = Math.floor(NOW / interval) * interval;
+      let [high, low] = [0, Infinity];
+      const samples = Array.from(
+        { length: 200 },
+        (_, index) => start + ((index + 1) * interval) / 200,
+      );
+      for (const now of samples) {
+        // Only the live price itself may come and go between two samples.
+        const [candle] = model.candles(start, now, interval);
+        const { high: newHigh = 0, low: newLow = Infinity, close = 0 } = candle ?? {};
+        expect(newHigh).toBeGreaterThanOrEqual(high);
+        expect(newLow).toBeLessThanOrEqual(low);
+        if (newHigh > close) high = newHigh;
+        if (newLow < close) low = newLow;
+      }
+    }
+  });
+
   it('join each other, with a small gap only at midnight', () => {
     const candles = candlesOf('1W');
     candles.slice(1).forEach((candle, index) => {
