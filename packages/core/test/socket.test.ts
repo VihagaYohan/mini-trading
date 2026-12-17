@@ -38,10 +38,13 @@ function setup() {
   const dispatch = vi.fn(store.dispatch);
   const open = vi.fn(fakeSocket);
   const onError = vi.fn();
+  const onStatus = vi.fn();
   const stream = createQuoteStream({
     open,
     dispatch,
     onError,
+    onStatus,
+    random: () => 1,
     now: Date.now,
     after(ms, fn) {
       const id = setTimeout(fn, ms);
@@ -58,6 +61,7 @@ function setup() {
     socket,
     open,
     onError,
+    onStatus,
     dispatch,
     quote: (symbol: string) => selectQuote(store.getState(), symbol),
   };
@@ -184,4 +188,116 @@ it('caps reconnect delay and resets it after a successful heartbeat', () => {
   vi.advanceTimersByTime(500);
   expect(open).toHaveBeenCalledTimes(10);
   stop();
+});
+
+it('reports its status once per change', () => {
+  const { socket, latest, onStatus, setSymbols, stop } = setup();
+  setSymbols(['A']);
+  socket.onclose?.();
+  vi.advanceTimersByTime(500);
+  latest().onclose?.();
+  vi.advanceTimersByTime(1000);
+  latest().onopen?.();
+  stop();
+  stop();
+  const statuses = onStatus.mock.calls.map(([status]) => status);
+  expect(statuses).toEqual(['connecting', 'live', 'reconnecting', 'live', 'idle']);
+});
+
+it('reconnects at once when woken, and starts backing off from the beginning', () => {
+  const { socket, open, latest, wake, stop } = setup();
+  socket.onclose?.();
+  for (const delay of [500, 1000, 2000, 4000]) {
+    vi.advanceTimersByTime(delay);
+    latest().onclose?.();
+  }
+  expect(open).toHaveBeenCalledTimes(5);
+  wake();
+  wake();
+  expect(open).toHaveBeenCalledTimes(6);
+  latest().onclose?.();
+  vi.advanceTimersByTime(500);
+  expect(open).toHaveBeenCalledTimes(7);
+  stop();
+  wake();
+  vi.advanceTimersByTime(60000);
+  expect(open).toHaveBeenCalledTimes(7);
+});
+
+it('checks an open socket when woken, and keeps it when it answers', () => {
+  const { socket, open, wake, stop } = setup();
+  wake();
+  wake();
+  expect(socket.sent.filter((m) => (m as { type: string }).type === 'ping')).toHaveLength(1);
+  socket.receive({ type: 'pong', time: Date.now() });
+  vi.advanceTimersByTime(3000);
+  expect(socket.close).not.toHaveBeenCalled();
+  socket.receive({ type: 'pong', time: Date.now() });
+  wake();
+  vi.advanceTimersByTime(2999);
+  expect(socket.close).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(socket.close).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(500);
+  expect(open).toHaveBeenCalledTimes(2);
+  stop();
+});
+
+it('starts the new day with its snapshot and drops ticks of the day before', () => {
+  const { socket, quote, stop } = setup();
+  socket.receive({ type: 'snapshot', quotes: [a] });
+  socket.receive(ticks);
+  const tomorrow = { ...a, time: 10, price: 3, previousClose: 2, open: 3, high: 3, low: 3 };
+  socket.receive({ type: 'snapshot', quotes: [tomorrow] });
+  vi.advanceTimersByTime(250);
+  expect(quote('A')).toEqual(tomorrow);
+  stop();
+});
+
+it('waits for a new snapshot when a symbol is removed and added again', () => {
+  const { socket, quote, setSymbols, stop } = setup();
+  socket.receive({ type: 'snapshot', quotes: [a] });
+  setSymbols(['B']);
+  setSymbols(['A', 'B']);
+  socket.receive(ticks);
+  vi.advanceTimersByTime(250);
+  expect(quote('A')).toEqual(a);
+  socket.receive({ type: 'snapshot', quotes: [{ ...a, time: 4, price: 6, high: 9, low: 2 }] });
+  expect(quote('A')).toMatchObject({ price: 6, high: 9, low: 2 });
+  stop();
+});
+
+it('recovers when sending fails, and subscribes to everything again', () => {
+  const { socket, latest, setSymbols, stop } = setup();
+  socket.send = () => {
+    throw Error('Socket is closing');
+  };
+  setSymbols(['B', 'C']);
+  expect(socket.close).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(500);
+  latest().onopen?.();
+  expect(latest().sent).toEqual([{ type: 'subscribe', symbols: ['B', 'C'] }]);
+  stop();
+});
+
+it('spreads retries over half of the delay', () => {
+  vi.useFakeTimers();
+  const delays: number[] = [];
+  for (const random of [0, 0.5, 1]) {
+    const stream = createQuoteStream({
+      open: () => {
+        throw Error('Offline');
+      },
+      now: Date.now,
+      after: (ms) => {
+        delays.push(ms);
+        return () => {};
+      },
+      dispatch: vi.fn(),
+      random: () => random,
+    });
+    stream.setSymbols(['A']);
+    stream.stop();
+  }
+  expect(delays).toEqual([250, 375, 500]);
 });
