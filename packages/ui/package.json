@@ -65,6 +65,7 @@
     "@fontsource/inter": "^5.3.2",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@mini/config": "workspace:*",
+    "@mini/contracts": "workspace:*",
     "@react-native/babel-preset": "0.88.2",
     "@react-native/jest-preset": "0.88.2",
     "@sarwa/tokens": "workspace:*",
