@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig/node.json",
+  "compilerOptions": { "allowJs": true, "noEmit": true },
+  "include": ["eslint/**/*", "dependency-cruiser/**/*", "test/*.ts", "*.mjs"]
+}
