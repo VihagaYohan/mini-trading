@@ -7,7 +7,7 @@
 
 | Component          | Variants and states                                                                      | Source in the design                             |
 | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `Button`           | primary, secondary, ghost, danger; sm, md, lg; icon, disabled, loading                   | `Button`                                         |
+| `Button`           | primary, secondary, ghost, destructive; sm, md, lg; icon, disabled, loading              | `Button`                                         |
 | `IconButton`       | the same variants; toggle                                                                | headers of the screens                           |
 | `Card`             | flat, raised; the whole card can be pressed                                              | `Settings · 390`, `Market feedback`              |
 | `Badge`            | neutral, success, warning, danger, info, outline                                         | CMS lists                                        |
@@ -47,6 +47,9 @@ Two helpers come with them: **`Icon`**, a fixed list of Lucide icons with one na
 ## Decisions
 
 - **Dialog uses the browser's `<dialog>`**, not Radix. It brings the focus trap, Escape and the top layer, and it stays inside its `ThemeProvider`, which solves the open point of ADR 0012 for previews in the CMS.
+- **Actions of a dialog have one order**, the main one first, on a phone and on a wide screen. The CMS frames show "Cancel" first; with one order, the Tab key follows what people see.
+- **A toast goes away after 5 seconds**, but not when it is an error or has an action. One toast at a time. It lies below an open dialog.
+- **Text that is cut off** takes the direction of its content, so English on an Arabic page loses its end and not its beginning.
 - **SegmentedControl is a group of radio buttons**, so arrow keys work without code of ours.
 - **Lucide is built into the package**, only the icons on the list. Native needs `react-native-svg`, which the price chart needs anyway.
 
@@ -54,7 +57,8 @@ Two helpers come with them: **`Icon`**, a fixed list of Lucide icons with one na
 
 - Web and native per component: roles, names, states, presses, and that disabled or loading controls do not react.
 - Every story in both themes and languages, now also through axe. Colour contrast of the tints is computed from the tokens.
-- By hand: every story in Storybook, in Arabic too.
+- By hand: every story in Storybook, in Arabic too, and the dialog with the keyboard in a real browser.
+- Not yet: native on a device. That comes with `apps/mobile` in Phase 4.
 
 ## Commits
 

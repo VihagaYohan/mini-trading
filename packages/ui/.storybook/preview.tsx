@@ -48,7 +48,7 @@ const preview: Preview = {
         },
       },
     },
-    // Shown in the Accessibility panel. No automated run checks this yet (planned with 3.5).
+    // Shown in the Accessibility panel. test/stories.test.tsx runs the same rules, except colours.
     a11y: { test: 'todo' },
   },
   decorators: [
