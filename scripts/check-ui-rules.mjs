@@ -20,7 +20,8 @@ const EXEMPT = [
 ];
 const COLOUR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\()/;
 // Text between JSX tags that contains a letter, e.g. <Text>Buy now</Text>
-const JSX_TEXT = />\s*([A-Za-z\u0600-\u06FF][^<>{}]*?)\s*</;
+// Requires a closing tag so comparisons like `a > b && c < d` are not flagged.
+const JSX_TEXT = />\s*([A-Za-z\u0600-\u06FF][^<>{}=&|]*?)\s*<\//;
 
 const files = process.argv.slice(2).length
   ? process.argv.slice(2)

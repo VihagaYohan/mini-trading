@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prints a readable layer tree for one frame of the decoded design.
 // Usage: node .claude/skills/read-design/inspect.mjs "<frame name>" [--depth N]
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const name = args.find((a) => !a.startsWith('--'));
@@ -12,6 +12,10 @@ if (!name) {
   process.exit(1);
 }
 
+if (!existsSync('design/out/nodes.json')) {
+  console.error('design/out/nodes.json not found. Run `pnpm design:extract` first.');
+  process.exit(1);
+}
 const nodes = JSON.parse(readFileSync('design/out/nodes.json', 'utf8'));
 const tokens = JSON.parse(readFileSync('design/out/tokens.json', 'utf8')).variables;
 const id = (g) => (g ? `${g.sessionID}:${g.localID}` : null);
