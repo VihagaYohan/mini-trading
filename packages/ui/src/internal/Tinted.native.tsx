@@ -13,7 +13,10 @@ export function Tinted({ tone, children, testID }: TintedProps) {
       testID={testID}
       style={{
         borderRadius: theme.radius.md,
-        backgroundColor: alpha(theme.color[toneColors[tone]], TINT),
+        backgroundColor:
+          tone === 'neutral'
+            ? theme.color.borderSubtle
+            : alpha(theme.color[toneColors[tone]], TINT),
       }}
     >
       <InsideRow value={false}>{children}</InsideRow>

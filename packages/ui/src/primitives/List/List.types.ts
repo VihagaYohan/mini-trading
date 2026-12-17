@@ -21,6 +21,10 @@ export interface ListItemProps {
   href?: string;
   /** The item that is open in the pane next to the list. */
   selected?: boolean;
+  /** Default: `md`, 56 high. `lg` is 80, for rows with two lines at the end. */
+  size?: 'md' | 'lg';
+  /** One sentence in place of the texts, for rows full of numbers. Needs `onPress` or `href`. */
+  accessibilityLabel?: string;
   disabled?: boolean;
   testID?: string;
 }

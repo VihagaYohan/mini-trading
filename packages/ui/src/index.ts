@@ -1,5 +1,7 @@
 export * from './theme';
 export type { Space } from './theme/layout';
+export type { Direction } from './theme/direction';
+export * from './primitives/Avatar';
 export * from './primitives/Badge';
 export * from './primitives/Banner';
 export * from './primitives/Button';
@@ -13,5 +15,6 @@ export * from './primitives/List';
 export * from './primitives/SegmentedControl';
 export * from './primitives/Skeleton';
 export * from './primitives/Stack';
+export * from './primitives/Switch';
 export * from './primitives/Text';
 export * from './primitives/Toast';

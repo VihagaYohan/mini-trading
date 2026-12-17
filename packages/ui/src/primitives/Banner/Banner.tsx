@@ -23,6 +23,8 @@ interface BannerBase {
   /** Default: the icon of the tone. */
   icon?: IconName;
   action?: { label: string; onPress: () => void };
+  /** Not read aloud, because something around it does that. */
+  quiet?: boolean;
   testID?: string;
 }
 
@@ -40,9 +42,10 @@ export function Banner({
   action,
   onDismiss,
   dismissLabel,
+  quiet,
   testID,
 }: BannerProps) {
-  useAnnounce(message);
+  useAnnounce(quiet ? undefined : message);
   return (
     <Tinted tone={tone} testID={testID}>
       <Stack direction="row" gap={8} padding={4} align="center">
@@ -52,7 +55,7 @@ export function Banner({
           padding={12}
           align="center"
           grow
-          role={tone === 'danger' ? 'alert' : 'status'}
+          role={quiet ? undefined : tone === 'danger' ? 'alert' : 'status'}
         >
           <Icon name={icon ?? ICONS[tone]} tone={tone} />
           <Stack grow>

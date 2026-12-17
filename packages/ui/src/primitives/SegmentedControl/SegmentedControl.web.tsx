@@ -25,6 +25,7 @@ export function SegmentedControl<Value extends string>({
         return (
           <label
             key={option.value}
+            lang={option.lang}
             className={cx(
               'ui:relative ui:box-border ui:flex ui:min-h-11 ui:min-w-11 ui:flex-1 ui:items-center ui:justify-center ui:rounded-md ui:px-3 ui:whitespace-nowrap',
               // Inside, because the control cuts off what is outside of it.

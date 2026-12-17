@@ -1,7 +1,15 @@
 import type { Theme } from '@sarwa/tokens';
 
 export type TextVariant =
-  'display' | 'titleLg' | 'titleMd' | 'bodyLg' | 'bodyMd' | 'label' | 'caption' | 'price';
+  | 'display'
+  | 'titleLg'
+  | 'titleMd'
+  | 'bodyLg'
+  | 'bodyMd'
+  | 'label'
+  | 'caption'
+  | 'price'
+  | 'priceLg';
 
 export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 
@@ -29,5 +37,7 @@ export const textStyles: Record<TextVariant, TextStyle> = {
   bodyMd: { size: 'bodyMd', font: 'body', weight: 'medium', lineHeight: 1.5 },
   label: { size: 'label', font: 'body', weight: 'medium', lineHeight: 1.5 },
   caption: { size: 'caption', font: 'body', weight: 'medium', lineHeight: 1.5 },
+  /** A price between the two others, such as above a chart. */
+  priceLg: { size: 'titleMd', font: 'body', weight: 'semibold', lineHeight: 1.5, numeric: true },
   price: { size: 'monoPrice', font: 'body', weight: 'semibold', lineHeight: 1.5, numeric: true },
 };

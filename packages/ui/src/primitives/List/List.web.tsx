@@ -27,13 +27,21 @@ export function ListItem({
   onPress,
   href,
   selected,
+  size = 'md',
+  accessibilityLabel,
   disabled,
   testID,
 }: ListItemProps) {
   const content = (
     <>
       {leading}
-      <span className="ui:flex ui:min-w-0 ui:flex-1 ui:flex-col">
+      <span
+        className={cx(
+          'ui:flex ui:flex-1 ui:flex-col',
+          // Room for a symbol, whatever else is in the row.
+          size === 'lg' ? 'ui:min-w-16' : 'ui:min-w-0',
+        )}
+      >
         <Text weight="semibold" lines={1} tone={disabled ? 'muted' : 'primary'}>
           {title}
         </Text>
@@ -46,13 +54,16 @@ export function ListItem({
       {meta}
     </>
   );
-  const row =
-    'ui:box-border ui:flex ui:min-h-14 ui:w-full ui:min-w-0 ui:flex-1 ui:items-center ui:gap-3 ui:px-4 ui:py-2';
+  const row = cx(
+    size === 'lg' ? 'ui:min-h-20 ui:ps-3' : 'ui:min-h-14 ui:ps-4',
+    size === 'md' ? 'ui:pe-4' : action ? 'ui:pe-1' : 'ui:pe-3',
+    'ui:box-border ui:flex ui:w-full ui:min-w-0 ui:flex-1 ui:items-center ui:gap-3 ui:py-2',
+  );
 
   return (
     <div
       data-testid={testID}
-      className={cx('ui:flex ui:items-center', selected && 'ui:bg-price-flash-up')}
+      className={cx('ui:flex ui:items-center', selected && 'ui:bg-price-flash-up/50')}
     >
       {onPress || href !== undefined ? (
         <Press
@@ -61,6 +72,7 @@ export function ListItem({
           disabled={disabled}
           current={selected}
           ring="inside"
+          label={accessibilityLabel}
           className={cx(
             row,
             'ui:border-0 ui:bg-transparent',

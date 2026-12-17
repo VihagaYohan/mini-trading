@@ -1,7 +1,8 @@
 import { cx } from './cx';
-import type { StatusTone, TintedProps } from './Tinted.types';
+import type { TintedProps } from './Tinted.types';
 
-const BACKGROUND: Record<StatusTone, string> = {
+const BACKGROUND: Record<TintedProps['tone'], string> = {
+  neutral: 'ui:bg-border-subtle',
   info: 'ui:bg-status-info/10',
   success: 'ui:bg-status-success/10',
   warning: 'ui:bg-status-warning/10',

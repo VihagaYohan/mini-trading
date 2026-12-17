@@ -12,6 +12,8 @@ interface PressProps {
   /** For toggles. */
   pressed?: boolean;
   current?: boolean;
+  /** Makes it a switch. */
+  checked?: boolean;
   /** Where the focus ring goes. `inside` is for places that cut off what is around them. */
   ring?: keyof typeof RING;
   className?: string;
@@ -39,6 +41,7 @@ export function Press({
   label,
   pressed,
   current,
+  checked,
   ring = 'outside',
   className,
   id,
@@ -86,6 +89,8 @@ export function Press({
       type={submit ? 'submit' : 'button'}
       disabled={disabled}
       aria-disabled={busy || undefined}
+      role={checked === undefined ? undefined : 'switch'}
+      aria-checked={checked}
       aria-pressed={pressed}
       onClick={(event) => {
         if (busy) event.preventDefault();

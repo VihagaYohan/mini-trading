@@ -13,6 +13,7 @@ const VARIANT: Record<TextVariant, string> = {
   label: 'ui:text-label',
   caption: 'ui:text-caption',
   price: 'ui:text-mono-price',
+  priceLg: 'ui:text-title-md',
 };
 const FONT = { display: 'ui:font-display', body: 'ui:font-body' };
 const ALIGN = { start: 'ui:text-start', center: 'ui:text-center', end: 'ui:text-end' };
