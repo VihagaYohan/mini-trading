@@ -19,3 +19,8 @@ export const HideIfNarrow = ({ width, height, children }: HideIfNarrowProps) => 
     {children}
   </span>
 );
+
+/** In a row: does not give room to the others. */
+export const KeepWidth = ({ children }: { children: ReactNode }) => (
+  <span className="ui:shrink-0">{children}</span>
+);

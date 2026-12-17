@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { areaPath, linePath } from '../../internal/plot';
@@ -13,6 +13,8 @@ import {
   type ChartCanvasProps,
 } from './PriceChart.types';
 import { useChart } from './useChart';
+
+const STEP_TIMEOUT = 10_000;
 
 /** react-native-svg ignores the opacity inside of a colour for gradients. */
 const stop = (color: string) => ({
@@ -34,7 +36,20 @@ export function ChartCanvas({
   const gradient = useId();
   const [width, setWidth] = useState(0);
   const chart = useChart({ points, formatPrice, formatTime });
-  const { drawing, active, last } = chart;
+  const { drawing, active, last, tooltip, clear } = chart;
+
+  // A screen reader does not say when it leaves the chart, so a point that it chose goes away.
+  const [steps, setSteps] = useState(0);
+  const latestClear = useRef(clear);
+  useEffect(() => {
+    latestClear.current = clear;
+  });
+  useEffect(() => {
+    if (!steps) return;
+    const timer = setTimeout(() => latestClear.current(), STEP_TIMEOUT);
+    return () => clearTimeout(timer);
+  }, [steps]);
+
   const plotHeight = height - (formatAxis ? AXIS_HEIGHT : 0);
 
   const onTouch = ({ nativeEvent }: GestureResponderEvent) => {
@@ -54,11 +69,12 @@ export function ChartCanvas({
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={accessibilityLabel}
-        accessibilityValue={{ text: `${chart.price}, ${chart.time}` }}
+        accessibilityValue={{ text: chart.spoken.text }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={({ nativeEvent }) =>
-          chart.step(nativeEvent.actionName === 'increment' ? 1 : -1)
-        }
+        onAccessibilityAction={({ nativeEvent }) => {
+          chart.step(nativeEvent.actionName === 'increment' ? 1 : -1);
+          setSteps((count) => count + 1);
+        }}
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
         onStartShouldSetResponder={() => true}
         onResponderGrant={onTouch}
@@ -109,7 +125,7 @@ export function ChartCanvas({
               )}
             </Svg>
           )}
-          {active !== null && (
+          {tooltip && (
             <View
               testID={testID && `${testID}-tooltip`}
               style={[
@@ -127,10 +143,10 @@ export function ChartCanvas({
               ]}
             >
               <Text variant="label" weight="semibold" tone="onBrand" ltr>
-                {chart.price}
+                {tooltip.price}
               </Text>
               <Text variant="label" tone="onBrand">
-                {chart.time}
+                {tooltip.time}
               </Text>
             </View>
           )}

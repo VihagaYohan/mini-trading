@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { InsideRow } from './InsideRow';
 
 interface HideIfNarrowProps {
   width: number;
@@ -25,5 +26,12 @@ export const HideIfNarrow = ({ width, height, children }: HideIfNarrowProps) => 
   >
     <View style={{ height }} />
     {children}
+  </View>
+);
+
+/** In a row: does not give room to the others. */
+export const KeepWidth = ({ children }: { children: ReactNode }) => (
+  <View style={{ flexShrink: 0 }}>
+    <InsideRow value={false}>{children}</InsideRow>
   </View>
 );

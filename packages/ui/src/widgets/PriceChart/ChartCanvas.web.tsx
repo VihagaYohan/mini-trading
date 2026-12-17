@@ -28,7 +28,7 @@ export function ChartCanvas({
 }: ChartCanvasProps) {
   const gradient = useId();
   const chart = useChart({ points, formatPrice, formatTime });
-  const { drawing, active, current, last } = chart;
+  const { drawing, active, last, tooltip, spoken } = chart;
 
   const onPointer = (event: PointerEvent<HTMLElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
@@ -71,13 +71,15 @@ export function ChartCanvas({
         aria-label={accessibilityLabel}
         aria-valuemin={0}
         aria-valuemax={last}
-        aria-valuenow={current}
-        aria-valuetext={`${chart.price}, ${chart.time}`}
+        aria-valuenow={spoken.index}
+        aria-valuetext={spoken.text}
         onPointerDown={onPointer}
         onPointerMove={onPointer}
         onPointerLeave={chart.clear}
         onPointerCancel={chart.clear}
         onKeyDown={onKeyDown}
+        // Reads the price of now, not of when the page opened.
+        onFocus={chart.clear}
         onBlur={chart.clear}
         className="ui:relative ui:touch-pan-y ui:rounded-sm ui:select-none ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-border-focus"
         style={{ height: height - (formatAxis ? AXIS_HEIGHT : 0) }}
@@ -110,7 +112,7 @@ export function ChartCanvas({
             className="ui:stroke-chart-line"
           />
         </svg>
-        {active === null ? (
+        {active === null || !tooltip ? (
           <>
             {live &&
               dot(
@@ -136,10 +138,10 @@ export function ChartCanvas({
               }}
             >
               <Text variant="label" weight="semibold" tone="onBrand" ltr>
-                {chart.price}
+                {tooltip.price}
               </Text>
               <Text variant="label" tone="onBrand">
-                {chart.time}
+                {tooltip.time}
               </Text>
             </span>
           </>

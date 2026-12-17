@@ -1,7 +1,7 @@
 export interface AvatarProps {
   /** Person, company or symbol. Gives the initials. Without it: the icon of a person. */
   name?: string;
-  /** Without it, or when it cannot be loaded, the initials show. */
+  /** Without it, or when it cannot be loaded, the initials show. A new `key` tries again. */
   imageUrl?: string | null;
   /** 40 or 54. Default: `sm`. */
   size?: 'sm' | 'md';

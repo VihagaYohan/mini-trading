@@ -37,7 +37,7 @@
 ## Decisions
 
 - **Own SVG charts, no chart library:** ADR 0013.
-- **The chart is a slider for the keyboard and for screen readers.** Arrow keys (or a swipe in VoiceOver) go from point to point and read price and time. A summary is its name.
+- **The chart is a slider for the keyboard and for screen readers.** Arrow keys (or a swipe in VoiceOver) go from point to point and read price and time. A summary is its name. What it reads does not follow the live price, or every tick would be spoken.
 - **`RangeSelector` stays usable while a range loads.** The catalogue says disabled, but then the focus is lost and a wrong press cannot be corrected.
 - **The flash is a background colour that appears at once and fades.** It is no movement, so it stays with reduced motion; only the fading stops.
 - **Colours of the Google button are Google's**, from its branding guidelines, in one file that is marked for the colour check.
@@ -45,6 +45,8 @@
 
 - **A narrow row drops its sparkline**, not its symbol. The design has 390 for the whole row; in a card on a small phone there is less. The drawing hides when it does not fit next to 64 px of text.
 - **A selected row has half of the selected colour**, because the falling red on the full colour has a contrast of only 3.96.
+
+- **A flash is 120 ms, then it fades** on the web. The API sends prices every 500 ms, and a longer one would never end for a busy stock.
 
 ## Tests
 

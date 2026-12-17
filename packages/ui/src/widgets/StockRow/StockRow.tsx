@@ -1,4 +1,4 @@
-import { HideIfNarrow } from '../../internal/HideIfNarrow';
+import { HideIfNarrow, KeepWidth } from '../../internal/RowParts';
 import { Avatar } from '../../primitives/Avatar';
 import { Icon } from '../../primitives/Icon';
 import { ListItem } from '../../primitives/List';
@@ -66,14 +66,16 @@ export function StockRow({
               <Sparkline prices={sparkline} direction={direction} />
             </HideIfNarrow>
           )}
-          <Stack align="end">
-            <PriceText key={symbol} text={priceText} value={price} stale={stale} />
-            {stale ? (
-              <Icon name="clock" size="sm" tone="muted" />
-            ) : (
-              <ChangeBadge direction={direction} text={changeText} />
-            )}
-          </Stack>
+          <KeepWidth>
+            <Stack align="end">
+              <PriceText key={symbol} text={priceText} value={price} stale={stale} />
+              {stale ? (
+                <Icon name="clock" size="sm" tone="muted" />
+              ) : (
+                <ChangeBadge direction={direction} text={changeText} />
+              )}
+            </Stack>
+          </KeepWidth>
         </>
       }
       action={star && <WatchlistStar {...star} />}

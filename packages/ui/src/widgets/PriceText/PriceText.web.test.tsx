@@ -32,10 +32,21 @@ it('flashes in the direction of a change, for a short time', () => {
 it('starts again when the price moves during a flash', () => {
   const { rerender } = render(price(10));
   rerender(price(11));
-  wait(FLASH_DURATION - 100);
+  wait(FLASH_DURATION - 10);
   rerender(price(12));
-  wait(FLASH_DURATION - 100);
+  wait(FLASH_DURATION - 10);
   expect(flash()).toBe('up');
+});
+
+it('is over before the next price of the API, so that each one flashes', () => {
+  const { rerender } = render(price(10));
+  for (const value of [11, 12, 13]) {
+    rerender(price(value));
+    expect(flash()).toBe('up');
+    wait(400);
+    expect(flash()).toBeUndefined();
+    wait(100);
+  }
 });
 
 it('does not flash for the first price, the same price, or an old one', () => {

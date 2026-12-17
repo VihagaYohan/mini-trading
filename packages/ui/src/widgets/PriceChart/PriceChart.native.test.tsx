@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { PriceChart, type PriceChartProps } from '.';
 
 const props: PriceChartProps = {
@@ -14,7 +14,7 @@ const props: PriceChartProps = {
   texts: { loading: 'Loading', errorTitle: 'Failed', retry: 'Retry', emptyTitle: 'Nothing' },
   testID: 'chart',
 };
-const canvas = () => screen.getByTestId('chart-plot');
+const canvas = () => screen.getByTestId('chart-canvas-plot');
 const value = () => canvas().props.accessibilityValue.text.replace(/[\u2068\u2069]/g, '');
 
 it('can be read point by point, like a slider', async () => {
@@ -29,21 +29,31 @@ it('can be read point by point, like a slider', async () => {
   expect(value()).toBe('$15, t100');
 });
 
+it('goes back to the latest point some time after the last step', async () => {
+  jest.useFakeTimers();
+  await render(<PriceChart {...props} />);
+  await fireEvent(canvas(), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+  expect(value()).toBe('$20, t10');
+  await act(() => jest.advanceTimersByTime(10_000));
+  expect(value()).toBe('$15, t100');
+  jest.useRealTimers();
+});
+
 it('follows a finger and lets go', async () => {
   await render(<PriceChart {...props} live />);
   await fireEvent(canvas(), 'layout', { nativeEvent: { layout: { width: 200 } } });
   await fireEvent(canvas(), 'responderGrant', { nativeEvent: { locationX: 40 } });
   expect(value()).toBe('$20, t10');
-  expect(screen.getByTestId('chart-tooltip')).toBeOnTheScreen();
+  expect(screen.getByTestId('chart-canvas-tooltip')).toBeOnTheScreen();
   await fireEvent(canvas(), 'responderMove', { nativeEvent: { locationX: 1 } });
   expect(value()).toBe('$10, t0');
   await fireEvent(canvas(), 'responderRelease', { nativeEvent: {} });
-  expect(screen.queryByTestId('chart-tooltip')).toBeNull();
+  expect(screen.queryByTestId('chart-canvas-tooltip')).toBeNull();
 });
 
 it('stays left to right', async () => {
   await render(<PriceChart {...props} />);
-  expect(screen.getByTestId('chart')).toHaveStyle({ direction: 'ltr' });
+  expect(screen.getByTestId('chart-canvas')).toHaveStyle({ direction: 'ltr' });
 });
 
 it('can try again after an error', async () => {

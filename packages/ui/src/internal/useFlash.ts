@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export const FLASH_DURATION = 600;
+/** As in the design. The API sends prices every 500 ms, so it has to be over well before that. */
+export const FLASH_DURATION = 120;
 
 /** For a short time after the value changes, says which way it went. */
 export function useFlash(value: number | undefined): 'up' | 'down' | undefined {

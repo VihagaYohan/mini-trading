@@ -1,4 +1,4 @@
-import { Placeholder } from '../../internal/Placeholder';
+import { StatusRegion } from '../../internal/StatusRegion';
 import { useAnnounce } from '../../internal/useAnnounce';
 import { Button } from '../../primitives/Button';
 import { Icon } from '../../primitives/Icon';
@@ -17,36 +17,36 @@ export function PriceChart({
   testID,
   ...canvas
 }: PriceChartProps) {
+  const loading = state === 'loading';
   const failed = state === 'error';
-  useAnnounce(failed ? texts.errorTitle : undefined);
+  const ready = state === 'ready' && canvas.points.length > 0;
+  const title = failed ? texts.errorTitle : texts.emptyTitle;
+  const body = failed ? texts.errorBody : texts.emptyBody;
+  useAnnounce(loading ? texts.loading : ready ? undefined : title);
 
-  if (state === 'loading') {
-    return (
-      <Placeholder label={texts.loading} height={height} testID={testID}>
-        <Skeleton shape="block" height={height} />
-      </Placeholder>
-    );
-  }
-  if (failed || canvas.points.length === 0) {
-    const body = failed ? texts.errorBody : texts.emptyBody;
-    return (
-      <Placeholder height={height} testID={testID}>
-        <Stack gap={12} align="center">
-          <Icon name="chart" size="lg" tone="muted" />
-          <Stack gap={4} align="center">
-            <Text weight="semibold" align="center">
-              {failed ? texts.errorTitle : texts.emptyTitle}
-            </Text>
-            {body && (
-              <Text variant="label" tone="secondary" align="center">
-                {body}
+  return (
+    <Stack testID={testID}>
+      <StatusRegion label={loading ? texts.loading : undefined} height={height}>
+        {loading ? (
+          <Skeleton shape="block" height={height} />
+        ) : ready ? null : (
+          <Stack gap={12} align="center">
+            <Icon name="chart" size="lg" tone="muted" />
+            <Stack gap={4} align="center">
+              <Text weight="semibold" align="center">
+                {title}
               </Text>
-            )}
+              {body && (
+                <Text variant="label" tone="secondary" align="center">
+                  {body}
+                </Text>
+              )}
+            </Stack>
+            {failed && <Button label={texts.retry} onPress={onRetry} />}
           </Stack>
-          {failed && <Button label={texts.retry} onPress={onRetry} />}
-        </Stack>
-      </Placeholder>
-    );
-  }
-  return <ChartCanvas {...canvas} height={height} testID={testID} />;
+        )}
+      </StatusRegion>
+      {ready && <ChartCanvas {...canvas} height={height} testID={testID && `${testID}-canvas`} />}
+    </Stack>
+  );
 }

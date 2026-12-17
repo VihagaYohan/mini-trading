@@ -28,7 +28,7 @@ const value = () =>
   slider()
     .getAttribute('aria-valuetext')
     ?.replace(/[\u2068\u2069]/g, '');
-const tooltip = () => screen.queryByTestId('chart-tooltip');
+const tooltip = () => screen.queryByTestId('chart-canvas-tooltip');
 
 describe('PriceChart', () => {
   it('goes from point to point with the keys, starting at the latest', async () => {
@@ -67,10 +67,44 @@ describe('PriceChart', () => {
     expect(value()).toBe('$30, t110');
   });
 
+  it('stays on the latest point when each price replaces it', async () => {
+    const live = (time: number, price: number) => (
+      <PriceChart {...props} points={[...points.slice(0, 2), { time, price }]} live />
+    );
+    const { rerender } = render(live(100, 15));
+    await userEvent.tab();
+    await userEvent.keyboard('{End}');
+    rerender(live(101, 16));
+    expect(tooltip()?.textContent).toContain('$16');
+  });
+
+  it('does not change what screen readers get with the live price, only when they come', () => {
+    const live = (time: number, price: number) => (
+      <PriceChart {...props} points={[...points, { time, price }]} live />
+    );
+    const { rerender } = render(live(110, 16));
+    rerender(live(120, 17));
+    expect(value()).toBe('$16, t110');
+    fireEvent.focus(slider());
+    expect(value()).toBe('$17, t120');
+    rerender(<PriceChart {...props} points={[{ time: 5, price: 1 }, ...points]} />);
+    rerender(<PriceChart {...props} points={points.slice(1)} />);
+    expect(value()).toBe('$15, t100');
+  });
+
+  it('keeps one live region, so that a change is heard', () => {
+    const { rerender } = render(<PriceChart {...props} />);
+    const region = screen.getByRole('status');
+    expect(region.textContent).toBe('');
+    rerender(<PriceChart {...props} state="loading" />);
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('Loading');
+  });
+
   it('stays left to right', () => {
     render(<PriceChart {...props} formatAxis={(time) => `a${time}`} />);
-    expect(screen.getByTestId('chart').dir).toBe('ltr');
-    expect(screen.getByTestId('chart').textContent?.replace(/[\u2068\u2069]/g, '')).toBe(
+    expect(screen.getByTestId('chart-canvas').dir).toBe('ltr');
+    expect(screen.getByTestId('chart-canvas').textContent?.replace(/[\u2068\u2069]/g, '')).toBe(
       'a0a25a50a75a100',
     );
   });
@@ -83,6 +117,8 @@ describe('PriceChart', () => {
     expect(screen.getByRole('status').textContent).toContain('Failed');
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledOnce();
+    // The button goes away. The focus must not.
+    expect(document.activeElement).toBe(screen.getByRole('status'));
     rerender(<PriceChart {...props} points={[]} />);
     expect(screen.getByRole('status').textContent).toBe('Nothing');
     expect(screen.queryByRole('slider')).toBeNull();
