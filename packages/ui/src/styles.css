@@ -1,0 +1,11 @@
+/* Compiled into dist/styles.css: the design tokens and the classes that the components use. */
+
+/* Keeps an app's own reset below our classes, whichever stylesheet loads first. */
+@layer theme, base, components, utilities;
+
+@import '@sarwa/tokens/css';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@config '@sarwa/tokens/tailwind-preset';
+@source './**/*.web.tsx';
