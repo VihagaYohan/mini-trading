@@ -1,0 +1,21 @@
+import { lightTheme } from '@sarwa/tokens';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Banner } from '.';
+
+it('shows its message on a soft background, with an action', async () => {
+  const onPress = jest.fn();
+  await render(
+    <Banner
+      tone="warning"
+      message="Offline"
+      action={{ label: 'Retry', onPress }}
+      testID="banner"
+    />,
+  );
+  expect(screen.getByText('Offline')).toBeOnTheScreen();
+  expect(screen.getByTestId('banner')).toHaveStyle({
+    backgroundColor: `${lightTheme.color.statusWarning}1a`,
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
