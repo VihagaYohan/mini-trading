@@ -19,3 +19,5 @@ send the refresh token from secure storage in JSON.
 
 Send `Authorization: Bearer <accessToken>` for [watchlist operations](../../docs/specs/api-watchlist.md).
 After sign-in, POST guest items to /watchlist/merge. Signing out leaves stars intact.
+
+See the [deployment runbook](../../docs/api-deployment.md) for local image checks and the manual release process.
