@@ -30,7 +30,9 @@
   },
   "scripts": {
     "build": "tsup && tailwindcss -i src/styles.css -o dist/styles.css --minify",
-    "dev": "tsup --watch --onSuccess \"tailwindcss -i src/styles.css -o dist/styles.css\"",
+    "dev": "pnpm run --parallel \"/^dev:/\"",
+    "dev:js": "tsup --watch",
+    "dev:css": "tailwindcss -i src/styles.css -o dist/styles.css --watch=always",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build -o storybook-static",
     "lint": "eslint .",
@@ -40,7 +42,7 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-native": ">=0.80"
+    "react-native": ">=0.88"
   },
   "peerDependenciesMeta": {
     "react-dom": {

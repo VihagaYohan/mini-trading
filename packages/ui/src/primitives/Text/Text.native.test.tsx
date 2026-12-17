@@ -63,6 +63,28 @@ describe('Text on native', () => {
     expect(styleOf('inner')).toEqual({ color: lightTheme.color.priceUp });
   });
 
+  it('warns about a label that React Native would ignore', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await render(
+      <Text accessibilityLabel="Today, up 1.20 percent">
+        Today <Text accessibilityLabel="Up 1.20 percent">▲ +1.20%</Text>
+      </Text>,
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it('shows numbers in the same font in both languages', async () => {
+    await render(
+      <ThemeProvider theme="light" language="ar">
+        <Text variant="price" testID="price">
+          $189.20
+        </Text>
+      </ThemeProvider>,
+    );
+    expect(styleOf('price').fontFamily).toBe('Plus Jakarta Sans');
+  });
+
   it('passes the label and the number of lines on', async () => {
     await render(
       <Text lines={2} accessibilityLabel="Up 1.20 percent">

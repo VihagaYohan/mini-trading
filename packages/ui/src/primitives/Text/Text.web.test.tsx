@@ -15,7 +15,7 @@ describe('Text on the web', () => {
     );
     const { size } = textStyles[variant];
     const token = size.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-    expect(screen.getByTestId('text').classList).toContain(`text-${token}`);
+    expect(screen.getByTestId('text').classList).toContain(`ui:text-${token}`);
   });
 
   it('is a heading of the given level, or plain text', () => {
@@ -41,7 +41,7 @@ describe('Text on the web', () => {
     const price = screen.getByTestId('price');
     expect(price.querySelector('bdi')?.dir).toBe('ltr');
     expect(price.hasAttribute('dir')).toBe(false);
-    expect(price.classList).toContain('text-start');
+    expect(price.classList).toContain('ui:text-start');
     expect(screen.getByTestId('name').querySelector('bdi')).toBeNull();
   });
 
@@ -55,9 +55,18 @@ describe('Text on the web', () => {
       </Text>,
     );
     const inner = screen.getByTestId('inner');
-    expect([...inner.classList]).toEqual(['text-price-up']);
+    expect([...inner.classList]).toEqual(['ui:text-price-up']);
     expect(inner.style.fontWeight).toBe('');
     expect(inner.style.lineHeight).toBe('');
+  });
+
+  it('is no heading inside a line of text', () => {
+    render(
+      <Text>
+        Today <Text heading={2}>Markets</Text>
+      </Text>,
+    );
+    expect(screen.queryByRole('heading')).toBeNull();
   });
 
   it('gives screen readers the label and not the symbols', () => {
@@ -67,7 +76,7 @@ describe('Text on the web', () => {
       </Text>,
     );
     expect(screen.getByText('▲ +1.20%').getAttribute('aria-hidden')).toBe('true');
-    expect(screen.getByText('Up 1.20 percent').classList).toContain('sr-only');
+    expect(screen.getByText('Up 1.20 percent').classList).toContain('ui:sr-only');
   });
 
   it('cuts long text after the given number of lines', () => {
@@ -77,9 +86,9 @@ describe('Text on the web', () => {
       </Text>,
     );
     const { classList } = screen.getByTestId('text');
-    expect(classList).toContain('line-clamp-2');
+    expect(classList).toContain('ui:line-clamp-2');
     // `block` would switch the clamp off.
-    expect(classList).not.toContain('block');
+    expect(classList).not.toContain('ui:block');
   });
 });
 
@@ -96,5 +105,8 @@ describe('ThemeProvider on the web', () => {
     expect(scope?.dataset.theme).toBe('dark');
     expect(scope?.lang).toBe('ar');
     expect(scope?.dir).toBe('rtl');
+    // Only the outer one describes the page.
+    const page = document.documentElement;
+    expect([page.dataset.theme, page.lang, page.dir]).toEqual(['light', 'en', 'ltr']);
   });
 });

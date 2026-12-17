@@ -35,15 +35,18 @@ it('ships the tokens and every class that the components use', () => {
   const css = read('dist/styles.css');
   expect(css).toContain('--mt-color-bg-canvas:');
   expect(css).toMatch(/\[data-theme=["']?dark/);
-  const classes = read(entry.default).match(
-    /(?<=["'\s])(?:text|font|line-clamp|break)-[a-z0-9-]+(?=["'\s])/g,
-  );
-  expect(classes?.length).toBeGreaterThan(25);
-  for (const name of new Set(classes)) expect(css).toContain(`.${name}{`);
+  const classes = new Set(read(entry.default).match(/\bui:[a-z0-9-]+/g));
+  // Without this one, labels for screen readers would show on screen.
+  expect(classes).toContain('ui:sr-only');
+  expect(classes.size).toBeGreaterThan(30);
+  for (const name of classes) expect(css).toContain(`.${name.replace(':', '\\:')}{`);
 });
 
-it('leaves the page reset to the app', () => {
+it('leaves the page reset and all other class names to the app', () => {
   expect(read('dist/styles.css')).not.toMatch(/(^|[},])(\*|html|body|h1)[,{]/);
+  const names = read('dist/styles.css').match(/(?<=^|[},])\.[a-z][^{,:\s]*/g) ?? [];
+  expect(names.length).toBeGreaterThan(30);
+  expect(names.filter((name) => !name.startsWith('.ui\\'))).toEqual([]);
 });
 
 it('is published under the scope of the repository owner, and never by accident', () => {

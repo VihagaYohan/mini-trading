@@ -49,6 +49,12 @@ export function Text({
   const color = tone ?? (nested ? undefined : 'primary');
   const fontWeight = weight ?? text?.weight;
 
+  if (__DEV__ && nested && (accessibilityLabel || heading)) {
+    console.warn(
+      'Text: put accessibilityLabel and heading on the outer Text, not on a nested one.',
+    );
+  }
+
   const size = text && theme.fontSize[text.size];
   const style: TextStyle = {
     ...(text &&
@@ -56,7 +62,9 @@ export function Text({
         fontSize: size,
         lineHeight: Math.round(size * text.lineHeight),
         // No fallback list on native: choose the family that has the letters.
-        fontFamily: theme.fontFamily[language === 'ar' ? ARABIC_FONT[text.font] : text.font],
+        // Numbers look the same in both languages, as on the web.
+        fontFamily:
+          theme.fontFamily[language === 'ar' && !text.numeric ? ARABIC_FONT[text.font] : text.font],
       }),
     ...(text?.numeric && { fontVariant: ['tabular-nums'] }),
     ...(color && { color: theme.color[TONE[color]] }),
