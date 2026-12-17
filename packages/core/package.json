@@ -5,8 +5,11 @@
   "description": "Client logic shared by the mobile and web apps. Platform APIs are injected, never imported.",
   "type": "module",
   "exports": {
+    "./auth": "./src/auth/index.ts",
+    "./flags": "./src/flags.ts",
     "./i18n": "./src/i18n/index.ts",
-    "./market": "./src/market/index.ts"
+    "./market": "./src/market/index.ts",
+    "./size": "./src/size.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -22,10 +25,14 @@
   },
   "devDependencies": {
     "@mini/config": "workspace:*",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
+    "happy-dom": "^21.0.4",
     "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

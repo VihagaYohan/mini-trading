@@ -230,7 +230,9 @@ it('does not wait for a handshake that hangs when woken', () => {
   vi.advanceTimersByTime(500);
   expect(open).toHaveBeenCalledTimes(2);
   wake();
-  vi.advanceTimersByTime(5000);
+  vi.advanceTimersByTime(3000);
+  wake();
+  vi.advanceTimersByTime(2000);
   expect(latest().close).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(500);
   expect(open).toHaveBeenCalledTimes(3);
