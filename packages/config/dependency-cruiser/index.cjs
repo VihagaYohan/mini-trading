@@ -85,7 +85,7 @@ module.exports = {
     // Build output must stay visible: built packages resolve to dist/, and excluding it would
     // silently switch the rules off.
     doNotFollow: {
-      path: '(^|/)(node_modules|dist|build|coverage|storybook-static|\\.expo|\\.turbo)/',
+      path: '(^|/)(node_modules|dist|dist-package|build|coverage|storybook-static|\\.expo|\\.turbo)/',
     },
     // Rules must also see `import type`, which disappears from compiled output.
     tsPreCompilationDeps: true,
