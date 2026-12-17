@@ -35,7 +35,7 @@ async function main() {
   const out = new URL('dist-package/', root);
   await rm(out, { recursive: true, force: true });
   await mkdir(out);
-  for (const path of ['dist', 'CHANGELOG.md']) {
+  for (const path of manifest.files) {
     await cp(new URL(path, root), new URL(path, out), { recursive: true });
   }
   await writeFile(new URL('package.json', out), `${JSON.stringify(manifest, null, 2)}\n`);

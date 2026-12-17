@@ -29,5 +29,5 @@ The mobile app, the trading site and the CMS preview show the same components wi
 - Every component is written and tested twice: Vitest for web, Jest for native. The skill `create-component` keeps that routine.
 - A change to the library is visible in an app after a build. `pnpm dev` rebuilds on save.
 - Native tests check props and styles, not pixels. How text looks on a device is checked from Phase 4 on, when `apps/mobile` hosts the native Storybook. Check Arabic lines that start with a Latin name on Android first: it may choose the direction from the first letter.
-- On the web, the outermost `ThemeProvider` also sets theme, language and direction on `<html>`, because dialogs render outside of it. A dialog inside a nested provider, such as a CMS preview, will need a container of its own.
+- On the web, the outermost `ThemeProvider` also sets theme, language and direction on `<html>`, for the page around it and for other libraries. Our own `Dialog` is the browser's `<dialog>`, not Radix: it stays inside its provider, so a dialog in a CMS preview keeps the theme and direction of the preview (`docs/specs/ui-primitives.md`).
 - Each app loads the fonts itself, under the family names in `@sarwa/tokens`.

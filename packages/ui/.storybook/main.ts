@@ -11,7 +11,7 @@ const config: StorybookConfig = {
     plugins: [...(vite.plugins ?? []), tailwindcss()],
     resolve: {
       ...vite.resolve,
-      extensions: ['.web.tsx', '.tsx', '.ts', '.mjs', '.js', '.json'],
+      extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.mjs', '.js', '.json'],
     },
   }),
 };

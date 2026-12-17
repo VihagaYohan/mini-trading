@@ -14,7 +14,9 @@ const packagesIn = (code: string) =>
 it('gives Metro the native build and everyone else the web build', () => {
   const native = packagesIn(read(entry['react-native'].default));
   const web = packagesIn(read(entry.default));
-  expect(new Set(native)).toEqual(new Set(['react', 'react/jsx-runtime', 'react-native']));
+  expect(new Set(native)).toEqual(
+    new Set(['react', 'react/jsx-runtime', 'react-native', 'react-native-svg']),
+  );
   expect(new Set(web)).toEqual(new Set(['react', 'react/jsx-runtime']));
   // Conditions are tried in order.
   expect(Object.keys(entry)[0]).toBe('react-native');
@@ -28,7 +30,12 @@ it('has types that need no private package', () => {
 
 it('declares what it imports', () => {
   expect(manifest).not.toHaveProperty('dependencies');
-  expect(Object.keys(manifest.peerDependencies)).toEqual(['react', 'react-dom', 'react-native']);
+  expect(Object.keys(manifest.peerDependencies)).toEqual([
+    'react',
+    'react-dom',
+    'react-native',
+    'react-native-svg',
+  ]);
 });
 
 it('ships the tokens and every class that the components use', () => {
@@ -44,7 +51,7 @@ it('ships the tokens and every class that the components use', () => {
     // A longer name may start the same way, and variants go on with :hover and the like.
     const found = css.split(selector).slice(1);
     expect(
-      found.some((rest) => /^[{,:[ ]/.test(rest)),
+      found.some((rest) => /^[{,:[ >]/.test(rest)),
       name,
     ).toBe(true);
   }

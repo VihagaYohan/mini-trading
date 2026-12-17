@@ -1,0 +1,87 @@
+import {
+  ArrowDownUp,
+  ArrowLeft,
+  Bell,
+  ChartLine,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  Cloud,
+  CloudOff,
+  House,
+  Info,
+  Languages,
+  ListFilter,
+  LogOut,
+  Plus,
+  RefreshCw,
+  Search,
+  SearchX,
+  Settings,
+  Star,
+  Trash2,
+  TriangleAlert,
+  WifiOff,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import { cx } from '../../internal/cx';
+import { toneClasses } from '../../theme/tones';
+import { iconSizes, type IconName, type IconProps } from './Icon.types';
+
+const ICONS: Record<IconName, LucideIcon> = {
+  back: ArrowLeft,
+  bell: Bell,
+  chart: ChartLine,
+  check: Check,
+  clock: Clock,
+  close: X,
+  cloud: Cloud,
+  cloudOff: CloudOff,
+  error: CircleAlert,
+  filter: ListFilter,
+  forward: ChevronRight,
+  home: House,
+  info: Info,
+  language: Languages,
+  noResults: SearchX,
+  plus: Plus,
+  refresh: RefreshCw,
+  search: Search,
+  settings: Settings,
+  signOut: LogOut,
+  sort: ArrowDownUp,
+  star: Star,
+  success: CircleCheck,
+  trash: Trash2,
+  warning: TriangleAlert,
+  wifiOff: WifiOff,
+};
+
+export function Icon({
+  name,
+  size = 'md',
+  tone = 'primary',
+  accessibilityLabel,
+  testID,
+}: IconProps) {
+  const Glyph = ICONS[name];
+  return (
+    <Glyph
+      size={iconSizes[size]}
+      role={accessibilityLabel ? 'img' : undefined}
+      aria-label={accessibilityLabel}
+      aria-hidden={accessibilityLabel ? undefined : true}
+      data-testid={testID}
+      className={cx(
+        'ui:shrink-0',
+        toneClasses[tone],
+        (name === 'back' || name === 'forward') &&
+          // Not `rtl:`, which also turns icons in an English preview on an Arabic page.
+          'ui:[&:dir(rtl)]:-scale-x-100',
+      )}
+    />
+  );
+}

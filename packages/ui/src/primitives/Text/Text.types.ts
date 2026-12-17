@@ -1,22 +1,10 @@
 import type { ReactNode } from 'react';
+import type { Tone } from '../../theme/tones.types';
 import type { TextVariant, TextWeight } from '../../theme/typography';
 
 export type { TextVariant, TextWeight };
 
-export type TextTone =
-  | 'primary'
-  | 'secondary'
-  | 'muted'
-  | 'inverse'
-  | 'brand'
-  | 'onBrand'
-  | 'up'
-  | 'down'
-  | 'neutral'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'info';
+export type TextTone = Tone;
 
 export interface TextProps {
   /** Translated text. A Text inside a Text continues the line and keeps its style. */
