@@ -56,7 +56,8 @@ module.exports = {
       name: 'core-stays-platform-neutral',
       comment: 'Core runs on web and native: inject platform APIs instead of importing them.',
       severity: 'error',
-      from: { path: '^packages/core/' },
+      // Tests may render the hooks.
+      from: { path: '^packages/core/', pathNot: '^packages/core/test/' },
       to: {
         path: npm(
           'react-native|react-native-[^/]+|@react-native[^/]*/[^/]+|expo|expo-[^/]+|@expo/[^/]+|react-dom',
