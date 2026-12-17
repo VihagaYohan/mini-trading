@@ -50,6 +50,7 @@ pnpm typecheck          # tsc --noEmit everywhere
 pnpm test               # unit/component tests
 pnpm format             # prettier
 pnpm check:ui-rules     # raw colours / hard-coded text guard
+pnpm deps:check         # layering rules 1 and 2 (dependency-cruiser)
 pnpm design:extract     # regenerate design/out/ from design/design.op.fig
 ```
 
