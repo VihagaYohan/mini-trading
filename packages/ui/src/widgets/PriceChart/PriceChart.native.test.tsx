@@ -39,6 +39,18 @@ it('goes back to the latest point some time after the last step', async () => {
   jest.useRealTimers();
 });
 
+it('renews what screen readers get now and then, not at every price', async () => {
+  jest.useFakeTimers();
+  const { rerender } = await render(<PriceChart {...props} live />);
+  await rerender(
+    <PriceChart {...props} points={[...props.points, { time: 110, price: 16 }]} live />,
+  );
+  expect(value()).toBe('$15, t100');
+  await act(() => jest.advanceTimersByTime(15_000));
+  expect(value()).toBe('$16, t110');
+  jest.useRealTimers();
+});
+
 it('follows a finger and lets go', async () => {
   await render(<PriceChart {...props} live />);
   await fireEvent(canvas(), 'layout', { nativeEvent: { layout: { width: 200 } } });

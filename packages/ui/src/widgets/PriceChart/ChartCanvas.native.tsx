@@ -15,6 +15,7 @@ import {
 import { useChart } from './useChart';
 
 const STEP_TIMEOUT = 10_000;
+const SPOKEN_INTERVAL = 15_000;
 
 /** react-native-svg ignores the opacity inside of a colour for gradients. */
 const stop = (color: string) => ({
@@ -41,9 +42,18 @@ export function ChartCanvas({
   // A screen reader does not say when it leaves the chart, so a point that it chose goes away.
   const [steps, setSteps] = useState(0);
   const latestClear = useRef(clear);
+  const chosen = useRef(false);
   useEffect(() => {
     latestClear.current = clear;
+    chosen.current = active !== null;
   });
+  // Nor when it arrives, so what it reads is renewed now and then.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!chosen.current) latestClear.current();
+    }, SPOKEN_INTERVAL);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     if (!steps) return;
     const timer = setTimeout(() => latestClear.current(), STEP_TIMEOUT);

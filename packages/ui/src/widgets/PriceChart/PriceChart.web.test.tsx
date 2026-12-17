@@ -56,6 +56,14 @@ describe('PriceChart', () => {
     expect(tooltip()).toBeNull();
   });
 
+  it('keeps the crosshair when a click gives it the focus', async () => {
+    render(<PriceChart {...props} />);
+    vi.spyOn(slider(), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 100));
+    await userEvent.pointer({ target: slider(), coords: { clientX: 20 }, keys: '[MouseLeft]' });
+    expect(document.activeElement).toBe(slider());
+    expect(tooltip()?.textContent).toContain('$20');
+  });
+
   it('stays on the chosen time when new prices come in, and lets go when it is gone', async () => {
     const { rerender } = render(<PriceChart {...props} />);
     await userEvent.tab();

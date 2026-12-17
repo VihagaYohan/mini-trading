@@ -79,7 +79,8 @@ export function ChartCanvas({
         onPointerCancel={chart.clear}
         onKeyDown={onKeyDown}
         // Reads the price of now, not of when the page opened.
-        onFocus={chart.clear}
+        // After a click, a point is chosen already.
+        onFocus={active === null ? chart.clear : undefined}
         onBlur={chart.clear}
         className="ui:relative ui:touch-pan-y ui:rounded-sm ui:select-none ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-border-focus"
         style={{ height: height - (formatAxis ? AXIS_HEIGHT : 0) }}
