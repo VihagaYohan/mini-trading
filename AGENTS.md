@@ -52,6 +52,8 @@ pnpm format             # prettier
 pnpm check:ui-rules     # raw colours / hard-coded text guard
 pnpm deps:check         # layering rules 1 and 2 (dependency-cruiser)
 pnpm design:extract     # regenerate design/out/ from design/design.op.fig
+pnpm tokens:sync        # design → @sarwa/tokens (skill `sync-tokens`)
+pnpm tokens:check       # fails when generated tokens differ from the design
 ```
 
 ## Definition of done (every change)

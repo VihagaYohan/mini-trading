@@ -45,5 +45,5 @@ jobs:
       - run: pnpm check:ui-rules
       - run: pnpm deps:check
       - run: pnpm test
-      - name: Design extract still works
-        run: pnpm design:extract
+      - name: Generated tokens match the design
+        run: pnpm tokens:check

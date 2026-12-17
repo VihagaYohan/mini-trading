@@ -45,4 +45,8 @@ const guid = (g) => (g ? `${g.sessionID}:${g.localID}` : null);
 const toHex = (c) =>
   '#' + [c.r, c.g, c.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 
-module.exports = { decodeFigFile, guid, toHex };
+// Like toHex, but keeps opacity as #rrggbbaa when the colour is not solid.
+const toHexAlpha = (c) =>
+  toHex(c) + ((c.a ?? 1) < 1 ? Math.round(c.a * 255).toString(16).padStart(2, '0') : '');
+
+module.exports = { decodeFigFile, guid, toHex, toHexAlpha };
