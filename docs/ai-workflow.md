@@ -4,13 +4,14 @@ How this project is built with AI, kept as a running log. The setup itself is co
 
 ## Tools
 
-| Tool                                                 | Used for                                                                      |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Claude Code (Opus)                                   | Planning, implementation, reviews, docs                                       |
-| Expo plugin for Claude Code (Expo Skills + Expo MCP) | Current Expo / EAS / Expo Router APIs instead of model memory                 |
-| OpenPencil (+ its MCP on the local machine)          | UI design, generated from `docs/features/*`                                   |
-| `tools/design` + `read-design` skill                 | Decodes the design export so agents read real frames, sizes, fonts and tokens |
-| GitHub Actions                                       | Deterministic gates that AI output must pass                                  |
+| Tool                                                 | Used for                                                                                                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Claude Code (Opus)                                   | Planning, implementation, reviews, docs                                                                     |
+| Expo plugin for Claude Code (Expo Skills + Expo MCP) | Current Expo / EAS / Expo Router APIs instead of model memory                                               |
+| OpenPencil                                           | UI design, generated from `docs/features/*`                                                                 |
+| `open-pencil` MCP server (`.mcp.json`)               | Reads (and, only when asked, edits) the design open in the OpenPencil desktop app; saving files is disabled |
+| `tools/design` + `read-design` skill                 | Decodes the design export so agents read real frames, sizes, fonts and tokens                               |
+| GitHub Actions                                       | Deterministic gates that AI output must pass                                                                |
 
 ## The loop
 
@@ -37,3 +38,4 @@ How this project is built with AI, kept as a running log. The setup itself is co
 | 2026-12-17 | UI design                                                    | OpenPencil, prompted with `docs/features/*` in order (foundations → mobile → web → CMS)                                                                  | Reviewed and adjusted frames; 62 variables in Light/Dark                                                                                                                              |
 | 2026-12-17 | Design export unreadable as `.fig`                           | Claude wrote `tools/design` (kiwi decoder)                                                                                                               | Kept the export committed; extract is git-ignored except `frames.md` and `tokens.json`                                                                                                |
 | 2026-12-17 | Phase 0: AI workflow foundation                              | Claude: AGENTS.md, skills (`write-adr`, `add-endpoint`, `create-component`, `read-design`), agents (`architect`, `code-reviewer`), `/feature`, hooks, CI | Opted out of CI AI review (no API key); `code-reviewer` runs locally and posts on the PR instead                                                                                      |
+| 2026-12-17 | Phase 0: OpenPencil MCP check                                | Claude: added `open-pencil` to `.mcp.json`, probed it over stdio, read the `.fig` with OpenPencil's headless CLI                                         | Bridge starts, but the desktop app was not connected at the time; `tools/design` stays the default reader                                                                             |

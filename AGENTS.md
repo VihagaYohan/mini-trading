@@ -72,6 +72,7 @@ pnpm design:extract     # regenerate design/out/ from design/design.op.fig
 
 - Run `pnpm design:extract`, then read `design/out/frames.md` to find frames by name (e.g. `Markets · 390 · Light`) and `design/out/tokens.json` for variables (Light/Dark).
 - Use the skill `read-design` to inspect a specific frame's layout, text and colours from `design/out/nodes.json`.
+- Live design access: the `open-pencil` MCP server (`.mcp.json`) reads and edits the document open in the OpenPencil desktop app, so the app must be running with its MCP server on (Settings → MCP); do not edit the design through it unless asked.
 - The design is the visual reference; architecture rules above win if they conflict.
 
 ## Expo specifics
