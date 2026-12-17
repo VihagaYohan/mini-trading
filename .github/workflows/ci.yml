@@ -47,5 +47,6 @@ jobs:
         run: pnpm i18n:check
       - run: pnpm deps:check
       - run: pnpm test
+      - run: pnpm --filter @mini/api test:integration
       - name: Generated tokens match the design
         run: pnpm tokens:check
