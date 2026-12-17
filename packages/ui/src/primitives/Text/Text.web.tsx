@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { fontWeights, textStyles, type TextVariant } from '../../theme/typography';
-import type { TextProps, TextTone } from './Text.types';
+import { toneClasses } from '../../theme/tones';
+import type { TextProps } from './Text.types';
 
 // Whole class names, so that Tailwind finds them.
 const VARIANT: Record<TextVariant, string> = {
@@ -14,21 +15,6 @@ const VARIANT: Record<TextVariant, string> = {
   price: 'ui:text-mono-price',
 };
 const FONT = { display: 'ui:font-display', body: 'ui:font-body' };
-const TONE: Record<TextTone, string> = {
-  primary: 'ui:text-text-primary',
-  secondary: 'ui:text-text-secondary',
-  muted: 'ui:text-text-muted',
-  inverse: 'ui:text-text-inverse',
-  brand: 'ui:text-brand-primary',
-  onBrand: 'ui:text-brand-on-primary',
-  up: 'ui:text-price-up',
-  down: 'ui:text-price-down',
-  neutral: 'ui:text-price-neutral',
-  success: 'ui:text-status-success',
-  warning: 'ui:text-status-warning',
-  danger: 'ui:text-status-danger',
-  info: 'ui:text-status-info',
-};
 const ALIGN = { start: 'ui:text-start', center: 'ui:text-center', end: 'ui:text-end' };
 const LINES = {
   1: 'ui:line-clamp-1 ui:break-all',
@@ -63,7 +49,7 @@ export function Text({
     name && VARIANT[name],
     text && FONT[text.font],
     text?.numeric && 'ui:tabular-nums',
-    color && TONE[color],
+    color && toneClasses[color],
     !nested && ['ui:m-0', ALIGN[align], lines ? LINES[lines] : 'ui:block'].join(' '),
     accessibilityLabel && 'ui:relative',
   ]

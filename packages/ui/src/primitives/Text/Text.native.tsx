@@ -1,25 +1,9 @@
-import type { Theme } from '@sarwa/tokens';
 import { createContext, useContext, useEffect } from 'react';
 import { Text as NativeText, type TextStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { fontWeights, textStyles } from '../../theme/typography';
-import type { TextProps, TextTone } from './Text.types';
-
-const TONE: Record<TextTone, keyof Theme['color']> = {
-  primary: 'textPrimary',
-  secondary: 'textSecondary',
-  muted: 'textMuted',
-  inverse: 'textInverse',
-  brand: 'brandPrimary',
-  onBrand: 'brandOnPrimary',
-  up: 'priceUp',
-  down: 'priceDown',
-  neutral: 'priceNeutral',
-  success: 'statusSuccess',
-  warning: 'statusWarning',
-  danger: 'statusDanger',
-  info: 'statusInfo',
-};
+import { toneColors } from '../../theme/tones';
+import type { TextProps } from './Text.types';
 
 const ARABIC_FONT = { display: 'displayArabic', body: 'bodyArabic' } as const;
 
@@ -68,7 +52,7 @@ export function Text({
           theme.fontFamily[language === 'ar' && !text.numeric ? ARABIC_FONT[text.font] : text.font],
       }),
     ...(text?.numeric && { fontVariant: ['tabular-nums'] }),
-    ...(color && { color: theme.color[TONE[color]] }),
+    ...(color && { color: theme.color[toneColors[color]] }),
     ...(fontWeight && { fontWeight: fontWeights[fontWeight] }),
     ...(!nested && { textAlign: align }),
   };

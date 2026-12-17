@@ -2,5 +2,5 @@
   "extends": "@mini/config/tsconfig/react-web.json",
   "compilerOptions": { "noEmit": true, "types": ["vite/client"] },
   "include": ["src/**/*", "test/**/*", ".storybook/**/*"],
-  "exclude": ["**/*.native.tsx", "**/*.native.test.tsx", "test/package.test.ts"]
+  "exclude": ["**/*.native.ts", "**/*.native.tsx", "**/*.native.test.tsx", "test/package.test.ts"]
 }

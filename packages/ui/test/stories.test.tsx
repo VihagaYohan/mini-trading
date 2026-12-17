@@ -1,5 +1,6 @@
 import { composeStories, setProjectAnnotations } from '@storybook/react-vite';
 import { cleanup, render } from '@testing-library/react';
+import axe from 'axe-core';
 import type { ComponentType } from 'react';
 import { afterEach, expect, it } from 'vitest';
 import * as preview from '../.storybook/preview';
@@ -25,8 +26,15 @@ const cases = Object.entries(files).flatMap(([file, module]) =>
   ),
 );
 
-it.each(cases)('$title', ({ Story, theme, language }) => {
+// Colours need a real browser; test/contrast.test.ts computes them from the tokens.
+const rules = { 'color-contrast': { enabled: false } };
+
+it.each(cases)('$title', async ({ Story, theme, language }) => {
   const { container } = render(<Story />);
   expect(container.querySelector(`[data-theme=${theme}][lang=${language}] main`)).not.toBeNull();
-  expect(container.textContent).not.toBe('');
+  expect(container.querySelector('main')?.childElementCount).toBeGreaterThan(0);
+  const { violations } = await axe.run(container, { rules });
+  expect(violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`))).toEqual(
+    [],
+  );
 });

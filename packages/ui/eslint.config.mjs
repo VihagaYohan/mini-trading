@@ -2,7 +2,7 @@ import react from '@mini/config/eslint/react';
 import native from '@mini/config/eslint/react-native';
 import { defineConfig } from 'eslint/config';
 
-const isNative = ['**/*.native.tsx', '**/*.native.test.tsx'];
+const isNative = ['**/*.native.{ts,tsx}', '**/*.native.test.tsx'];
 
 export default defineConfig([
   { ignores: isNative, files: ['**/*'], extends: [react] },

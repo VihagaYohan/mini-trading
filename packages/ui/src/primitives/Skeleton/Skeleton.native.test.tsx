@@ -1,0 +1,18 @@
+import { act, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Animated } from 'react-native';
+import { Skeleton } from './Skeleton.native';
+
+afterEach(() => jest.restoreAllMocks());
+
+it.each([
+  ['moves', false, 1],
+  ['stands still for reduced motion', true, 0],
+])('%s', async (_, reduced, loops) => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduced);
+  const loop = jest.spyOn(Animated, 'loop');
+  await render(<Skeleton testID="skeleton" />);
+  await act(async () => {});
+  expect(loop).toHaveBeenCalledTimes(loops);
+  // Hidden from screen readers.
+  expect(screen.queryByTestId('skeleton', { includeHiddenElements: false })).toBeNull();
+});

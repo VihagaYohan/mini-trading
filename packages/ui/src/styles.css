@@ -11,4 +11,4 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none) prefix(ui);
 
 @config '@sarwa/tokens/tailwind-preset';
-@source './**/*.web.tsx';
+@source './**/*.web.{ts,tsx}';
