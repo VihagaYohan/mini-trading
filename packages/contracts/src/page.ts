@@ -17,6 +17,7 @@ const MAX_LENGTH: Record<string, number> = {
   body: 500,
   ctaLabel: 40,
   markdown: 10_000,
+  alt: 250,
 };
 
 const contentFields = {
@@ -53,9 +54,22 @@ function unknownFields(input: unknown, output: unknown, path: Path = []): Path[]
 
 const looseContentSchema = z
   .object({ ...contentFields, sections: z.array(sectionSchema).max(MAX_SECTIONS) })
-  .superRefine(({ kind, slug, sections }, context) => {
+  .superRefine(({ kind, slug, title, sections }, context) => {
     const report = (path: Path, message: string) =>
       context.addIssue({ code: 'custom', path, message });
+
+    const checkLengths = (fields: object, path: Path) => {
+      for (const [name, value] of Object.entries(fields)) {
+        const max = MAX_LENGTH[name];
+        const text = localizedTextSchema.safeParse(value).data;
+        if (!max || !text) continue;
+        for (const locale of LOCALES) {
+          if (text[locale].length > max)
+            report([...path, name, locale], `At most ${max} characters`);
+        }
+      }
+    };
+    checkLengths({ title }, []);
 
     const expectedSlug = kind === 'custom' ? null : SYSTEM_PAGE_SLUGS[kind];
     if (expectedSlug && slug !== expectedSlug) report(['slug'], `Must be "${expectedSlug}"`);
@@ -79,15 +93,9 @@ const looseContentSchema = z
       if (label && !action) report(at('actions', 'onCtaPress'), 'The button has no action');
       if (action && !label) report(at('props', 'ctaLabel'), 'The button has no label');
 
-      for (const [prop, value] of Object.entries(section.props)) {
-        const max = MAX_LENGTH[prop];
-        const text = localizedTextSchema.safeParse(value).data;
-        if (!max || !text) continue;
-        for (const locale of LOCALES) {
-          if (text[locale].length > max) {
-            report(at('props', prop, locale), `At most ${max} characters`);
-          }
-        }
+      checkLengths(section.props, at('props'));
+      if ('image' in section.props && section.props.image) {
+        checkLengths(section.props.image, at('props', 'image'));
       }
     });
   });

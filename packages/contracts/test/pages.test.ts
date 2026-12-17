@@ -74,6 +74,11 @@ describe('rich text', () => {
     ['a reference link', '[x][1]\n\n[1]: javascript:void'],
     ['an autolink', '<javascript:void>'],
     ['HTML', 'Hi <img src=x onerror=alert(1)>'],
+    ['HTML inside a label', '[<img src=x onerror=alert(1)>](https://example.com)'],
+    ['an autolink inside a label', '[<javascript:void>](https://example.com)'],
+    ['a host hidden by an escape', '[x](https://good.com\\@evil.com)'],
+    ['a host hidden by an entity', '[x](https://evil.com&sol;@good.com)'],
+    ['an entity in the path', '[x](https://good.com/&#x2e;)'],
     ['an image', '![x](https://example.com/x.png)'],
     ['nothing', '  '],
   ])('rejects %s', (_case, markdown) => {
@@ -165,6 +170,14 @@ describe('publishing a page (strict)', () => {
     const titled = (ar: string) => ({ ...hero, props: { ...hero.props, title: { en: 'Hi', ar } } });
     const path = 'sections.0.props.title.ar';
     expect(problemsOf(pageWith(titled(' ')))).toEqual([{ path, message: 'Text is missing' }]);
+    const long = { en: 'x'.repeat(251), ar: 'x' };
+    const image = { url: 'https://a.com/x.png', alt: long };
+    expect(problemsOf({ ...homePage, title: long })).toEqual([
+      { path: 'title.en', message: 'At most 120 characters' },
+    ]);
+    expect(problemsOf(pageWith({ ...hero, props: { ...hero.props, image } }))).toEqual([
+      { path: 'sections.0.props.image.alt.en', message: 'At most 250 characters' },
+    ]);
     expect(problemsOf(pageWith(titled('س'.repeat(120))))).toEqual([]);
     expect(problemsOf(pageWith(titled('س'.repeat(121))))).toEqual([
       { path, message: 'At most 120 characters' },

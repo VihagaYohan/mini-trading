@@ -39,7 +39,12 @@ const withoutCount = (message: string) =>
     .filter((name) => name !== 'count')
     .join();
 
-/** A form may say the number in words ("سهمان" means two stocks), so `{{count}}` is optional. */
+/**
+ * These forms stand for one number each and may say it in words: "سهمان" means two stocks. The
+ * others cover many numbers and must show `{{count}}`.
+ */
+const SINGLE_NUMBER_FORMS = ['zero', 'one', 'two'];
+
 const pluralTranslationSchema = z
   .object({
     key: translationKeySchema,
@@ -50,12 +55,14 @@ const pluralTranslationSchema = z
     const expected = withoutCount(en.other);
     for (const [locale, forms] of Object.entries({ en, ar })) {
       for (const [form, message] of Object.entries(forms)) {
-        if (withoutCount(message) === expected) continue;
-        context.addIssue({
-          code: 'custom',
-          path: [locale, form],
-          message: 'Every form must use the same {{placeholders}}, apart from {{count}}',
-        });
+        const report = (problem: string) =>
+          context.addIssue({ code: 'custom', path: [locale, form], message: problem });
+        if (withoutCount(message) !== expected) {
+          report('Every form must use the same {{placeholders}}, apart from {{count}}');
+        }
+        if (!SINGLE_NUMBER_FORMS.includes(form) && !placeholdersOf(message).includes('count')) {
+          report('This form covers many numbers, so it must show {{count}}');
+        }
       }
     }
   });

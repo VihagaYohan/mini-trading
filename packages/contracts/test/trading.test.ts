@@ -5,6 +5,7 @@ import {
   errorResponseSchema,
   googleSignInRequestSchema,
   historyRequestSchema,
+  httpsUrlSchema,
   mergeWatchlistRequestSchema,
   parseClientMessage,
   parseServerMessage,
@@ -108,6 +109,24 @@ describe('auth', () => {
     for (const pictureUrl of ['http://a.com/p.png', 'javascript:alert(1)']) {
       expect(accepts(userSchema, { ...user, pictureUrl })).toBe(false);
     }
+  });
+});
+
+describe('https URLs', () => {
+  it.each([
+    ['https://a.com', true],
+    ['https://a.com:8443/p/@user?x=1&y=a@b.com#top', true],
+    ['https://good.com@evil.com', false],
+    ['https://user:pass@evil.com', false],
+    ['https://good.com\\@evil.com', false],
+    ['https://good.com/\\evil.com', false],
+    ['https:evil.com', false],
+  ])('%j: %s', (url, valid) => {
+    expect(accepts(httpsUrlSchema, url)).toBe(valid);
+  });
+
+  it('returns the URL that a browser would open', () => {
+    expect(httpsUrlSchema.parse(' https://go\tod.com ')).toBe('https://good.com');
   });
 });
 

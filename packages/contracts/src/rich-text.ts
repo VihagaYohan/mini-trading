@@ -7,9 +7,14 @@ const LINK = /\[[^[\]]*\]\(([^\s()<>]+)\)/g;
 export const linksOf = (markdown: string): string[] =>
   [...markdown.matchAll(LINK)].map(([, url]) => url ?? '');
 
+/** Checked on the whole text, because a link label could hide them. */
+const FORBIDDEN = [
+  { pattern: /<[a-z/!?]/i, message: 'HTML and <…> links are not supported' },
+  { pattern: /!\[/, message: 'Images are not supported' },
+];
+
 /** What is left once the links we understand are gone must not contain any other way to link. */
 const UNSUPPORTED = [
-  { pattern: /<[a-z/!?]/i, message: 'HTML and <…> links are not supported' },
   { pattern: /\]\s*\(/, message: 'Links must look like [label](https://example.com)' },
   { pattern: /\]\s*[:[]/, message: 'Reference links are not supported' },
 ];
@@ -24,9 +29,12 @@ export const richTextSchema = z
   .regex(/\S/, 'Text is missing')
   .superRefine((markdown, context) => {
     const report = (message: string) => context.addIssue({ code: 'custom', message });
-    if (/!\[/.test(markdown)) report('Images are not supported');
+    for (const { pattern, message } of FORBIDDEN) if (pattern.test(markdown)) report(message);
     for (const url of linksOf(markdown)) {
-      if (!httpsUrlSchema.safeParse(url).success) report(`Links must use https: ${url}`);
+      // Markdown decodes entities, so the renderer would open a different URL than the one checked.
+      if (!httpsUrlSchema.safeParse(url).success || /&#?\w+;/.test(url)) {
+        report(`Not a plain https link: ${url}`);
+      }
     }
     const rest = markdown.replace(LINK, ' ');
     for (const { pattern, message } of UNSUPPORTED) if (pattern.test(rest)) report(message);

@@ -59,6 +59,13 @@ describe('translations', () => {
       expect(valid({ ...synced, ar: 'نص' })).toBe(false);
     });
 
+    it('needs {{count}} in forms that cover many numbers', () => {
+      expect(valid({ ...synced, en: { ...synced.en, other: 'Stocks synced' } })).toBe(false);
+      for (const form of ['few', 'many', 'other']) {
+        expect(valid({ ...synced, ar: { ...synced.ar, [form]: 'أسهم' } })).toBe(false);
+      }
+    });
+
     it('still needs the other placeholders in every form', () => {
       const en = { one: 'One stock in {{list}}', other: '{{count}} stocks in {{list}}' };
       expect(valid({ ...synced, en })).toBe(false);

@@ -22,6 +22,7 @@
 | `routes.ts`      | Route registry, `buildPath`, `matchPath`                                                               |
 | `actions.ts`     | `navigate`, `openStock`, `toggleWatchlist`, `openUrl`                                                  |
 | `data-source.ts` | `stockQuote`, `stockHistory`, `topMovers`, `marketSummary`, `featuredStocks`, `watchlist`              |
+| `rich-text.ts`   | The Markdown subset the CMS may use, and `linksOf`                                                     |
 | `widgets.ts`     | One section schema per widget: props, data source, events                                              |
 | `page.ts`        | Strict `pageContentSchema` (what the API accepts on publish) and tolerant `parsePage` (what apps read) |
 | `i18n.ts`        | Translation entry (en + ar) and the bundle an app downloads                                            |
