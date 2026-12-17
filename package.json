@@ -19,7 +19,7 @@
     "deps:check": "depcruise --config .dependency-cruiser.cjs .",
     "design:extract": "pnpm --filter @mini/design-tools extract",
     "tokens:sync": "pnpm design:extract && pnpm --filter @sarwa/tokens build",
-    "tokens:check": "pnpm tokens:sync && git diff --exit-code -- design/out packages/tokens/generated",
+    "tokens:check": "pnpm tokens:sync && node scripts/check-tokens.mjs",
     "prepare": "husky"
   },
   "devDependencies": {

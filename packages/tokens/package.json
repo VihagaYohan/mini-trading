@@ -22,8 +22,10 @@
     "@mini/config": "workspace:*",
     "@types/node": "^22.20.8",
     "eslint": "^9.39.5",
+    "postcss": "^8.5.35",
     "style-dictionary": "^5.8.1",
     "tailwindcss": "^4.3.5",
+    "tailwindcss3": "npm:tailwindcss@^3.4.19",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }

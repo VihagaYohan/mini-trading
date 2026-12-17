@@ -23,7 +23,8 @@ function cssValue({ path, value }) {
       return `${value}ms`;
     case 'space':
     case 'radius':
-      return value === 0 ? '0' : `${value}px`;
+      // Zero keeps its unit: calc() rejects a bare 0 as a length.
+      return `${value}px`;
     default:
       return String(value);
   }

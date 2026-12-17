@@ -32,6 +32,7 @@ describe('generated tokens', () => {
   it('writes the design values with web units', () => {
     expect(cssTheme(css, 'light')).toMatchObject({
       '--mt-color-bg-surface-raised': '#ffffff',
+      '--mt-space-0': '0px',
       '--mt-space-16': '16px',
       '--mt-radius-md': '8px',
       '--mt-motion-fast': '120ms',

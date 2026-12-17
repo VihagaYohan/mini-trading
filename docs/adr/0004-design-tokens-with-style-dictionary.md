@@ -20,7 +20,7 @@ Two web apps, one mobile app and a shared UI library need the same colours, spac
 
 - **Hand-written token file that the design follows:** simpler build, but then the design and the code each claim to be right.
 - **Our own script without Style Dictionary:** little more code today, since our formats are custom. Style Dictionary gives us reference resolution, name-collision errors and ready-made formats (Swift, Android) if we need them, and other developers know it.
-- **Tailwind 4 `@theme` as the source:** good for web, but React Native cannot read it, and NativeWind's stable release uses Tailwind 3. A JavaScript preset works with both.
+- **Tailwind 4 `@theme` as the source:** good for web, but React Native cannot read it, and NativeWind's stable release uses Tailwind 3. A JavaScript preset compiles with both.
 - **Reading the design live through the OpenPencil MCP server:** needs the desktop app running, so it cannot run in CI. We use it to cross-check.
 
 ## Consequences
@@ -30,4 +30,6 @@ Two web apps, one mobile app and a shared UI library need the same colours, spac
 - Class names repeat the group (`bg-bg-surface`). We accept that to keep design names searchable in code.
 - The design has no variables for line height, font weight or shadows. `@sarwa/ui` will have to define them, or the design will.
 - Tailwind's own colours, font sizes and radii are removed. Copied shadcn components must be moved to token classes.
+- NativeWind needs one more step: it cannot read `tokens.css`, so `@sarwa/ui` must feed it each theme's values. Components that use `theme.ts` directly are not affected.
+- Opacity modifiers (`bg-brand-primary/50`) work in Tailwind 4 but not in Tailwind 3, because colours are CSS variables. Use a token that carries its own opacity.
 - Revisit if the product needs more brands or themes than light and dark.

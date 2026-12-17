@@ -38,7 +38,7 @@
   --mt-color-chart-crosshair: #63796b;
   --mt-color-star-active: #a96800;
   --mt-color-star-inactive: #718478;
-  --mt-space-0: 0;
+  --mt-space-0: 0px;
   --mt-space-2: 2px;
   --mt-space-4: 4px;
   --mt-space-8: 8px;
@@ -104,7 +104,7 @@
   --mt-color-chart-crosshair: #9fb4a6;
   --mt-color-star-active: #ffd272;
   --mt-color-star-inactive: #91aa99;
-  --mt-space-0: 0;
+  --mt-space-0: 0px;
   --mt-space-2: 2px;
   --mt-space-4: 4px;
   --mt-space-8: 8px;

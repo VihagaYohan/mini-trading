@@ -1,5 +1,8 @@
 // Generated from the design by `pnpm tokens:sync`. Do not edit.
-/** Works with Tailwind 3 (`presets`) and Tailwind 4 (`@config`). Needs tokens.css on the page. */
+/**
+ * Works with Tailwind 3 (`presets`) and Tailwind 4 (`@config`). Needs tokens.css on the page.
+ * NativeWind cannot read tokens.css: it also needs the values through its vars() helper.
+ */
 export default {
   darkMode: /** @type {['selector', string]} */ (['selector', '[data-theme="dark"]']),
   theme: {
