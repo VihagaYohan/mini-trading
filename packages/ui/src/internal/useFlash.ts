@@ -1,0 +1,21 @@
+import { useEffect, useState } from 'react';
+
+export const FLASH_DURATION = 600;
+
+/** For a short time after the value changes, says which way it went. */
+export function useFlash(value: number | undefined): 'up' | 'down' | undefined {
+  const [last, setLast] = useState<{ value?: number; flash?: 'up' | 'down' }>({ value });
+
+  // During the render, so that a price never shows without its flash first.
+  if (!Object.is(value, last.value)) {
+    const known = value !== undefined && last.value !== undefined;
+    setLast({ value, flash: known ? (value > last.value! ? 'up' : 'down') : undefined });
+  }
+  useEffect(() => {
+    if (!last.flash) return;
+    const timer = setTimeout(() => setLast({ value: last.value }), FLASH_DURATION);
+    return () => clearTimeout(timer);
+  }, [last]);
+
+  return last.flash;
+}

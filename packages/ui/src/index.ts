@@ -18,3 +18,6 @@ export * from './primitives/Stack';
 export * from './primitives/Switch';
 export * from './primitives/Text';
 export * from './primitives/Toast';
+export * from './widgets/ChangeBadge';
+export * from './widgets/PriceText';
+export * from './widgets/WatchlistStar';
