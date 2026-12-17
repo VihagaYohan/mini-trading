@@ -43,6 +43,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm check:ui-rules
+      - name: English and Arabic texts are complete
+        run: pnpm i18n:check
       - run: pnpm deps:check
       - run: pnpm test
       - name: Generated tokens match the design
