@@ -39,7 +39,7 @@ export type Tick = z.infer<typeof tickSchema>;
 export const stockListItemSchema = z.object({
   stock: stockSchema,
   quote: quoteSchema,
-  /** Closing prices of the current day, oldest first. */
+  /** Prices of the last 24 hours, oldest first. */
   sparkline: z.array(priceSchema),
 });
 export type StockListItem = z.infer<typeof stockListItemSchema>;
