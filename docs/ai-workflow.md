@@ -1,0 +1,39 @@
+# AI workflow
+
+How this project is built with AI, kept as a running log. The setup itself is committed (`AGENTS.md`, `CLAUDE.md`, `.claude/`), so anyone cloning the repo gets the same agent behaviour.
+
+## Tools
+
+| Tool                                                 | Used for                                                                      |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Claude Code (Opus)                                   | Planning, implementation, reviews, docs                                       |
+| Expo plugin for Claude Code (Expo Skills + Expo MCP) | Current Expo / EAS / Expo Router APIs instead of model memory                 |
+| OpenPencil (+ its MCP on the local machine)          | UI design, generated from `docs/features/*`                                   |
+| `tools/design` + `read-design` skill                 | Decodes the design export so agents read real frames, sizes, fonts and tokens |
+| GitHub Actions                                       | Deterministic gates that AI output must pass                                  |
+
+## The loop
+
+1. **Plan** — `/feature <idea>` → `architect` agent writes a spec in `docs/specs/` → human approves or edits.
+2. **Branch** — one feature branch per change; `main` only via PR.
+3. **Build** — agent implements using skills (`add-endpoint`, `create-component`, `read-design`, `write-adr`). Hooks format every edit and block raw colours / hard-coded strings.
+4. **Verify** — typecheck, lint, tests, UI rules; same commands locally and in CI.
+5. **Review** — `code-reviewer` agent checks the diff against `AGENTS.md` and ADRs; its report is posted on the PR; human reviews and merges.
+6. **Log** — one entry below: what AI did, what the human corrected.
+
+## Guardrails (why AI output can be trusted)
+
+- Rules live in `AGENTS.md`, not in chat history, so every session starts from the same constraints.
+- Contracts are zod schemas shared by server and clients: an agent cannot silently drift an API shape.
+- `scripts/check-ui-rules.mjs`, ESLint, TypeScript strict mode, tests and commitlint run on every commit and PR.
+- Skills are created only when a task repeats, then refined from real use (see Git history of `.claude/skills/`).
+
+## Log
+
+| Date       | Task                                                         | AI used                                                                                                                                                  | Human decisions / corrections                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-16 | Read brief, CV and job post; drafted plan v1 → v3            | Claude (planning)                                                                                                                                        | Changed backend from Spring Boot to Node (one language end to end); added CMS for server-driven UI, adaptive tablet layouts, Google sign-in, PostHog; froze scope at ~75 h with tiers |
+| 2026-12-17 | Feature specs for 3 frontends; brand alignment with sarwa.co | Claude + browser to read computed styles                                                                                                                 | Chose not to use Sarwa's logo/name in the UI; own "Mini Trade" wordmark                                                                                                               |
+| 2026-12-17 | UI design                                                    | OpenPencil, prompted with `docs/features/*` in order (foundations → mobile → web → CMS)                                                                  | Reviewed and adjusted frames; 62 variables in Light/Dark                                                                                                                              |
+| 2026-12-17 | Design export unreadable as `.fig`                           | Claude wrote `tools/design` (kiwi decoder)                                                                                                               | Kept the export committed; extract is git-ignored except `frames.md` and `tokens.json`                                                                                                |
+| 2026-12-17 | Phase 0: AI workflow foundation                              | Claude: AGENTS.md, skills (`write-adr`, `add-endpoint`, `create-component`, `read-design`), agents (`architect`, `code-reviewer`), `/feature`, hooks, CI | Opted out of CI AI review (no API key); `code-reviewer` runs locally and posts on the PR instead                                                                                      |
