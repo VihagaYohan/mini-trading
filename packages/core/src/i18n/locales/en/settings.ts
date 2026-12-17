@@ -1,0 +1,18 @@
+export default {
+  'settings.title': 'Settings',
+  'settings.account': 'Account',
+  'settings.guestAccount': 'Guest account',
+  'settings.preferences': 'Preferences',
+  'settings.language': 'Language',
+  'settings.languageRestart': 'The app will restart to apply right-to-left layout.',
+  'settings.theme.label': 'Theme',
+  'settings.theme.light': 'Light',
+  'settings.theme.dark': 'Dark',
+  'settings.theme.system': 'System',
+  'settings.theme.systemHint': 'System follows your device settings.',
+  'settings.about': 'About',
+  'settings.version': 'Version {{version}} ({{build}})',
+  'settings.privacy': 'Privacy policy',
+  'settings.terms': 'Terms of use',
+  'settings.licences': 'Open-source licences',
+} as const;

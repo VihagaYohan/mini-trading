@@ -1,0 +1,15 @@
+export default {
+  'auth.signIn': 'تسجيل الدخول',
+  'auth.signInTitle': 'تسجيل الدخول إلى Mini Trade',
+  'auth.signInWithGoogle': 'تسجيل الدخول باستخدام Google',
+  'auth.continueAsGuest': 'المتابعة كزائر',
+  'auth.benefitTitle': 'زامن المفضلة عبر أجهزتك',
+  'auth.benefitBody': 'احتفظ بأسهمك المفضلة على كل أجهزتك.',
+  'auth.guest': 'زائر',
+  'auth.signedInAs': 'تم تسجيل الدخول باسم {{name}}',
+  'auth.signOut': 'تسجيل الخروج',
+  'auth.signOutTitle': 'هل تريد تسجيل الخروج من Mini Trade؟',
+  'auth.signOutBody': 'ستبقى المفضلة محفوظة على هذا الجهاز.',
+  'auth.failed': 'تعذّر تسجيل الدخول.',
+  'auth.sessionExpired': 'انتهت الجلسة. ستتابع كزائر.',
+} as const;
