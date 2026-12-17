@@ -1,7 +1,7 @@
 import type { SessionResponse } from '@mini/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, type AuthOptions, createAuthClient } from '../src/auth';
-import { requestJson } from '../src/http';
+import { type HttpResponse, requestJson } from '../src/http';
 
 type Post = AuthOptions['post'];
 const ALICE = 'ad1a500d-9205-421a-8dd0-10957dce8177';
@@ -17,7 +17,8 @@ function fakeApi(platform: 'web' | 'native') {
   let count = 0;
   const account = { id: ALICE };
   /** Answers for the next calls, instead of the normal ones. */
-  const queue: (() => ReturnType<Post>)[] = [];
+  const queue: (() => Promise<HttpResponse>)[] = [];
+  const cancel = vi.fn();
   const session = (): SessionResponse => {
     count++;
     const { id } = account;
@@ -32,12 +33,11 @@ function fakeApi(platform: 'web' | 'native') {
       : { platform, ...fields, refreshToken: `refresh-${count}` };
   };
   const post = vi.fn<Post>((path) => {
-    const answer = queue.shift();
-    if (answer) return answer();
-    return path === '/auth/logout' ? reply(204) : reply(200, session());
+    const normal = () => (path === '/auth/logout' ? reply(204) : reply(200, session()));
+    return { response: (queue.shift() ?? normal)(), cancel };
   });
   const paths = () => post.mock.calls.map(([path]) => path.replace('/auth/', ''));
-  return { account, session, post, paths, next: queue };
+  return { account, session, post, cancel, paths, next: queue };
 }
 
 /** Looked up on each call, so that fake timers apply. */
@@ -70,6 +70,19 @@ function setup(platform: 'web' | 'native' = 'native', stored: string | null = nu
   return { api, disk, storage, onProblem, launch, auth: launch() };
 }
 const saved = (refreshToken: string) => JSON.stringify({ refreshToken });
+/** Waits until the request is sent, so that something else can happen before the answer. */
+function holdNext(api: ReturnType<typeof fakeApi>) {
+  let sent = () => {};
+  let answer = () => {};
+  const isSent = new Promise<void>((resolve) => (sent = resolve));
+  const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+  api.next.push(async () => {
+    sent();
+    await isAnswered;
+    return reply(200, api.session());
+  });
+  return { isSent, answer: () => answer() };
+}
 const offline = () => Promise.reject(new TypeError('Failed to fetch'));
 
 beforeEach(() => void vi.useFakeTimers());
@@ -124,9 +137,37 @@ describe('session', () => {
     const restored = expect(auth.restore()).rejects.toMatchObject({ kind: 'network' });
     await vi.advanceTimersByTimeAsync(20_000);
     await restored;
+    expect(api.cancel).toHaveBeenCalledTimes(2);
     expect(vi.getTimerCount()).toBe(0);
     await auth.signIn('google-token');
     expect(auth.getState().status).toBe('signed_in');
+  });
+
+  it('does not wait for a body that stalls after the headers', async () => {
+    const { auth, api } = setup();
+    api.next.push(async () => ({ status: 200, text: () => new Promise<never>(() => {}) }));
+    const signIn = expect(auth.signIn('first')).rejects.toMatchObject({ kind: 'network' });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await signIn;
+    expect(api.cancel).toHaveBeenCalledOnce();
+    await auth.signIn('second');
+    expect(auth.getState().status).toBe('signed_in');
+  });
+
+  it('signs in when storage does not work at all', async () => {
+    const { auth, storage, onProblem } = setup();
+    const broken = () => Promise.reject(new Error('Blocked by the browser'));
+    storage.read.mockImplementation(broken);
+    storage.write.mockImplementation(broken);
+    await auth.signIn('google-token');
+    expect(onProblem).toHaveBeenCalledWith('storage', expect.any(Error));
+    expect((await auth.restore()).status).toBe('signed_in');
+  });
+
+  it('rejects an empty Google token like any other failure', async () => {
+    const { auth, api } = setup();
+    await expect(auth.signIn('')).rejects.toThrow();
+    expect(api.post).not.toHaveBeenCalled();
   });
 
   it('refuses a session for the other platform', async () => {
@@ -235,11 +276,15 @@ describe('sign-out', () => {
     'wins over a %s that is still running',
     async (running) => {
       const { auth, api, disk } = setup('native', saved('old'));
-      const result = expect(
-        running === 'restore' ? auth.restore() : auth.signIn('google-token'),
-      ).rejects.toMatchObject({ kind: 'signed_out' });
-      await Promise.resolve();
-      await auth.signOut();
+      const request = holdNext(api);
+      const result =
+        running === 'restore'
+          ? expect(auth.restore()).resolves.toMatchObject({ status: 'guest' })
+          : expect(auth.signIn('google-token')).rejects.toMatchObject({ kind: 'signed_out' });
+      await request.isSent;
+      const signOut = auth.signOut();
+      request.answer();
+      await signOut;
       await result;
       expect(auth.getState().status).toBe('guest');
       expect(disk.value).toBeNull();
@@ -248,6 +293,48 @@ describe('sign-out', () => {
       expect(api.post).toHaveBeenLastCalledWith('/auth/logout', body, 'omit');
     },
   );
+});
+
+describe('order of actions', () => {
+  it('signs out last, even when a sign-in was still waiting for its turn', async () => {
+    const { auth, api, disk } = setup('native', saved('old'));
+    const held = holdNext(api);
+    api.next.push(offline);
+    const results = [auth.restore(), auth.signIn('google-token')];
+    await held.isSent;
+    const signOut = auth.signOut();
+    held.answer();
+    await Promise.allSettled([...results, signOut]);
+    expect(auth.getState().status).toBe('guest');
+    expect(api.paths()).toEqual(['refresh', 'logout']);
+    expect(disk.value).toContain('signedOut');
+    const request = vi.fn(async () => ({ status: 200 }));
+    await expect(auth.authorized(request)).rejects.toMatchObject({ kind: 'signed_out' });
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('signs in again when that comes after the sign-out', async () => {
+    const { auth } = setup();
+    await auth.signIn('alice');
+    const signOut = auth.signOut();
+    const signIn = auth.signIn('alice');
+    expect((await auth.restore()).status).toBe('signed_in');
+    await Promise.all([signOut, signIn]);
+    expect(auth.getState().status).toBe('signed_in');
+  });
+
+  it('does not end the session that another tab started after an offline sign-out', async () => {
+    const { auth: first, api, launch } = setup('web');
+    const second = launch();
+    await first.signIn('alice');
+    api.next.push(offline);
+    await first.signOut();
+    api.account.id = BOB;
+    await second.signIn('bob');
+    const before = api.paths().filter((path) => path === 'logout').length;
+    expect((await first.restore()).user?.id).toBe(BOB);
+    expect(api.paths().filter((path) => path === 'logout')).toHaveLength(before);
+  });
 });
 
 describe('authorized requests', () => {

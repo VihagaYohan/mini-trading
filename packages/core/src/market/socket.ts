@@ -128,8 +128,10 @@ export function createQuoteStream({
     }
     socket = current;
     let ping: number | undefined;
+    let probing = false;
     function heartbeat() {
       if (socket !== current) return;
+      probing = false;
       if (!ready || ping !== undefined) {
         recover();
         return;
@@ -139,6 +141,9 @@ export function createQuoteStream({
     }
     watchdog = after(HEARTBEAT, heartbeat);
     probe = () => {
+      // Online and foreground events often come together. Only the first starts the clock.
+      if (probing) return;
+      probing = true;
       // A handshake that began without a network hangs. Do not wait long for it.
       if (!ready) delay = 500;
       else if (ping === undefined) {
@@ -154,6 +159,7 @@ export function createQuoteStream({
     current.onopen = () => {
       if (current !== socket || ready) return;
       ready = true;
+      probing = false;
       watchdog?.();
       watchdog = after(HEARTBEAT, heartbeat);
       report('live');
@@ -166,6 +172,7 @@ export function createQuoteStream({
         case 'pong':
           if (message.time === ping) {
             ping = undefined;
+            probing = false;
             delay = 500;
           }
           break;

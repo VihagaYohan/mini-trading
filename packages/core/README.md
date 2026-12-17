@@ -14,7 +14,7 @@ Client logic shared by the mobile and web apps. Nothing here imports React Nativ
 
 - **Return to the foreground or back online:** call `wake()` on the quote stream and `restore()` on the auth client.
 - **Launch:** `restore()`. If it fails, the server was not reached: show the app and try again later. It does not mean that the person is a guest.
-- **Account requests:** `auth.authorized((token) => fetch(…))`. Only for requests that are safe to repeat.
-- **`post`:** send JSON, pass `credentials` on, and return the status and text for every answer. Never log the body: it contains tokens.
+- **Account requests:** `auth.authorized((token) => fetch(…))`. Only for requests that are safe to repeat: a 503 can also come after the change was made.
+- **`post`:** send JSON, pass `credentials` on, and return the status and text for every answer. `cancel` aborts the request (`AbortController`). Never log the body: it contains tokens.
 - **Another account** (`account_changed`, or another `user.id` in the state): drop cached account data.
 - **Context values** must be stable: create them once, outside the component.

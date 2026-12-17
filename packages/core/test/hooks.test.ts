@@ -133,7 +133,10 @@ it('shows who is signed in', async () => {
   const auth = createAuthClient({
     platform: 'web',
     storage: { read: async () => null, write: async () => {}, clear: async () => {} },
-    post: async () => ({ status: 401, text: async () => '' }),
+    post: () => ({
+      response: Promise.resolve({ status: 401, text: async () => '' }),
+      cancel: () => {},
+    }),
     after: () => () => {},
   });
   const { result } = renderHook(() => useSession(auth));

@@ -20,6 +20,12 @@ export interface AuthStorage {
 export type AuthState =
   { status: 'unknown' | 'guest'; user: null } | { status: 'signed_in'; user: User };
 
+/** `cancel` is called after a time-out: a late answer must not set the cookie any more. */
+export interface HttpCall {
+  response: Promise<HttpResponse>;
+  cancel(): void;
+}
+
 export interface AuthOptions {
   platform: 'web' | 'native';
   /** On web it never receives a token, only the fact that a sign-out is unfinished. */
@@ -28,7 +34,7 @@ export interface AuthOptions {
     path: '/auth/google' | '/auth/refresh' | '/auth/logout',
     body: GoogleSignInRequest | RefreshRequest,
     credentials: 'include' | 'omit',
-  ): Promise<HttpResponse>;
+  ): HttpCall;
   /** Runs something later and returns how to cancel it. */
   after(ms: number, run: () => void): () => void;
   /** Failures that the person does not need to act on. Never contains a token. */
@@ -67,8 +73,8 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
   const listeners = new Set<() => void>();
   let state: AuthState = { status: 'unknown', user: null };
   let accessToken: string | undefined;
-  /** What storage should contain. Undefined until it was read. */
-  let saved: Saved | undefined;
+  /** What storage should contain, after it could not be written. */
+  let unsaved: Saved | undefined;
   /** Counts decisions of the person. An answer from before the last one no longer counts. */
   let epoch = 0;
   let refreshing: Promise<void> | undefined;
@@ -94,27 +100,46 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
   }
 
   async function load(): Promise<Saved> {
-    return (saved ??= parseSaved(await storage.read()));
+    // Read every time: another tab may have signed in or out.
+    return unsaved ?? parseSaved(await storage.read());
   }
 
   /** The session goes on in memory when storage fails. Only a restart would lose it. */
   async function save(next: Saved) {
-    saved = next;
     try {
       if (next.signedOut || next.refreshToken) await storage.write(JSON.stringify(next));
       else await storage.clear();
+      unsaved = undefined;
     } catch (error) {
+      unsaved = next;
       onProblem?.('storage', error);
     }
   }
 
-  function send(path: Parameters<typeof post>[0], body: GoogleSignInRequest | RefreshRequest) {
-    return new Promise<HttpResponse>((resolve, reject) => {
-      const cancel = after(TIMEOUT, () => reject(new ApiError('network')));
-      post(path, body, credentials)
-        .then(resolve, () => reject(new ApiError('network')))
-        .finally(cancel);
+  /** The time limit includes the body, which can stall after the headers arrived. */
+  async function send(
+    path: Parameters<typeof post>[0],
+    body: GoogleSignInRequest | RefreshRequest,
+  ): Promise<HttpResponse> {
+    const call = post(path, body, credentials);
+    let stopTimer = () => {};
+    const timeout = new Promise<never>((_, reject) => {
+      stopTimer = after(TIMEOUT, () => {
+        call.cancel();
+        reject(new ApiError('network'));
+      });
     });
+    const answer = call.response.then(async (response) => {
+      const text = await response.text();
+      return { status: response.status, text: async () => text };
+    });
+    try {
+      return await Promise.race([answer, timeout]);
+    } catch {
+      throw new ApiError('network');
+    } finally {
+      stopTimer();
+    }
   }
 
   async function exchange(
@@ -152,8 +177,10 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
   }
 
   function refresh(): Promise<void> {
-    refreshing ??= enqueue(async () => {
-      const started = epoch;
+    if (refreshing) return refreshing;
+    const started = epoch;
+    const run = enqueue(async () => {
+      if (started !== epoch) throw new ApiError('signed_out');
       const current = await load();
       if (current.signedOut) {
         becomeGuest();
@@ -174,9 +201,10 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
         await save({});
       }
     }).finally(() => {
-      refreshing = undefined;
+      if (refreshing === run) refreshing = undefined;
     });
-    return refreshing;
+    refreshing = run;
+    return run;
   }
 
   return {
@@ -191,18 +219,26 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
      * server; the state then stays as it was.
      */
     async restore(): Promise<AuthState> {
-      await refresh();
+      await refresh().catch((error: unknown) => {
+        // The person signed out meanwhile. That is an answer, not a failure.
+        if (!(error instanceof ApiError && error.kind === 'signed_out')) throw error;
+      });
       return state;
     },
 
-    /** Nothing changes unless this works. */
-    signIn(idToken: string): Promise<void> {
+    /** Nothing changes unless this works. A sign-out that comes later wins. */
+    async signIn(idToken: string): Promise<void> {
       const body = googleSignInRequestSchema.parse({ platform, idToken });
+      const started = epoch;
       return enqueue(async () => {
-        const started = epoch;
-        const before = await load();
-        if (before.signedOut) {
-          await finishSignOut().catch((error: unknown) => onProblem?.('sign_out_pending', error));
+        if (started !== epoch) throw new ApiError('signed_out');
+        try {
+          // Last chance: the new session replaces what is needed to end the old one. Without an
+          // answer, the old one ends by itself when its refresh token expires.
+          if ((await load()).signedOut) await finishSignOut();
+        } catch (error) {
+          const unreachable = error instanceof ApiError;
+          onProblem?.(unreachable ? 'sign_out_pending' : 'storage', error);
         }
         await adopt(await exchange('/auth/google', body), started);
       });
@@ -214,6 +250,7 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
      */
     signOut(): Promise<void> {
       epoch++;
+      refreshing = undefined;
       becomeGuest();
       return enqueue(async () => {
         try {
