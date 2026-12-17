@@ -18,3 +18,5 @@ The design file is the only place token values change. Never edit `packages/toke
 6. **Test:** `pnpm --filter @sarwa/tokens test`. A contrast failure is a design problem: report the pair and its ratio, and do not lower the threshold.
 7. **Cross-check (optional):** with the OpenPencil app open, compare a few values with `list_variables` from the `open-pencil` MCP server. If they differ, the design has unsaved changes.
 8. Commit `design/design.op.fig`, `design/out/*` and `packages/tokens/generated/*` together: `feat(tokens): …`, listing what changed visually.
+
+If values changed, also run `pnpm changeset` for `@sarwa/ui` (patch): the published package contains the tokens.

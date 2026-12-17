@@ -12,7 +12,7 @@ The mobile app, the trading site and the CMS preview show the same components wi
 `@sarwa/ui` is one package. Each component has one props type and two implementations, `Name.web.tsx` and `Name.native.tsx`.
 
 - tsup builds both. The `react-native` export condition, which Metro sets, selects the native build. Apps use the built package and need no special bundler settings.
-- **Web:** Tailwind classes, compiled to `styles.css` together with the tokens.
+- **Web:** Tailwind classes, compiled to `styles.css` together with the tokens. They have the prefix `ui:`, so they never clash with the Tailwind classes of an app.
 - **Native:** plain style objects from the tokens theme, **not NativeWind**, which the plan had proposed.
 - Components take no `className` or `style`. Text sizes are the 7 of the design; other sizes in the design snap to the nearest one (`docs/specs/ui-setup.md`).
 - The published copy is named `@<repository owner>/sarwa-ui`, because GitHub Packages accepts only the owner's scope.
@@ -28,5 +28,6 @@ The mobile app, the trading site and the CMS preview show the same components wi
 
 - Every component is written and tested twice: Vitest for web, Jest for native. The skill `create-component` keeps that routine.
 - A change to the library is visible in an app after a build. `pnpm dev` rebuilds on save.
-- Native tests check props and styles, not pixels. How text looks on a device is checked from Phase 4 on, when `apps/mobile` hosts the native Storybook.
+- Native tests check props and styles, not pixels. How text looks on a device is checked from Phase 4 on, when `apps/mobile` hosts the native Storybook. Check Arabic lines that start with a Latin name on Android first: it may choose the direction from the first letter.
+- On the web, the outermost `ThemeProvider` also sets theme, language and direction on `<html>`, because dialogs render outside of it. A dialog inside a nested provider, such as a CMS preview, will need a container of its own.
 - Each app loads the fonts itself, under the family names in `@sarwa/tokens`.
