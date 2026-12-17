@@ -53,6 +53,10 @@ export const day = candleTable('candle_1d', 86400);
 
 export const appUser = pgTable('app_user', {
   id: uuid().primaryKey().defaultRandom(),
+  googleSubject: text('google_subject').unique(),
+  email: text(),
+  name: text(),
+  pictureUrl: text('picture_url'),
 });
 
 export const watchlistItem = pgTable(
@@ -71,3 +75,14 @@ export const watchlistItem = pgTable(
     check('watchlist_time', sql`${t.addedAt} between 0 and 9007199254740991`),
   ],
 );
+
+export const refreshToken = pgTable('refresh_token', {
+  refreshHash: text('refresh_hash').primaryKey(),
+  accessHash: text('access_hash').notNull().unique(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => appUser.id, { onDelete: 'cascade' }),
+  platform: text({ enum: ['web', 'native'] }).notNull(),
+  accessExpiresAt: bigint('access_expires_at', { mode: 'number' }).notNull(),
+  refreshExpiresAt: bigint('refresh_expires_at', { mode: 'number' }).notNull(),
+});

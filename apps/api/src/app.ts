@@ -1,3 +1,16 @@
+import cookie from '@fastify/cookie';
+import { MAX_WATCHLIST_ITEMS } from '@mini/contracts';
+import { randomBytes } from 'node:crypto';
+import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { registerAuthRoutes } from './adapters/in/http/auth.routes';
+import { registerWatchlistRoutes } from './adapters/in/http/watchlist.routes';
+import { GoogleIdTokens } from './adapters/out/google';
+import { PostgresSessions } from './adapters/out/postgres/sessions';
+import { PostgresWatchlist } from './adapters/out/postgres/watchlist';
+import { Watchlist } from './application/watchlist';
+import { Auth } from './application/auth';
+import type { GoogleVerifier } from './application/ports/auth';
 import cors from '@fastify/cors';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerErrorHandling, sendError } from './adapters/in/http/errors';
@@ -16,7 +29,11 @@ import type { Config } from './config';
 import { PriceModel } from './domain/price-model';
 
 /** Puts the layers together. Prices start to tick when the app is ready. */
-export async function buildApp(config: Config, clock: Clock): Promise<FastifyInstance> {
+export async function buildApp(
+  config: Config,
+  clock: Clock,
+  verifier?: GoogleVerifier,
+): Promise<FastifyInstance> {
   const models = new Map(
     SEED_STOCKS.map((stock) => [
       stock.symbol,
@@ -32,7 +49,32 @@ export async function buildApp(config: Config, clock: Clock): Promise<FastifyIns
   app.addHook('onClose', async () => feed.stop());
 
   registerErrorHandling(app);
-  await app.register(cors, { origin: config.CORS_ORIGINS });
+  await app.register(cors, {
+    origin: config.CORS_ORIGINS,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+  });
+  if (config.DATABASE_URL && config.GOOGLE_CLIENT_IDS) {
+    await app.register(cookie);
+    const sql = postgres(config.DATABASE_URL);
+    app.addHook('onClose', async () => {
+      await sql.end();
+    });
+    const db = drizzle(sql);
+    const sessions = new PostgresSessions(db, clock);
+    const auth = new Auth(
+      verifier ?? new GoogleIdTokens(config.GOOGLE_CLIENT_IDS),
+      sessions,
+      clock,
+      () => randomBytes(32).toString('base64url'),
+    );
+    registerAuthRoutes(app, auth, config.CORS_ORIGINS);
+    registerWatchlistRoutes(
+      app,
+      new Watchlist(new PostgresWatchlist(db), clock, MAX_WATCHLIST_ITEMS),
+      sessions,
+    );
+  }
   app.get('/health', { logLevel: 'warn' }, async () => ({ status: 'ok' }));
   registerStockRoutes(app, {
     listStocks: new ListStocks(catalog, feed, history, clock),

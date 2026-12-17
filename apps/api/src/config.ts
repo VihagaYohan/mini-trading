@@ -1,6 +1,19 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
+  DATABASE_URL: z
+    .url({ protocol: /^postgres(ql)?$/ })
+    .refine((value) => {
+      if (!URL.canParse(value)) return false;
+      const url = new URL(value);
+      return !!url.hostname && url.pathname.length > 1;
+    })
+    .optional(),
+  GOOGLE_CLIENT_IDS: z
+    .string()
+    .transform((value) => value.split(',').map((id) => id.trim()))
+    .pipe(z.array(z.string().regex(/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/)))
+    .optional(),
   HOST: z.string().min(1).default('0.0.0.0'),
   PORT: z.coerce.number().int().min(0).max(65_535).default(4000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

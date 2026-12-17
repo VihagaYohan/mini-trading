@@ -1,0 +1,63 @@
+import {
+  googleSignInRequestSchema,
+  refreshRequestSchema,
+  sessionResponseSchema,
+  type RefreshRequest,
+} from '@mini/contracts';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { type Auth, REFRESH_SECONDS } from '../../../application/auth';
+import { UnauthenticatedError } from '../../../application/errors';
+import { parseInput } from './errors';
+
+const key = '__Host-mini-refresh';
+const cookie = { httpOnly: true, secure: true, sameSite: 'none', path: '/' } as const;
+
+function respond(reply: FastifyReply, { user, credentials }: Awaited<ReturnType<Auth['signIn']>>) {
+  const { platform, accessToken, accessTokenExpiresAt, refreshToken } = credentials;
+  const body = sessionResponseSchema.parse({
+    user: { ...user, role: 'user' },
+    platform,
+    accessToken,
+    accessTokenExpiresAt,
+    ...(platform === 'native' ? { refreshToken } : {}),
+  });
+  if (platform === 'web')
+    reply.setCookie(key, refreshToken, { ...cookie, maxAge: REFRESH_SECONDS });
+  return body;
+}
+
+function token(request: FastifyRequest, input: RefreshRequest) {
+  return input.platform === 'native' ? input.refreshToken : request.cookies[key];
+}
+
+export function registerAuthRoutes(app: FastifyInstance, auth: Auth, origins: string[]) {
+  // SameSite=None supports separate web/API deployments. Require a trusted
+  // browser origin even on login to prevent session swapping.
+  function guard(request: FastifyRequest, platform: string) {
+    const origin = request.headers.origin;
+    if (platform === 'web' && (!origin || !origins.includes(origin)))
+      throw new UnauthenticatedError();
+  }
+  app.post('/auth/google', async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    const { platform, idToken } = parseInput(googleSignInRequestSchema, request.body);
+    guard(request, platform);
+    return respond(reply, await auth.signIn(idToken, platform));
+  });
+  app.post('/auth/refresh', async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    const input = parseInput(refreshRequestSchema, request.body);
+    guard(request, input.platform);
+    const current = token(request, input);
+    if (!current) throw new UnauthenticatedError();
+    return respond(reply, await auth.refresh(current, input.platform));
+  });
+  app.post('/auth/logout', async (request, reply) => {
+    const input = parseInput(refreshRequestSchema, request.body);
+    guard(request, input.platform);
+    const current = token(request, input);
+    if (current) await auth.logout(current, input.platform);
+    if (input.platform === 'web') reply.clearCookie(key, cookie);
+    return reply.code(204).send();
+  });
+}

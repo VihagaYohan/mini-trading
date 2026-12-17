@@ -16,11 +16,13 @@
     "db:seed": "tsx --env-file-if-exists=.env src/database.ts seed"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
     "@fastify/cors": "^11.4.3",
     "@fastify/websocket": "^11.3.8",
     "@mini/contracts": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "google-auth-library": "^11.4.1",
     "postgres": "^3.4.11",
     "tsx": "^4.23.16",
     "ws": "^8.23.3",
