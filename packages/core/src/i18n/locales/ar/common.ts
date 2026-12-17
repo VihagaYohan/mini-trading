@@ -8,7 +8,8 @@ export default {
   'common.seeAll': 'عرض الكل',
   'common.backToHome': 'العودة إلى الرئيسية',
   'common.simulatedMarket': 'سوق تجريبي · 24/7',
-  'common.disclaimer': 'مشروع تقييم مقدّم إلى Sarwa. ليس منتجًا رسميًا من Sarwa. الأسعار تجريبية.',
+  'common.disclaimer':
+    'مشروع تقييم مقدّم إلى Sarwa. ليس منتجًا رسميًا من Sarwa. الأسعار ناتجة عن محاكاة وليست حقيقية.',
   'common.connection.reconnecting': 'جارٍ إعادة الاتصال…',
   'common.connection.delayed': 'قد تكون الأسعار متأخرة · آخر تحديث {{time}}',
   'common.connection.refreshing': 'جارٍ تحديث الأسعار…',

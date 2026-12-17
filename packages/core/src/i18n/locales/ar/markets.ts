@@ -11,7 +11,7 @@ export default {
   'markets.search.results_few': 'تم العثور على {{count}} أسهم',
   'markets.search.results_many': 'تم العثور على {{count}} سهمًا',
   'markets.search.results_other': 'تم العثور على {{count}} سهم',
-  'markets.sort.title': 'ترتيب حسب',
+  'markets.sort.title': 'الترتيب حسب',
   'markets.sort.name': 'الاسم',
   'markets.sort.price': 'السعر',
   'markets.sort.percentChange': 'نسبة التغير',

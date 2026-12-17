@@ -27,6 +27,6 @@ The mobile and web apps need the same texts in English and Arabic. Arabic has si
 ## Consequences
 
 - A changed default text does not show where the CMS overrides the key. That is intended: the CMS wins until a release drops the key.
-- Adding a language means new files, a new entry in `LOCALES` and plural forms in `@mini/contracts`. Both languages ship in the app, about 10 KB together.
-- React Native's engine may lack `Intl.PluralRules`. i18next then picks wrong plurals silently, so `createI18n` reports it. The mobile app must verify this on a device and load a polyfill if needed.
+- Adding a language means new files, a new entry in `LOCALES` and plural forms in `@mini/contracts`. Both languages ship in the app, about 15 KB together before compression.
+- React Native's engine may lack `Intl.PluralRules`. i18next then picks wrong plurals silently, so `createI18n` reports it. The mobile app must verify this on a device and load a polyfill if needed, and check `formatCompactNumber` there too: older engines may ignore the compact notation.
 - Texts in Arabic contain invisible isolate characters around values. Tests that compare such texts must expect them.

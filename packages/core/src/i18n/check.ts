@@ -4,7 +4,7 @@ import {
   translationBundleSchema,
   translationSchema,
 } from '@mini/contracts';
-import { withoutPluralForm } from './messages';
+import { splitPluralForm } from './messages';
 
 type Namespaces = Record<string, Record<string, string>>;
 type Text = string | Record<string, string>;
@@ -12,17 +12,16 @@ type Text = string | Record<string, string>;
 const ARABIC_INDIC_DIGITS = /[٠-٩۰-۹]/;
 
 /** Plural entries become one text with several forms, as the CMS stores them. */
-function groupPlurals(messages: Record<string, string>): Map<string, Text> {
+function groupPlurals(messages: Record<string, string>, problems: string[]): Map<string, Text> {
   const texts = new Map<string, Text>();
   for (const [key, message] of Object.entries(messages)) {
-    const base = withoutPluralForm(key);
+    const { base, form } = splitPluralForm(key);
     const existing = texts.get(base);
-    if (base === key) texts.set(key, message);
-    else
-      texts.set(base, {
-        ...(typeof existing === 'object' ? existing : {}),
-        [key.slice(base.length + 1)]: message,
-      });
+    if (existing !== undefined && (form === null || typeof existing === 'string')) {
+      problems.push(`${base}: is both a plain text and a plural`);
+      continue;
+    }
+    texts.set(base, form === null ? message : { ...(existing ?? {}), [form]: message });
   }
   return texts;
 }
@@ -42,7 +41,7 @@ export function findProblems(namespaces: Record<Locale, Namespaces>): string[] {
         }
         if (ARABIC_INDIC_DIGITS.test(message)) problems.push(`${key}: use Western digits (0-9)`);
       }
-      for (const [key, text] of groupPlurals(messages)) grouped[locale].set(key, text);
+      for (const [key, text] of groupPlurals(messages, problems)) grouped[locale].set(key, text);
     }
     const bundle = {
       locale,

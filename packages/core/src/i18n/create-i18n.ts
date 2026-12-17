@@ -1,8 +1,10 @@
 import {
   LOCALES,
   type Locale,
+  SINGLE_NUMBER_FORMS,
   type TranslationBundle,
   localeSchema,
+  messageSchema,
   placeholdersOf,
   translationBundleSchema,
 } from '@mini/contracts';
@@ -12,7 +14,7 @@ import {
   type EnglishMessages,
   defaultMessages,
   knownPlaceholders,
-  withoutPluralForm,
+  splitPluralForm,
 } from './messages';
 
 const NAMESPACE = 'translation';
@@ -29,7 +31,10 @@ declare module 'i18next' {
 
 type MaybePromise<T> = T | Promise<T>;
 
-/** `localStorage` on web, AsyncStorage or similar on native. */
+/**
+ * `localStorage` on web, AsyncStorage or similar on native. It may fail, but it must answer:
+ * `createI18n` waits for it before the first render.
+ */
 export interface I18nStorage {
   getItem(key: string): MaybePromise<string | null>;
   setItem(key: string, value: string): MaybePromise<void>;
@@ -73,11 +78,18 @@ export function resolveLocale(deviceLocales: readonly string[]): Locale {
 /** Why an app cannot show this text, or null when it can. */
 function problemWith(key: string, message: string, locale: Locale): string | null {
   if (!Object.hasOwn(defaultMessages[locale], key)) return 'unknown key';
-  if (!message.trim()) return 'blank';
-  // i18next would look up another text here, which could loop.
-  if (message.includes('$t(')) return 'nested text';
-  const known = knownPlaceholders.get(withoutPluralForm(key));
-  return placeholdersOf(message).every((name) => known?.has(name)) ? null : 'unknown placeholder';
+  const { error } = messageSchema.safeParse(message);
+  if (error) return error.issues.map((issue) => issue.message).join(', ');
+
+  const { base, form } = splitPluralForm(key);
+  const expected = [...(knownPlaceholders.get(base) ?? [])];
+  const used = placeholdersOf(message);
+  const unknown = used.filter((name) => !expected.includes(name));
+  if (unknown.length) return `unknown placeholder ${unknown.join(', ')}`;
+  // "One stock synced" may leave the number out.
+  const optional = form && SINGLE_NUMBER_FORMS.includes(form) ? 'count' : null;
+  const missing = expected.filter((name) => name !== optional && !used.includes(name));
+  return missing.length ? `missing placeholder ${missing.join(', ')}` : null;
 }
 
 export async function createI18n({
@@ -141,7 +153,8 @@ export async function createI18n({
     interpolation: {
       // Not HTML escaping, which React already does. In Arabic, invisible isolates (FSI … PDI)
       // keep the order of characters in a price or ticker inside right-to-left text.
-      escape: (value: string) => (isRTL(instance.language as Locale) ? `⁨${value}⁩` : value),
+      escape: (value: string) =>
+        isRTL(instance.language as Locale) ? `\u2068${value}\u2069` : value,
     },
     // `added` is emitted by addResourceBundle: components re-render when CMS texts arrive.
     react: { bindI18nStore: 'added' },

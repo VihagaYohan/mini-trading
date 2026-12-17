@@ -27,14 +27,16 @@ export const defaultMessages: Record<Locale, Record<string, string>> = {
   ar: merge(ar),
 };
 
-/** `watchlist.synced_few` → `watchlist.synced` */
-export const withoutPluralForm = (key: string): string =>
-  key.replace(/_(?:zero|one|two|few|many|other)$/, '');
+/** `watchlist.synced_few` → `{ base: 'watchlist.synced', form: 'few' }` */
+export function splitPluralForm(key: string): { base: string; form: string | null } {
+  const [, base, form] = /^(.*)_(zero|one|two|few|many|other)$/.exec(key) ?? [];
+  return base && form ? { base, form } : { base: key, form: null };
+}
 
 /** The placeholders the app fills in for each key, without plural form. */
 export const knownPlaceholders = new Map<string, Set<string>>();
 for (const [key, text] of Object.entries(defaultMessages.en)) {
-  const base = withoutPluralForm(key);
+  const { base } = splitPluralForm(key);
   const known = knownPlaceholders.get(base) ?? new Set();
   for (const name of placeholdersOf(text)) known.add(name);
   knownPlaceholders.set(base, known);

@@ -28,11 +28,12 @@ describe('translations', () => {
     expect(accepts('common.retry', 'Retry', '')).toBe(false);
   });
 
-  it('checks placeholders that have a format, and rejects broken ones', () => {
-    expect(accepts('common.price', '{{price, number}}', 'السعر')).toBe(false);
-    expect(accepts('common.price', '{{price, number}}', '{{price, number}} السعر')).toBe(true);
-    expect(accepts('common.price', '{{price}', '{{price}')).toBe(false);
-  });
+  it.each(['{{price}', '{{price, number}}', '{{- price}}', '{{first-name}}', '$t(common.ok)'])(
+    'rejects %s, which an app would show broken',
+    (text) => {
+      expect(accepts('common.price', text, text)).toBe(false);
+    },
+  );
 
   describe('plurals', () => {
     const synced = {

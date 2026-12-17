@@ -52,6 +52,12 @@ describe('i18n:check', () => {
     expect(problems[0]).toContain(message);
   });
 
+  it('reports a key that is both plain and plural', () => {
+    const both = check({ ...english, 'common.days': 'Days' }, arabic);
+    expect(both).toEqual(['common.days: is both a plain text and a plural']);
+    expect(check({ 'common.days': 'Days', ...english }, arabic)).toContain(both[0]);
+  });
+
   it('reports a plural form without its count', () => {
     const problems = check(english, { ...arabic, 'common.days_many': 'أيام' });
     expect(problems).toEqual([expect.stringMatching(/^common\.days \(ar\.many\): .*{{count}}/)]);

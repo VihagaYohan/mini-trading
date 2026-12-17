@@ -23,7 +23,7 @@ const bundle = (messages: Record<string, string>, version = 1, locale = 'en') =>
   messages,
 });
 
-const withoutIsolates = (text: string) => text.replace(/[⁨⁩]/g, '');
+const withoutIsolates = (text: string) => text.replace(/[\u2068\u2069]/g, '');
 
 describe('language', () => {
   it.each([
@@ -91,7 +91,9 @@ describe('texts', () => {
   it('isolates values in Arabic so prices keep their order', async () => {
     const values = { name: 'AAPL', price: '$189.20', percent: '1.20%' };
     const arabic = await setup('ar');
-    expect(arabic.t('stock.spoken.up', values)).toBe('⁨AAPL⁩، ⁨$189.20⁩، ارتفاع بنسبة ⁨1.20%⁩');
+    expect(arabic.t('stock.spoken.up', values)).toBe(
+      '\u2068AAPL\u2069، \u2068$189.20\u2069، ارتفاع بنسبة \u20681.20%\u2069',
+    );
     const english = await setup('en');
     expect(english.t('stock.spoken.up', values)).toBe('AAPL, $189.20, up 1.20%');
   });
@@ -136,29 +138,34 @@ describe('texts from the CMS', () => {
     expect(t('common.retry')).toBe('New');
   });
 
-  it('skip texts that would show up broken', async () => {
-    const { i18n, t, onProblem } = await setup();
-    const messages = {
-      'common.retry': ' ',
-      'common.cancel': 'Cancel {{what}}',
-      'common.undo': '$t(common.undo)',
-      'common.fromTheFuture': 'New',
-      constructor: 'x',
-      'common.close': 'Done',
-    };
-    expect(await i18n.applyBundle(bundle(messages))).toEqual({
-      status: 'applied',
-      skipped: [
-        'common.retry',
-        'common.cancel',
-        'common.undo',
-        'common.fromTheFuture',
-        'constructor',
-      ],
-    });
-    const texts = [t('common.retry'), t('common.cancel'), t('common.undo'), t('common.close')];
-    expect(texts).toEqual(['Retry', 'Cancel', 'Undo', 'Done']);
-    expect(onProblem).toHaveBeenCalledTimes(5);
+  it.each([
+    ['markets.search.empty', '{{query, number}}'],
+    ['markets.search.empty', '{{- query}}'],
+    ['markets.search.empty', 'No match for {{query'],
+    ['markets.search.empty', 'No match'],
+    ['markets.search.empty', '{{query}} {{first-name}}'],
+    ['common.cancel', 'Cancel {{what}}'],
+    ['common.retry', ' '],
+    ['common.undo', '$t(common.undo)'],
+    ['watchlist.synced_many', 'أسهم'],
+    ['common.fromTheFuture', 'New'],
+    ['constructor', 'x'],
+  ])('skip %s: %j, and apply the rest', async (key, message) => {
+    const { i18n, t, onProblem } = await setup('ar');
+    const before = i18n.instance.getResource('ar', 'translation', key) as unknown;
+    const messages = { [key]: message, 'common.close': 'تم' };
+    const result = await i18n.applyBundle(bundle(messages, 1, 'ar'));
+    expect(result).toEqual({ status: 'applied', skipped: [key] });
+    expect(i18n.instance.getResource('ar', 'translation', key)).toBe(before);
+    expect(t('common.close')).toBe('تم');
+    expect(onProblem).toHaveBeenCalledOnce();
+  });
+
+  it('may leave the number out where a plural form means one number', async () => {
+    const { i18n, t } = await setup();
+    const result = await i18n.applyBundle(bundle({ 'watchlist.synced_one': 'One stock synced' }));
+    expect(result).toEqual({ status: 'applied', skipped: [] });
+    expect(t('watchlist.synced', { count: 1 })).toBe('One stock synced');
   });
 
   it.each([null, 'text', {}, bundle({}, 0), bundle({}, 1, 'fr')])(
