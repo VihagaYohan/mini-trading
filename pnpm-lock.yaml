@@ -260,6 +260,9 @@ importers:
       '@mini/config':
         specifier: workspace:*
         version: link:../config
+      '@mini/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@react-native/babel-preset':
         specifier: 0.88.2
         version: 0.88.2(@babel/core@7.29.20)

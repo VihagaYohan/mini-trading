@@ -30,7 +30,7 @@ Packages appear as phases land; do not create an app or package outside its phas
 1. **Dependency direction.** `apps/* → packages/*`, never the reverse; apps never import each other. `ui` may import `tokens` and `contracts` types only, never `core`. `core` never imports React Native or DOM APIs directly (inject them).
 2. **Backend is hexagonal.** `apps/api/src/domain` has no framework or DB imports. `application` holds use cases and ports (interfaces). `adapters/in` (REST, WebSocket) and `adapters/out` (Postgres, simulator, Google, PostHog) implement them. Wiring happens in `app.ts`; `main.ts` starts and stops it.
 3. **Contracts first.** Any data crossing the network is defined once in `packages/contracts` (zod) and inferred as types. No hand-written duplicate types.
-4. **UI comes from `@sarwa/ui`.** Screens compose library components; no one-off styled components in apps. Missing piece → add it to the library (skill `create-component`).
+4. **UI comes from `@sarwa/ui`.** Screens compose library components; no one-off styled components in apps. Missing piece → add it to the library (skill `create-component`, or `create-widget` for stocks, prices and charts).
 5. **Tokens only.** No raw colours, font sizes or spacing values in apps or `packages/ui`. Use `@sarwa/tokens`. (`pnpm check:ui-rules` fails otherwise.)
 6. **Every user-facing string is translated.** `t('namespace.key')` with entries in both `en` and `ar` (skill `add-translation-key`). No hard-coded text in JSX.
 7. **RTL-safe layout.** Use `start`/`end` (and Tailwind `ms-/me-/ps-/pe-`), never `left`/`right`. Charts, tickers and prices stay LTR.

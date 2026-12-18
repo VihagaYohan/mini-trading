@@ -26,6 +26,7 @@ export const iconNames = [
   'star',
   'success',
   'trash',
+  'user',
   'warning',
   'wifiOff',
 ] as const;

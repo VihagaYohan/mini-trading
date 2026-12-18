@@ -23,6 +23,7 @@ import {
   Star,
   Trash2,
   TriangleAlert,
+  User,
   WifiOff,
   X,
   type LucideIcon,
@@ -56,6 +57,7 @@ const ICONS: Record<IconName, LucideIcon> = {
   star: Star,
   success: CircleCheck,
   trash: Trash2,
+  user: User,
   warning: TriangleAlert,
   wifiOff: WifiOff,
 };

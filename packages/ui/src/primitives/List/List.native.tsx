@@ -1,5 +1,6 @@
 import { Children, isValidElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { alpha, SELECTED } from '../../internal/alpha';
 import { InsideRow } from '../../internal/InsideRow';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { Text } from '../Text';
@@ -39,19 +40,24 @@ export function ListItem({
   action,
   onPress,
   selected = false,
+  size = 'md',
+  accessibilityLabel,
   disabled = false,
   testID,
 }: ListItemProps) {
   const { theme } = useTheme();
   const row = {
+    minHeight: size === 'lg' ? 80 : 56,
     gap: theme.space[12],
-    paddingHorizontal: theme.space[16],
+    paddingStart: theme.space[size === 'lg' ? 12 : 16],
+    paddingEnd: theme.space[size === 'md' ? 16 : action ? 4 : 12],
     paddingVertical: theme.space[8],
   };
   const content = (
     <InsideRow value={true}>
       {leading}
-      <View style={styles.text}>
+      {/* Room for a symbol, whatever else is in the row. */}
+      <View style={[styles.text, size === 'lg' && { minWidth: theme.space[64] }]}>
         <Text weight="semibold" lines={1} tone={disabled ? 'muted' : 'primary'}>
           {title}
         </Text>
@@ -68,13 +74,17 @@ export function ListItem({
   return (
     <View
       testID={testID}
-      style={[styles.item, selected && { backgroundColor: theme.color.priceFlashUp }]}
+      style={[
+        styles.item,
+        selected && { backgroundColor: alpha(theme.color.priceFlashUp, SELECTED) },
+      ]}
     >
       {onPress ? (
         <Pressable
           onPress={onPress}
           disabled={disabled}
           accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
           accessibilityState={{ selected, disabled }}
           style={({ pressed }) => [
             styles.row,
@@ -98,6 +108,6 @@ export function ListItem({
 
 const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center' },
-  row: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 56 },
+  row: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   text: { flex: 1, minWidth: 0 },
 });

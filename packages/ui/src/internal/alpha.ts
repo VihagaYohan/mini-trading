@@ -6,3 +6,5 @@ export const alpha = (color: string, opacity: number) =>
 
 /** The soft background behind a status colour. On the web: the classes that end in `/10`. */
 export const TINT = 0.1;
+/** The selected row of a list. On the web: `/50`. With the full colour, a red change is too faint. */
+export const SELECTED = 0.5;
