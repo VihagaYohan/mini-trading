@@ -22,6 +22,8 @@
   --mt-color-brand-primary: #07351a;
   --mt-color-brand-primary-pressed: #04240f;
   --mt-color-brand-on-primary: #f8f9f9;
+  --mt-color-brand-surface: #07351a;
+  --mt-color-brand-on-surface: #ffffff;
   --mt-color-price-up: #137942;
   --mt-color-price-down: #bc303a;
   --mt-color-price-neutral: #607166;
@@ -38,6 +40,7 @@
   --mt-color-chart-crosshair: #63796b;
   --mt-color-star-active: #a96800;
   --mt-color-star-inactive: #718478;
+  --mt-color-nav-selected: #d9f7e3;
   --mt-space-0: 0px;
   --mt-space-2: 2px;
   --mt-space-4: 4px;
@@ -88,6 +91,8 @@
   --mt-color-brand-primary: #c5ff94;
   --mt-color-brand-primary-pressed: #a4dd78;
   --mt-color-brand-on-primary: #07351a;
+  --mt-color-brand-surface: #07351a;
+  --mt-color-brand-on-surface: #ffffff;
   --mt-color-price-up: #3ddc84;
   --mt-color-price-down: #ff7777;
   --mt-color-price-neutral: #a9baad;
@@ -104,6 +109,7 @@
   --mt-color-chart-crosshair: #9fb4a6;
   --mt-color-star-active: #ffd272;
   --mt-color-star-inactive: #91aa99;
+  --mt-color-nav-selected: #174a31;
   --mt-space-0: 0px;
   --mt-space-2: 2px;
   --mt-space-4: 4px;

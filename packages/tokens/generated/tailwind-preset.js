@@ -24,6 +24,8 @@ export default {
     "brand-primary": "var(--mt-color-brand-primary)",
     "brand-primary-pressed": "var(--mt-color-brand-primary-pressed)",
     "brand-on-primary": "var(--mt-color-brand-on-primary)",
+    "brand-surface": "var(--mt-color-brand-surface)",
+    "brand-on-surface": "var(--mt-color-brand-on-surface)",
     "price-up": "var(--mt-color-price-up)",
     "price-down": "var(--mt-color-price-down)",
     "price-neutral": "var(--mt-color-price-neutral)",
@@ -39,7 +41,8 @@ export default {
     "chart-grid": "var(--mt-color-chart-grid)",
     "chart-crosshair": "var(--mt-color-chart-crosshair)",
     "star-active": "var(--mt-color-star-active)",
-    "star-inactive": "var(--mt-color-star-inactive)"
+    "star-inactive": "var(--mt-color-star-inactive)",
+    "nav-selected": "var(--mt-color-nav-selected)"
   },
   "fontSize": {
     "display": "var(--mt-font-size-display)",
