@@ -19,12 +19,9 @@ export function Card({
       data-testid={testID}
       className={cx(
         'ui:relative ui:box-border ui:min-w-0 ui:rounded-lg ui:border',
-        variant === 'brand' ? 'ui:bg-brand-primary' : 'ui:bg-bg-surface',
+        variant === 'brand' ? 'ui:bg-brand-surface' : 'ui:bg-bg-surface',
         variant === 'flat' ? 'ui:border-border-subtle' : 'ui:border-transparent',
-        onPress &&
-          (variant === 'brand'
-            ? 'ui:hover:bg-brand-primary-pressed'
-            : 'ui:hover:border-border-strong'),
+        onPress && 'ui:hover:border-border-strong',
       )}
       style={{
         padding: `var(--mt-space-${padding})`,

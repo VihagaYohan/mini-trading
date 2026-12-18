@@ -30,5 +30,5 @@ it('is a link when it has an address', () => {
 
 it('fills itself with the brand colour', () => {
   render(<Card variant="brand" testID="card" />);
-  expect(screen.getByTestId('card').classList).toContain('ui:bg-brand-primary');
+  expect(screen.getByTestId('card').classList).toContain('ui:bg-brand-surface');
 });

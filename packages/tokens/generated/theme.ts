@@ -15,6 +15,8 @@ export const lightTheme = {
     "brandPrimary": "#07351a",
     "brandPrimaryPressed": "#04240f",
     "brandOnPrimary": "#f8f9f9",
+    "brandSurface": "#07351a",
+    "brandOnSurface": "#ffffff",
     "priceUp": "#137942",
     "priceDown": "#bc303a",
     "priceNeutral": "#607166",
@@ -30,7 +32,8 @@ export const lightTheme = {
     "chartGrid": "#e0e9e2",
     "chartCrosshair": "#63796b",
     "starActive": "#a96800",
-    "starInactive": "#718478"
+    "starInactive": "#718478",
+    "navSelected": "#d9f7e3"
   },
   "space": {
     "0": 0,
@@ -101,6 +104,8 @@ export const darkTheme: Theme = {
     "brandPrimary": "#c5ff94",
     "brandPrimaryPressed": "#a4dd78",
     "brandOnPrimary": "#07351a",
+    "brandSurface": "#07351a",
+    "brandOnSurface": "#ffffff",
     "priceUp": "#3ddc84",
     "priceDown": "#ff7777",
     "priceNeutral": "#a9baad",
@@ -116,7 +121,8 @@ export const darkTheme: Theme = {
     "chartGrid": "#284536",
     "chartCrosshair": "#9fb4a6",
     "starActive": "#ffd272",
-    "starInactive": "#91aa99"
+    "starInactive": "#91aa99",
+    "navSelected": "#174a31"
   },
   "space": {
     "0": 0,

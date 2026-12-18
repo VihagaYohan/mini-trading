@@ -8,7 +8,7 @@ import { fontFamily } from './fonts.mjs';
 
 export const MODES = /** @type {const} */ (['Light', 'Dark']);
 
-const COLOR_GROUPS = ['bg', 'text', 'border', 'brand', 'price', 'status', 'chart', 'star'];
+const COLOR_GROUPS = ['bg', 'text', 'border', 'brand', 'price', 'status', 'chart', 'star', 'nav'];
 const NUMBER_GROUPS = ['space', 'radius', 'motion', 'elevation'];
 /** The design names its type scale without a common group. */
 const FONT_SIZES = [
@@ -23,11 +23,13 @@ const FONT_SIZES = [
 ];
 
 /**
- * `bg.surfaceRaised` → `['color', 'bg', 'surfaceRaised']`
- * @param {string} name
+ * `bg.surfaceRaised` → `['color', 'bg', 'surfaceRaised']`. OpenPencil's MCP refuses dots in new
+ * names, so `nav/selected` is read the same as `nav.selected`.
+ * @param {string} designName
  * @returns {[Category, ...string[]]}
  */
-export function tokenPath(name) {
+export function tokenPath(designName) {
+  const name = designName.replaceAll('/', '.');
   const parts = name.split('.');
   const group = parts[0] ?? '';
   if (FONT_SIZES.includes(name)) return ['fontSize', ...parts];

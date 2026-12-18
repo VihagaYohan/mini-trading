@@ -53,9 +53,34 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Validate Claude credential is configured
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::error title=Missing Claude credential::Set the CLAUDE_CODE_OAUTH_TOKEN repository secret before running this workflow."
+            exit 1
+          fi
+
+      # Claude Code currently misinterprets the action's marker variables in
+      # some runner/provider combinations and exits before its first turn.
+      # Install an exact CLI version and isolate the workaround in a wrapper.
+      - name: Install Claude Code without action markers
+        shell: bash
+        run: |
+          npm install --global @anthropic-ai/claude-code@2.1.352
+          claude_path=$(command -v claude)
+          printf '%s\n' \
+            '#!/usr/bin/env bash' \
+            'unset CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_ACTION' \
+            "exec \"$claude_path\" \"\$@\"" \
+            > "$RUNNER_TEMP/claude"
+          chmod +x "$RUNNER_TEMP/claude"
+
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          path_to_claude_code_executable: ${{ runner.temp }}/claude
           label_trigger: agent
           track_progress: ${{ github.event_name == 'issues' }}
           base_branch: main

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { type Design, MODES, toTokenTree } from '../src/design-tokens.mjs';
+import { type Design, MODES, tokenPath, toTokenTree } from '../src/design-tokens.mjs';
 import { generate } from '../src/generate.mjs';
 import { darkTheme, lightTheme } from '../generated/theme.js';
 
@@ -64,6 +64,11 @@ describe('generated tokens', () => {
   });
 });
 
+it('reads a slash in a design name as a dot', () => {
+  expect(tokenPath('nav/selected')).toEqual(['color', 'nav', 'selected']);
+  expect(tokenPath('brand.onSurface')).toEqual(['color', 'brand', 'onSurface']);
+});
+
 describe('design problems stop the build', () => {
   const withVariable = (name: string, values: Record<string, string | number>): Design => ({
     ...design,
@@ -123,6 +128,11 @@ describe('contrast (WCAG AA for text, 4.5:1)', () => {
       expect(contrast(color.brandOnPrimary, color.brandPrimaryPressed)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(color.priceUp, color.priceFlashUp)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(color.priceDown, color.priceFlashDown)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('selected navigation and the brand card are readable', () => {
+      expect(contrast(color.brandPrimary, color.navSelected)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(color.brandOnSurface, color.brandSurface)).toBeGreaterThanOrEqual(4.5);
     });
   });
 });

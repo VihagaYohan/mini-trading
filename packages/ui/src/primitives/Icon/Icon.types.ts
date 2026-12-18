@@ -16,6 +16,8 @@ export const iconNames = [
   'home',
   'info',
   'language',
+  'leaf',
+  'markets',
   'noResults',
   'plus',
   'refresh',

@@ -23,7 +23,7 @@ it('can be pressed as a whole', async () => {
 it('fills itself with the brand colour', async () => {
   await render(<Card variant="brand" testID="card" />);
   expect(screen.getByTestId('card')).toHaveStyle({
-    backgroundColor: lightTheme.color.brandPrimary,
+    backgroundColor: lightTheme.color.brandSurface,
     borderColor: 'transparent',
   });
 });
