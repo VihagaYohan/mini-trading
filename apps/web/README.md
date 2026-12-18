@@ -11,6 +11,13 @@ From the repository root:
 pnpm --filter @mini/web dev
 ```
 
+Run the browser flow and Arabic/RTL checks with:
+
+```bash
+pnpm --filter @mini/web exec playwright install chromium
+pnpm --filter @mini/web test:e2e
+```
+
 Copy `.env.example` to `.env.local` and set `VITE_API_URL` and `VITE_WS_URL` when running against
 the API. Without those values the app still boots, but market queries show their normal error
 state.
