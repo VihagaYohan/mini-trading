@@ -22,3 +22,21 @@ Send `Authorization: Bearer <accessToken>` for [watchlist operations](../../docs
 After sign-in, POST guest items to /watchlist/merge. Signing out leaves stars intact.
 
 See the [deployment runbook](../../docs/api-deployment.md) for local image checks and the manual release process.
+
+## CMS pages
+
+Set `CMS_ADMIN_EMAILS` to the comma-separated, lower-case email allowlist used by the CMS. CMS
+routes require a valid bearer access token issued by the API and an email in that allowlist.
+
+- GET `/pages/:slug` returns the latest published page and is available to trading clients.
+- GET `/cms/pages` lists page summaries.
+- POST `/cms/pages` creates a draft page.
+- GET `/cms/pages/:slug` returns draft, published content, and version history.
+- PUT `/cms/pages/:slug/draft` saves a draft.
+- POST `/cms/pages/:slug/publish` publishes the current draft as the next immutable version.
+- GET `/cms/pages/:slug/versions` lists versions newest first.
+- POST `/cms/pages/:slug/rollback` publishes a selected historical version as a new version.
+
+All page bodies use the shared schemas in [page.ts](../../packages/contracts/src/page.ts). The API
+validates the complete widget/action shape before storing drafts, so web, mobile, and the CMS use
+the same contract.

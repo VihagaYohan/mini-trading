@@ -14,3 +14,7 @@ export interface SessionVerifier {
   /** Return the verified account UUID, or null for invalid or expired credentials. */
   verifyAccessToken(token: string): Promise<string | null>;
 }
+
+export interface AdminSessionVerifier extends SessionVerifier {
+  verifyAdminAccessToken(token: string, emails: readonly string[]): Promise<string | null>;
+}

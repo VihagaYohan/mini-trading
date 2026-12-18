@@ -5,10 +5,13 @@ import { connect, disconnect } from './adapters/out/postgres/connect';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { registerAuthRoutes } from './adapters/in/http/auth.routes';
 import { registerWatchlistRoutes } from './adapters/in/http/watchlist.routes';
+import { registerPageRoutes } from './adapters/in/http/pages.routes';
 import { GoogleIdTokens } from './adapters/out/google';
 import { PostgresSessions } from './adapters/out/postgres/sessions';
 import { PostgresWatchlist } from './adapters/out/postgres/watchlist';
+import { PostgresPages } from './adapters/out/postgres/pages';
 import { Watchlist } from './application/watchlist';
+import { Pages } from './application/pages';
 import { Auth } from './application/auth';
 import type { GoogleVerifier } from './application/ports/auth';
 import cors from '@fastify/cors';
@@ -76,10 +79,12 @@ export async function buildApp(
       () => randomBytes(32).toString('base64url'),
     );
     const watchlist = new Watchlist(new PostgresWatchlist(db), clock, MAX_WATCHLIST_ITEMS);
+    const pages = new Pages(new PostgresPages(db));
     await app.register(async (scope) => {
       registerDeadline(scope, ACCOUNT_DEADLINE_MS);
       registerAuthRoutes(scope, auth, config.CORS_ORIGINS);
       registerWatchlistRoutes(scope, watchlist, sessions);
+      registerPageRoutes(scope, pages, sessions, config.CMS_ADMIN_EMAILS, clock);
     });
   } else if (config.DATABASE_URL || config.GOOGLE_CLIENT_IDS) {
     app.log.warn('Accounts are off: they need both DATABASE_URL and GOOGLE_CLIENT_IDS');

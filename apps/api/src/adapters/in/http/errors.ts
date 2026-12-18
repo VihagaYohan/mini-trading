@@ -4,7 +4,10 @@ import type { z } from 'zod';
 import { DeadlineError } from './deadline';
 import {
   StockNotFoundError,
+  ForbiddenError,
   UnauthenticatedError,
+  PageConflictError,
+  PageNotFoundError,
   UnavailableError,
   WatchlistFullError,
 } from '../../../application/errors';
@@ -35,6 +38,10 @@ interface Failure {
 function describe(error: FastifyError | Error): Failure {
   if (error instanceof UnauthenticatedError)
     return { status: 401, code: 'unauthenticated', message: 'Valid session required' };
+  if (error instanceof ForbiddenError)
+    return { status: 403, code: 'forbidden', message: 'Admin access required' };
+  if (error instanceof PageConflictError)
+    return { status: 409, code: 'conflict', message: error.message };
   if (error instanceof UnavailableError)
     return { status: 503, code: 'internal', message: 'Try again in a moment' };
   if (error instanceof WatchlistFullError)
@@ -46,6 +53,8 @@ function describe(error: FastifyError | Error): Failure {
   if (error instanceof StockNotFoundError) {
     return { status: 404, code: 'not_found', message: error.message };
   }
+  if (error instanceof PageNotFoundError)
+    return { status: 404, code: 'not_found', message: 'Page not found' };
   // Raised by Fastify itself, such as a malformed URL.
   if ('statusCode' in error && error.statusCode && error.statusCode < 500) {
     return { status: error.statusCode, code: 'validation_failed', message: error.message };
