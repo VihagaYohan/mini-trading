@@ -2,6 +2,7 @@ export default {
   'watchlist.title': 'Watchlist',
   'watchlist.add': 'Add to watchlist',
   'watchlist.remove': 'Remove from watchlist',
+  'watchlist.starLabel': '{{symbol}} in watchlist',
   'watchlist.added': 'Added to watchlist',
   'watchlist.removed': '{{name}} removed from watchlist',
   'watchlist.tip': 'Star stocks to build your watchlist',

@@ -8,6 +8,7 @@ export default {
   'common.share': 'Share',
   'common.seeAll': 'See all',
   'common.backToHome': 'Back to Home',
+  'common.back': 'Back',
   'common.simulatedMarket': 'Simulated market · 24/7',
   'common.disclaimer':
     'Take-home project for Sarwa. Not an official Sarwa product. Prices are simulated.',

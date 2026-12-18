@@ -8,6 +8,7 @@ export default {
   'common.share': 'مشاركة',
   'common.seeAll': 'عرض الكل',
   'common.backToHome': 'العودة إلى الرئيسية',
+  'common.back': 'رجوع',
   'common.simulatedMarket': 'سوق تجريبي · 24/7',
   'common.disclaimer':
     'مشروع تقييم مقدّم إلى Sarwa. ليس منتجًا رسميًا من Sarwa. الأسعار ناتجة عن محاكاة وليست حقيقية.',
