@@ -25,7 +25,10 @@ export interface StockRowProps {
   /** Prices of the last 24 hours, oldest first. */
   sparkline?: readonly number[];
   star?: Omit<WatchlistStarProps, 'testID'>;
-  /** One translated sentence: "Apple Inc., $189.20, up 1.20%". */
+  /**
+   * One translated sentence that starts with the symbol, so that voice control finds the row by what
+   * it shows: "AAPL, Apple Inc., $189.20, up 1.20%".
+   */
   accessibilityLabel: string;
   onPress: () => void;
   /** Web: makes it a link. */
