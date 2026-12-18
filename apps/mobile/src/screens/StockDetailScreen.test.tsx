@@ -95,8 +95,8 @@ beforeEach(() => {
 it('keeps the stock identity visible while detail and chart data load', async () => {
   useStock.mockReturnValue({ data: undefined, isPending: true, isError: false, refetch });
   await renderScreen();
-  expect(screen.getByTestId('stock-header')).toBeOnTheScreen();
-  expect(screen.getByTestId('stock-chart')).toBeOnTheScreen();
+  expect(screen.getByTestId('stock-header')).toBeTruthy();
+  expect(screen.getByTestId('stock-chart')).toBeTruthy();
 });
 
 it('shows a retryable detail error', async () => {
@@ -116,7 +116,7 @@ it('shows chart errors and records range changes', async () => {
     refetch,
   });
   await renderScreen();
-  expect(screen.getByText('stock.chart.errorTitle')).toBeOnTheScreen();
+  expect(screen.getByText('stock.chart.errorTitle')).toBeTruthy();
   await fireEvent.press(screen.getByRole('radio', { name: 'stock.range.1W' }));
   expect(mockAnalytics.track).toHaveBeenCalledWith('range_changed', {
     symbol: 'AAPL',

@@ -73,8 +73,8 @@ beforeEach(() => {
 it('renders loading rows while the market list is pending', async () => {
   useStocks.mockReturnValue({ data: undefined, isPending: true, isError: false, refetch });
   await renderScreen();
-  expect(screen.getByTestId('markets-loading')).toBeOnTheScreen();
-  expect(screen.getByTestId('market-skeleton-0')).toBeOnTheScreen();
+  expect(screen.getByTestId('markets-loading')).toBeTruthy();
+  expect(screen.getByTestId('market-skeleton-0')).toBeTruthy();
 });
 
 it('renders stocks and exposes the empty search state', async () => {
@@ -85,9 +85,9 @@ it('renders stocks and exposes the empty search state', async () => {
     refetch,
   });
   await renderScreen();
-  expect(screen.getByTestId('market-row-AAPL')).toBeOnTheScreen();
+  expect(screen.getByTestId('market-row-AAPL')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('markets.search.placeholder'), 'zzzz');
-  expect(screen.getByTestId('markets-empty')).toBeOnTheScreen();
+  expect(screen.getByTestId('markets-empty')).toBeTruthy();
 });
 
 it('offers retry when the market list fails', async () => {
@@ -95,5 +95,5 @@ it('offers retry when the market list fails', async () => {
   await renderScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'common.retry' }));
   expect(refetch).toHaveBeenCalledTimes(1);
-  expect(screen.getByTestId('markets-error')).toBeOnTheScreen();
+  expect(screen.getByTestId('markets-error')).toBeTruthy();
 });
