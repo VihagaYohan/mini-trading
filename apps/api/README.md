@@ -107,7 +107,14 @@ routes require a valid bearer access token issued by the API and an email in tha
 - POST `/cms/pages/:slug/publish` publishes the current draft as the next immutable version.
 - GET `/cms/pages/:slug/versions` lists versions newest first.
 - POST `/cms/pages/:slug/rollback` publishes a selected historical version as a new version.
+- GET `/cms/pages/:slug/preview?source=draft|published` returns the selected preview payload.
+- GET `/cms/widgets` returns the shared widget registry used by the editor.
+- GET `/cms/translations` returns the page-localized strings and placeholder status.
+- GET `/cms/navigation` returns system routes and published custom pages.
+- GET `/cms/activity` returns recent draft, publish, and rollback activity.
+- GET `/cms/settings` returns read-only environment, admin, domain, and service configuration.
 
 All page bodies use the shared schemas in [page.ts](../../packages/contracts/src/page.ts). The API
 validates the complete widget/action shape before storing drafts, so web, mobile, and the CMS use
-the same contract.
+the same contract. CMS metadata routes are admin-protected and never change the public published
+page response.

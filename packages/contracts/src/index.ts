@@ -1,5 +1,6 @@
 export * from './actions';
 export * from './auth';
+export * from './cms';
 export * from './data-source';
 export * from './error';
 export * from './i18n';

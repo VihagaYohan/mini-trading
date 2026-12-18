@@ -63,6 +63,16 @@ const envSchema = z
       .default('http://localhost:5173,http://localhost:5174')
       .transform((list) => list.split(',').map((origin) => origin.trim()))
       .pipe(z.array(webOriginSchema)),
+    ALLOWED_EXTERNAL_DOMAINS: z
+      .string()
+      .default('example.com,help.example.com')
+      .transform((list) =>
+        list
+          .split(',')
+          .map((domain) => domain.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.string().regex(/^[a-z0-9.-]+$/i))),
     /** Another seed gives another market. Servers with the same seed show the same prices. */
     SIMULATOR_SEED: z.coerce.number().int().default(42),
     /**
