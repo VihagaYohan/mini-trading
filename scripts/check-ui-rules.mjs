@@ -18,6 +18,8 @@ const EXEMPT = [
   /[\\/]node_modules[\\/]/,
   /[\\/](dist|dist-package|storybook-static)[\\/]/,
   /apps[\\/]api[\\/]/,
+  // The CMS authoring surface is intentionally English-only; localized copy is edited as content.
+  /apps[\\/]cms[\\/]/,
 ];
 const COLOUR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\()/;
 // Arbitrary Tailwind lengths for text, spacing, offsets and corners, and font sizes written as a number.
