@@ -8,6 +8,7 @@ import { useMemo, type PropsWithChildren } from 'react';
 import { AnalyticsProvider } from './analytics';
 import { I18nProvider, useAppI18n } from './i18n';
 import { MarketProvider } from './market';
+import { PageProvider } from './page';
 import { SocketProvider } from './socket';
 import { AppThemeProvider, useAppTheme } from './theme';
 import { WatchlistProvider } from './watchlist';
@@ -37,9 +38,11 @@ function ThemedProviders({ children }: PropsWithChildren) {
     <AppThemeProvider>
       <ThemeBridge>
         <MarketProvider>
-          <WatchlistProvider>
-            <SocketProvider>{children}</SocketProvider>
-          </WatchlistProvider>
+          <PageProvider>
+            <WatchlistProvider>
+              <SocketProvider>{children}</SocketProvider>
+            </WatchlistProvider>
+          </PageProvider>
         </MarketProvider>
       </ThemeBridge>
     </AppThemeProvider>

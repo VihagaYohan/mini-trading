@@ -1,6 +1,8 @@
 import { createMemoryFlags, FeatureFlagsContext } from '@mini/core/flags';
 import { createContext, useContext, useMemo, type PropsWithChildren } from 'react';
 
+import { appConfig } from '@/config';
+
 export interface AnalyticsClient {
   track(event: string, properties?: Record<string, unknown>): void;
 }
@@ -8,7 +10,7 @@ export interface AnalyticsClient {
 const AnalyticsContext = createContext<AnalyticsClient>({ track: () => {} });
 
 export function AnalyticsProvider({ children }: PropsWithChildren) {
-  const flags = useMemo(() => createMemoryFlags(), []);
+  const flags = useMemo(() => createMemoryFlags({ 'cms-home': appConfig.cmsHome }), []);
   const analytics = useMemo<AnalyticsClient>(
     () => ({
       track: (event, properties) => {

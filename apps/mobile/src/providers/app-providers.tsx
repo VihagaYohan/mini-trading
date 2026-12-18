@@ -11,6 +11,7 @@ import { AnalyticsProvider } from './analytics';
 import { FontsProvider } from './fonts';
 import { I18nProvider, useAppI18n } from './i18n';
 import { MarketProvider } from './market';
+import { PageProvider } from './page';
 import { SessionProvider } from './session';
 import { SocketProvider } from './socket';
 import { WindowSizeProvider } from './window-size';
@@ -41,11 +42,13 @@ export function AppProviders({ children }: PropsWithChildren) {
                 <FontsProvider>
                   <DesignSystemProvider>
                     <MarketProvider>
-                      <WatchlistProvider>
-                        <SessionProvider>
-                          <SocketProvider>{children}</SocketProvider>
-                        </SessionProvider>
-                      </WatchlistProvider>
+                      <PageProvider>
+                        <WatchlistProvider>
+                          <SessionProvider>
+                            <SocketProvider>{children}</SocketProvider>
+                          </SessionProvider>
+                        </WatchlistProvider>
+                      </PageProvider>
                     </MarketProvider>
                   </DesignSystemProvider>
                 </FontsProvider>

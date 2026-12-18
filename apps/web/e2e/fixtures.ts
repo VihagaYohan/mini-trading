@@ -43,6 +43,29 @@ const appleCandles = [
   { time: BASE_TIME - 3_600_000, open: 187.5, high: 190, low: 187, close: 189.2, volume: 30_000 },
 ];
 
+const cmsHomePage: Page = {
+  schemaVersion: 1,
+  slug: 'home',
+  kind: 'home',
+  title: { en: 'CMS Discover', ar: 'اكتشف' },
+  version: 1,
+  publishedAt: BASE_TIME,
+  sections: [
+    {
+      id: 'welcome',
+      widget: 'heroBanner',
+      version: 1,
+      props: {
+        title: { en: 'Build your portfolio', ar: 'ابنِ محفظتك' },
+        body: { en: 'Explore the market with Mini Trade.', ar: 'استكشف السوق مع ميني تريد.' },
+        ctaLabel: { en: 'View markets', ar: 'عرض الأسواق' },
+      },
+      data: null,
+      actions: { onCtaPress: { type: 'navigate', route: { name: 'markets' } } },
+    },
+  ],
+};
+
 function jsonResponse(route: Route, body: unknown) {
   return route.fulfill({
     status: 200,
@@ -68,6 +91,11 @@ export async function mockMarketApi(page: Page) {
           { stock: microsoftStock, quote: microsoftQuote, sparkline: [418, 419, 420, 420.5] },
         ],
       });
+      return;
+    }
+
+    if (pathname === '/pages/home') {
+      await jsonResponse(route, cmsHomePage);
       return;
     }
 
