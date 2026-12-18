@@ -8,7 +8,7 @@ import type { NavProps } from '../TabBar/TabBar.types';
 export interface SidebarProps<Key extends string = string> extends NavProps<Key> {
   /** Default: `full`. */
   variant?: 'full' | 'rail';
-  /** "Mini Trade", next to the mark at the top. Shown in `full` only. Never translated. */
+  /** "Mini Trade", below the mark at the top. Shown in `full` only. Never translated. */
   appName: string;
 }
 

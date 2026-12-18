@@ -32,10 +32,11 @@ export function Sidebar<Key extends string>({
       }}
     >
       <View
+        testID={testID && `${testID}-brand`}
         style={{
-          flexDirection: full ? 'row' : 'column',
-          alignItems: 'center',
-          gap: theme.space[12],
+          flexDirection: 'column',
+          alignItems: full ? 'flex-start' : 'center',
+          gap: full ? 0 : theme.space[12],
           paddingHorizontal: full ? theme.space[4] : 0,
         }}
       >

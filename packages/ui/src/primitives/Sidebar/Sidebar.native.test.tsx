@@ -20,6 +20,7 @@ it('shows the name of the app and selects the open place', async () => {
     />,
   );
   expect(screen.getByText('Mini Trade')).toBeOnTheScreen();
+  expect(screen.getByTestId('side-brand')).toHaveStyle({ flexDirection: 'column' });
   expect(screen.getByTestId('side')).toHaveStyle({ width: 190 });
   expect(screen.getByRole('tab', { name: 'Markets' })).toBeSelected();
   await fireEvent.press(screen.getByRole('tab', { name: 'Home' }));

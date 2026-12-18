@@ -28,10 +28,14 @@ export function Sidebar<Key extends string>({
       }}
     >
       <div
-        className={cx('ui:flex ui:items-center', full ? 'ui:flex-row' : 'ui:flex-col')}
-        style={{ gap: 'var(--mt-space-12)', paddingInline: full ? 'var(--mt-space-4)' : 0 }}
+        data-testid={testID && `${testID}-brand`}
+        className={cx('ui:flex ui:flex-col', full ? 'ui:items-start' : 'ui:items-center')}
+        style={{
+          gap: full ? 0 : 'var(--mt-space-12)',
+          paddingInline: full ? 'var(--mt-space-4)' : 0,
+        }}
       >
-        {/* Decoration: the name next to it, or the label of the navigation, says it all. */}
+        {/* Decoration: the name below it, or the label of the navigation, says it all. */}
         <span
           aria-hidden="true"
           className="ui:flex ui:shrink-0 ui:items-center ui:justify-center ui:rounded-lg ui:bg-brand-primary"

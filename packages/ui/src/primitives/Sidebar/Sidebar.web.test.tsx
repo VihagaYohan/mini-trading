@@ -25,6 +25,7 @@ it('shows the name of the app and marks the open place', async () => {
   );
   expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
   expect(screen.getByText('Mini Trade')).toBeTruthy();
+  expect(screen.getByTestId('side-brand').classList).toContain('ui:flex-col');
   expect(screen.getByRole('button', { name: 'Markets' }).getAttribute('aria-current')).toBe('page');
   expect(screen.getByTestId('side').style.width).toBe('190px');
   await userEvent.click(screen.getByRole('button', { name: 'Home' }));
