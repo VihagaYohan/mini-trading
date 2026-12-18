@@ -10,6 +10,7 @@ Client logic shared by the mobile and web apps. Nothing here imports React Nativ
 | `@mini/core/watchlist` | Guest persistence, signed-in sync, merge and query hooks | `auth`, a storage port, an HTTP request adapter                     |
 | `@mini/core/analytics` | Typed `Analytics` port and memory implementation         | PostHog adapter in the app                                          |
 | `@mini/core/flags`     | `useFlag`, `isFlagOn`, `createPostHogFlags`              | A PostHog client in `FeatureFlagsContext`, or `createMemoryFlags()` |
+| `@mini/core/page`      | `PageRenderer`, widget registry, data bindings, actions  | Widget views, data wrappers, navigator and URL opener               |
 | `@mini/core/size`      | `useSizeClass`, `sizeClassOf`                            | The window width in `WindowSizeContext`                             |
 
 ## What an app has to do
