@@ -25,7 +25,7 @@ The Expo plugin (Expo Skills and Expo MCP) stays the source of current Expo know
 
 ## Consequences
 
-- Every pull request gets the same review, from the rules on `main` (the action restores `.claude/` and `AGENTS.md` from the base branch). Branch protection on `main`, not the agents' tool lists, keeps unreviewed code out.
+- Every pull request gets the same review, from the rules on `main` (on `pull_request` events the action restores `.claude/` and `AGENTS.md` from the base branch). Branch protection on `main`, not the agents' tool lists, keeps unreviewed code out.
 - Nobody tests the app on a device in CI; screens are checked by Storybook with axe in Chromium, and by hand.
 - Runs use the owner's Claude subscription limits; reviews run on open/ready, not on every push.
 - If Simulators become available, Expo's Agentic CI goes into `apps/mobile/.eas/` next to these workflows.

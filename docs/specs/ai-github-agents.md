@@ -1,7 +1,7 @@
 # Spec: agents on GitHub (review and issue to PR)
 
 - **Goal:** the agents that run on a laptop today also run on GitHub, so every pull request gets the same AI review and a labelled issue can become a pull request without a laptop. This follows the ideas of Expo's [agentic workflows](https://docs.expo.dev/agentic-workflows/introduction/) within the free Expo plan.
-- **Tier:** T1 (AI workflow). **Branch:** `claude/project-thread-ke32ax`. **Decision:** [ADR 0014](../adr/0014-agents-on-github-without-expo-simulators.md).
+- **Tier:** T1 (AI workflow). **Branch:** the branch of this PR. **Decision:** [ADR 0014](../adr/0014-agents-on-github-without-expo-simulators.md).
 
 ## Why not Expo's workflows as they are
 
@@ -20,14 +20,14 @@ Both use [`anthropics/claude-code-action@v1`](https://github.com/anthropics/clau
 
 **`claude-review.yml`:** on a same-repo pull request that is opened, reopened or marked ready (not drafts, not every push, to save usage), and on a pull request comment `@claude review` from someone on the repo. Claude follows `.claude/commands/review.md`: `code-reviewer`, plus `design-system-guardian` and `a11y-rtl-auditor` when UI changed, and posts one comment. It runs with the job's read-only `GITHUB_TOKEN`, so it can comment but not push. Pull requests opened by `claude.yml` are reviewed too (`allowed_bots: claude[bot]`).
 
-**`claude.yml`:** when an issue gets the `agent` label, or someone on the repo writes `@claude` in a comment. Claude reads `AGENTS.md`, plans in a comment first for non-trivial work, builds on a `claude/` branch with conventional commits, runs the checks and opens a pull request into `main`, which `claude-review.yml` then reviews. On an existing pull request it may push fixes to that pull request's branch. It never merges.
+**`claude.yml`:** when an issue gets the `agent` label, or someone on the repo writes `@claude` in a comment. Claude reads `AGENTS.md`, plans in a comment first for non-trivial work, builds on a `claude/` branch with conventional commits, runs the checks and opens a pull request into `main`, which `claude-review.yml` then reviews. It pushes only to `claude/` branches and never merges.
 
 ## Safety
 
 - **Branch protection on `main` is the real guarantee:** pull request and one approving review required, no bypass for the Claude app. The tool lists and the `deny` rules in `.claude/settings.json` are a second layer, not a boundary.
 - On a public repo anyone can open an issue. Add the `agent` label only to issues you have read: the agent reads the issue body and comments, and its job can write to the repo.
-- Only people with write access can start a run (checked by the action and, for comments, in the workflow's `if`). Pull requests from forks are skipped.
-- On pull requests the action restores `.claude/`, `AGENTS.md`, `CLAUDE.md` and `.mcp.json` from `main`, so a branch cannot change the rules its own review uses. The pull request's own code still runs (`pnpm install`, tests), which is why only same-repo pull requests from people with write access get here.
+- Only people with write access can start a run (checked by the action and, for comments, in the workflow's `if`). Pull requests from forks are skipped, on the comment path too (the job checks the head repository before checking out).
+- On `pull_request` events the action restores `.claude/`, `AGENTS.md`, `CLAUDE.md` and `.mcp.json` from `main`, so a branch cannot change the rules its own review uses. On the `@claude review` path the workflow checks out the pull request itself, so treat that restore as unconfirmed there. The pull request's own code still runs (`pnpm install`, tests), which is why only same-repo pull requests from people with write access get here.
 - `concurrency` per issue or pull request, `timeout-minutes` and `--max-turns` cap usage.
 
 ## Owner setup (once)

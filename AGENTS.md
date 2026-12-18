@@ -93,4 +93,5 @@ pnpm tokens:check       # fails when generated tokens differ from the design
 
 - `.github/workflows/claude-review.yml`: the `/review` agents comment on every ready pull request.
 - `.github/workflows/claude.yml`: an issue labelled `agent`, or `@claude` in a comment, becomes a pull request on a `claude/` branch. The same rules apply: plan first, conventional commits, checks pass, never merge or push to `main`.
+- They do nothing until the owner setup is done (secret, `agent` label, branch protection on `main`): see [the spec](docs/specs/ai-github-agents.md#owner-setup-once).
 - Why not Expo's agentic workflows with Simulators: [ADR 0014](docs/adr/0014-agents-on-github-without-expo-simulators.md).
