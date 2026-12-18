@@ -73,6 +73,15 @@ src/
 
 The design tints the selected tab with `price.flashUp`. A navigation item is not a price, so the pieces get a token of their own, **`nav.selected`** (decided by Yohan on 18 Dec), added to the design's variables and synced with `sync-tokens` in PR 2. Same values as `price.flashUp` today, so nothing looks different; no alpha on `brand` at runtime.
 
+**Built in PR 1 (18 Dec), and what is left open:**
+
+- `MarketSummaryCard` sits on `Card variant="brand"` (texts in the tone `onBrand`) and shows the value in a new numeric `Text` variant, `priceXl`: 36, the design's 32 on the type scale. At 44 (`display`) the line did not fit next to the value on a 390 phone. The line hides when the card is narrower than value plus line.
+- The change on the card has no price colour: up and down colours are too faint on the brand colour (2.4:1 in light). It keeps the arrow and the sign, and `changeLabel` (required) says the direction in words. The design's lime change and pale subtitle have no tokens; they are left out.
+- **Open, for Yohan:** in dark mode `brand.primary` is lime, so the card turns lime with dark text, while the design keeps it dark green in both themes. Proposal: two design variables, `brand.surface` and `brand.onSurface` (dark green and white in both themes), added in PR 2 together with `nav.selected`. The skeleton on the card would then get an on-brand colour too; today it is the usual `border.subtle`.
+- The card's icon is `chart`; the design draws Lucide's `activity`, which `Icon` does not have yet.
+- `AccountMenu` uses rows of 56 (`ListItem` `md`); the design's account row is 71. `ListItem` got `busy`: the row keeps the focus and says that it works, where `disabled` would drop the focus. Sign out is a neutral row, as in the design.
+- Without `onPress`, the card is read in four stops (title, value, change, subtitle). One sentence for the static card would need a labelled group in `Stack`; left for PR 8 (Home) if VoiceOver shows it is needed.
+
 **`@mini/core`** keeps only ports and logic; anything that imports a native module lives in `apps/mobile/src/platform` (AGENTS.md rule 1; `core-auth-flags-size.md` already left the adapters to the apps):
 
 - `@mini/core/watchlist`: Query hooks for `GET`, `PUT`, `DELETE /watchlist` through `authorized`, optimistic toggles with rollback and an undo, and a guest store on an injected key-value port (same shape as `AuthStorage`). After `signIn` it sends `POST /watchlist/merge` once and returns `added` for the "3 stocks synced" toast; the guest list stays on the device after sign-out. A queue for offline changes when signed in.
