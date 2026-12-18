@@ -12,6 +12,9 @@ export default {
     '^lucide-react-native$':
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
   },
+  // The first test of a file loads and transforms React Native: 2 s on a fast computer with an
+  // empty cache, over 5 s on a GitHub runner with two cores (Dialog failed so on main).
+  testTimeout: 20_000,
   // The build output holds a second copy of package.json's exports.
   modulePathIgnorePatterns: ['<rootDir>/dist/'],
 };
