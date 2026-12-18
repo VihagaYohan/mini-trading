@@ -19,7 +19,7 @@ export function Card({
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: variant === 'flat' ? theme.color.borderSubtle : 'transparent',
-    backgroundColor: theme.color.bgSurface,
+    backgroundColor: variant === 'brand' ? theme.color.brandPrimary : theme.color.bgSurface,
     ...(variant === 'raised' && { boxShadow: raisedShadow(alpha(theme.color.bgOverlay, 0.07)) }),
   };
   if (!onPress) {
@@ -35,7 +35,13 @@ export function Card({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [style, pressed && { borderColor: theme.color.borderStrong }]}
+      style={({ pressed }) => [
+        style,
+        pressed &&
+          (variant === 'brand'
+            ? { backgroundColor: theme.color.brandPrimaryPressed }
+            : { borderColor: theme.color.borderStrong }),
+      ]}
     >
       <InsideRow value={false}>{children}</InsideRow>
     </Pressable>

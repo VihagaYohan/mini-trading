@@ -2,6 +2,7 @@ export default {
   'settings.title': 'Settings',
   'settings.account': 'Account',
   'settings.guestAccount': 'Guest account',
+  'settings.guestAccountHint': 'Sign in to sync your watchlist',
   'settings.preferences': 'Preferences',
   'settings.language': 'Language',
   'settings.languageRestart': 'The app will restart to apply right-to-left layout.',

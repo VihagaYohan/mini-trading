@@ -1,6 +1,7 @@
-import type { Candle, Locale, Range, Stock, StockListItem } from '@mini/contracts';
+import type { Candle, Locale, Range, Stock, StockListItem, User } from '@mini/contracts';
 import { expectTypeOf, it } from 'vitest';
 import type {
+  AccountUser,
   ChartPoint,
   ChartRange,
   LanguageSwitcherProps,
@@ -19,4 +20,5 @@ it('takes what the API sends', () => {
   expectTypeOf<Candle['close']>().toEqualTypeOf<ChartPoint['price']>();
   expectTypeOf<Range>().toEqualTypeOf<ChartRange>();
   expectTypeOf<Locale>().toEqualTypeOf<LanguageSwitcherProps['value']>();
+  expectTypeOf<User>().toExtend<AccountUser>();
 });

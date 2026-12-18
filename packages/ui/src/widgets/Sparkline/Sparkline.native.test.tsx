@@ -9,3 +9,9 @@ it('keeps its place without prices', async () => {
   await rerender(<Sparkline prices={[1, 2]} direction="up" testID="line" />);
   expect(screen.getByTestId('line', hidden).children).toHaveLength(1);
 });
+
+it('has a larger size for cards', async () => {
+  const hidden = { includeHiddenElements: true };
+  await render(<Sparkline prices={[1, 2]} direction="up" size="lg" onBrand testID="line" />);
+  expect(screen.getByTestId('line', hidden)).toHaveStyle({ width: 120, height: 56 });
+});

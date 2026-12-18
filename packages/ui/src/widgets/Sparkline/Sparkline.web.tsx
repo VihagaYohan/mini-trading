@@ -2,17 +2,17 @@ import { cx } from '../../internal/cx';
 import { linePath, plot } from '../../internal/plot';
 import { directionTones } from '../../theme/direction';
 import { toneClasses } from '../../theme/tones';
-import { SPARKLINE, type SparklineProps } from './Sparkline.types';
+import { SPARKLINE_SIZES, type SparklineProps } from './Sparkline.types';
 
-export function Sparkline({ prices, direction, testID }: SparklineProps) {
-  const { width, height, stroke } = SPARKLINE;
+export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: SparklineProps) {
+  const { width, height, stroke } = SPARKLINE_SIZES[size];
   return (
     <svg
       aria-hidden="true"
       data-testid={testID}
       width={width}
       height={height}
-      className={cx('ui:shrink-0', toneClasses[directionTones[direction]])}
+      className={cx('ui:shrink-0', toneClasses[onBrand ? 'onBrand' : directionTones[direction]])}
     >
       {prices.length > 1 && (
         <path

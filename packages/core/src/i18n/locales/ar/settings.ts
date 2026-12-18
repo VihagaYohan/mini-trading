@@ -2,6 +2,7 @@ export default {
   'settings.title': 'الإعدادات',
   'settings.account': 'الحساب',
   'settings.guestAccount': 'حساب زائر',
+  'settings.guestAccountHint': 'سجّل الدخول لمزامنة المفضلة',
   'settings.preferences': 'التفضيلات',
   'settings.language': 'اللغة',
   'settings.languageRestart': 'سيُعاد تشغيل التطبيق لتطبيق اتجاه العرض الجديد.',
