@@ -2,13 +2,15 @@
 
 Client logic shared by the mobile and web apps. Nothing here imports React Native or uses the DOM: each app passes in what its platform offers.
 
-| Entry               | What                                                | The app provides                                                    |
-| ------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
-| `@mini/core/i18n`   | Texts, number formats, text direction               | Device languages, storage                                           |
-| `@mini/core/market` | REST queries, live quotes, the Redux slice for them | `get`, a WebSocket, timers                                          |
-| `@mini/core/auth`   | `createAuthClient`, `useSession`                    | `post`, storage (SecureStore or `localStorage`), timers             |
-| `@mini/core/flags`  | `useFlag`, `isFlagOn`, `createPostHogFlags`         | A PostHog client in `FeatureFlagsContext`, or `createMemoryFlags()` |
-| `@mini/core/size`   | `useSizeClass`, `sizeClassOf`                       | The window width in `WindowSizeContext`                             |
+| Entry                  | What                                                     | The app provides                                                    |
+| ---------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `@mini/core/i18n`      | Texts, number formats, text direction                    | Device languages, storage                                           |
+| `@mini/core/market`    | REST queries, live quotes, the Redux slice for them      | `get`, a WebSocket, timers                                          |
+| `@mini/core/auth`      | `createAuthClient`, `useSession`                         | `post`, storage (SecureStore or `localStorage`), timers             |
+| `@mini/core/watchlist` | Guest persistence, signed-in sync, merge and query hooks | `auth`, a storage port, an HTTP request adapter                     |
+| `@mini/core/analytics` | Typed `Analytics` port and memory implementation         | PostHog adapter in the app                                          |
+| `@mini/core/flags`     | `useFlag`, `isFlagOn`, `createPostHogFlags`              | A PostHog client in `FeatureFlagsContext`, or `createMemoryFlags()` |
+| `@mini/core/size`      | `useSizeClass`, `sizeClassOf`                            | The window width in `WindowSizeContext`                             |
 
 ## What an app has to do
 

@@ -6,10 +6,12 @@
   "type": "module",
   "exports": {
     "./auth": "./src/auth/index.ts",
+    "./analytics": "./src/analytics.ts",
     "./flags": "./src/flags.ts",
     "./i18n": "./src/i18n/index.ts",
     "./market": "./src/market/index.ts",
-    "./size": "./src/size.ts"
+    "./size": "./src/size.ts",
+    "./watchlist": "./src/watchlist/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
