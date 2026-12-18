@@ -256,20 +256,22 @@ function CmsWorkspace({
           </Stack>
         </Card>
       </div>
-      <div className="cms-shell">
-        <aside className={mobileNavOpen ? 'cms-sidebar cms-sidebar--open' : 'cms-sidebar'}>
+      <div className={selectedSlug ? 'cms-shell cms-shell--editor' : 'cms-shell'}>
+        <aside
+          className={`${mobileNavOpen ? 'cms-sidebar cms-sidebar--open' : 'cms-sidebar'}${selectedSlug ? ' cms-sidebar--editor' : ''}`}
+        >
           <div className="cms-sidebar__brand">
             <div className="cms-brand-mark cms-brand-mark--small">
               <Icon name="leaf" size="md" tone="onBrand" />
             </div>
-            <Stack gap={2}>
-              <Text variant="label" weight="semibold">
-                Mini Trade
-              </Text>
-              <Text variant="caption" tone="muted">
-                Content Studio
-              </Text>
-            </Stack>
+            <Text variant="titleMd" weight="semibold" tone="onBrand">
+              Mini Trade
+            </Text>
+          </div>
+          <div className="cms-sidebar__eyebrow">
+            <Text variant="caption" weight="bold" tone="onBrand">
+              CONTENT STUDIO
+            </Text>
           </div>
           <nav aria-label="CMS sections" className="cms-nav">
             <NavButton
@@ -324,13 +326,16 @@ function CmsWorkspace({
             />
           </nav>
           <div className="cms-sidebar__footer">
-            <Text variant="caption" tone="muted">
-              Signed in as
-            </Text>
-            <Text variant="caption" lines={1}>
-              {user.email}
-            </Text>
-            <Button label="Sign out" variant="ghost" icon="signOut" onPress={signOut} />
+            <Button label="Help centre" variant="ghost" icon="info" onPress={() => undefined} />
+            <div className="cms-account">
+              <Text variant="caption" tone="onBrand">
+                Signed in as
+              </Text>
+              <Text variant="caption" tone="onBrand" lines={1}>
+                {user.email}
+              </Text>
+              <Button label="Sign out" variant="ghost" icon="signOut" onPress={signOut} />
+            </div>
           </div>
         </aside>
         <div className="cms-main">
@@ -340,19 +345,41 @@ function CmsWorkspace({
               variant="ghost"
               onPress={() => setMobileNavOpen((open) => !open)}
             />
-            <Stack gap={4}>
+            {selectedSlug ? (
+              <div className="cms-breadcrumb">
+                <Button
+                  label="Back to pages"
+                  variant="ghost"
+                  icon="back"
+                  onPress={() => setSelectedSlug(null)}
+                />
+                <Text variant="caption" tone="muted">
+                  /
+                </Text>
+                <Text weight="semibold">{selectedSlug === 'home' ? 'Home' : selectedSlug}</Text>
+              </div>
+            ) : (
               <Text variant="titleMd" heading={1}>
-                {selectedSlug ? `Edit ${selectedSlug}` : screenLabel(screen)}
+                Content Studio
               </Text>
-              <Text variant="caption" tone="muted">
-                Server-driven content workspace
-              </Text>
-            </Stack>
+            )}
             <span className="cms-topbar__spacer" />
-            <Badge label="Preview" tone="warning" icon="cloud" />
-            <div className="cms-avatar" aria-label={user.name}>
-              {user.name.slice(0, 1).toUpperCase()}
-            </div>
+            <Badge label="Preview" tone="info" />
+            <button
+              type="button"
+              className="cms-avatar"
+              aria-label={`Sign out ${user.name}`}
+              onClick={signOut}
+            >
+              {user.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((part) => part[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+            </button>
+            <span className="cms-avatar-chevron" aria-hidden="true" />
           </header>
           <main className="cms-content">
             {screen === 'pages' &&
@@ -395,17 +422,13 @@ function NavButton({
   );
 }
 
-function screenLabel(screen: string) {
-  return screen === 'navigation'
-    ? 'Navigation'
-    : `${screen.charAt(0).toUpperCase()}${screen.slice(1)}`;
-}
-
 function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
   const { api } = useCms();
   const queryClient = useQueryClient();
   const pages = useQuery({ queryKey: ['cms-pages'], queryFn: api.listPages });
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<'all' | 'published' | 'draft'>('all');
+  const [app, setApp] = useState<'all' | 'web' | 'mobile'>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const create = useMutation({
     mutationFn: api.createPage,
@@ -415,9 +438,17 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
       onOpen(page.summary.slug);
     },
   });
-  const filtered = (pages.data ?? []).filter((page) =>
-    `${page.title.en} ${page.slug}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = (pages.data ?? []).filter((page) => {
+    const matchesSearch = `${page.title.en} ${page.slug}`
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesStatus =
+      status === 'all' ||
+      (status === 'published' ? page.publishedVersion !== null : page.publishedVersion === null);
+    return matchesSearch && matchesStatus && app !== 'mobile';
+  });
+  const systemCount = filtered.filter((page) => page.kind !== 'custom').length;
+  const customCount = filtered.filter((page) => page.kind === 'custom').length;
 
   if (pages.isPending) return <PageLoading />;
   if (pages.error) return <CmsError error={pages.error} retry={() => void pages.refetch()} />;
@@ -429,44 +460,76 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
           <Text variant="titleLg" heading={2}>
             Pages
           </Text>
-          <Text tone="secondary">Author and publish the layouts consumed by web and mobile.</Text>
+          <Text tone="secondary">Manage layouts and content across web and mobile.</Text>
         </Stack>
         <Button label="Create page" icon="plus" onPress={() => setCreateOpen(true)} />
       </div>
-      <Card padding={0}>
-        <div className="cms-toolbar">
-          <Input
-            label="Search pages"
-            hideLabel
-            value={search}
-            onChange={setSearch}
-            type="search"
-            placeholder="Search by name or slug"
-            clearLabel="Clear search"
-          />
-          <Badge label={`${filtered.length} pages`} tone="neutral" />
-        </div>
-        {filtered.length ? (
-          <div className="cms-table" role="table" aria-label="Pages">
-            <div className="cms-table__row cms-table__row--header" role="row">
-              <span>Page</span>
-              <span>Status</span>
-              <span>Published</span>
-              <span>Action</span>
+      <div className="cms-toolbar cms-pages-toolbar">
+        <Input
+          label="Search pages"
+          hideLabel
+          value={search}
+          onChange={setSearch}
+          type="search"
+          placeholder="Search by name or slug"
+          clearLabel="Clear search"
+        />
+        <span className="cms-toolbar__spacer" />
+        <select
+          className="cms-select cms-select--compact"
+          value={status}
+          onChange={(event) => setStatus(event.target.value as typeof status)}
+          aria-label="Page status"
+        >
+          <option value="all">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft changes</option>
+        </select>
+        <select
+          className="cms-select cms-select--compact"
+          value={app}
+          onChange={(event) => setApp(event.target.value as typeof app)}
+          aria-label="Application"
+        >
+          <option value="all">All apps</option>
+          <option value="web">Web</option>
+          <option value="mobile">Mobile</option>
+        </select>
+      </div>
+      <div className="cms-pages-table-card">
+        <Card padding={0}>
+          {filtered.length ? (
+            <div className="cms-table" role="table" aria-label="Pages">
+              <div className="cms-table__row cms-table__row--header" role="row">
+                <span>Page</span>
+                <span>Type</span>
+                <span>Status</span>
+                <span>Last updated</span>
+                <span>Used in</span>
+                <span>Action</span>
+              </div>
+              {filtered.map((page) => (
+                <PageRow key={page.id} page={page} onOpen={onOpen} />
+              ))}
             </div>
-            {filtered.map((page) => (
-              <PageRow key={page.id} page={page} onOpen={onOpen} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon="noResults"
-            title="No pages found"
-            body="Create a page to link to it from any widget."
-            action={{ label: 'Create page', onPress: () => setCreateOpen(true) }}
-          />
-        )}
-      </Card>
+          ) : (
+            <EmptyState
+              icon="noResults"
+              title="No pages found"
+              body="Create a page to link to it from any widget."
+              action={{ label: 'Create page', onPress: () => setCreateOpen(true) }}
+            />
+          )}
+        </Card>
+      </div>
+      <div className="cms-page-summary">
+        <Text variant="caption" tone="muted">
+          {filtered.length} pages · {systemCount} system pages, {customCount} custom pages
+        </Text>
+        <Text variant="caption" tone="muted">
+          Page 1 of 1
+        </Text>
+      </div>
       <CreatePageDialog
         open={createOpen}
         loading={create.isPending}
@@ -493,15 +556,23 @@ function PageRow({ page, onOpen }: { page: PageSummary; onOpen: (slug: string) =
         </Text>
       </span>
       <span>
+        <Badge label={page.kind === 'custom' ? 'Custom page' : 'System page'} tone="neutral" />
+      </span>
+      <span>
         <Badge label={status} tone={page.publishedVersion === null ? 'warning' : 'success'} />
       </span>
       <span>
         <Text variant="caption" tone="muted">
-          {page.publishedVersion ? `Version ${page.publishedVersion}` : 'Not published'}
+          {new Date(page.draftUpdatedAt).toLocaleDateString()}
         </Text>
       </span>
       <span>
-        <Icon name="forward" tone="muted" />
+        <Text variant="caption" tone="muted">
+          Web · Mobile
+        </Text>
+      </span>
+      <span>
+        <Icon name="forward" tone="muted" accessibilityLabel={`Open ${page.title.en}`} />
       </span>
     </button>
   );
@@ -781,7 +852,7 @@ function SectionOutline({
     onChange(next);
   };
   return (
-    <Card padding={20}>
+    <Card padding={16}>
       <Stack gap={16}>
         <div className="cms-panel-heading">
           <Text variant="titleMd" heading={3}>
@@ -900,12 +971,22 @@ function PreviewPanel({
 }) {
   const [device, setDevice] = useState<'phone' | 'tablet' | 'desktop'>('phone');
   return (
-    <Card padding={20}>
-      <Stack gap={16}>
-        <div className="cms-panel-heading">
-          <Text variant="titleMd" heading={3}>
-            Live preview
-          </Text>
+    <Card padding={0}>
+      <Stack gap={0}>
+        <div className="cms-preview-toolbar">
+          <div className="cms-preview-devices" role="group" aria-label="Preview device">
+            {(['phone', 'tablet', 'desktop'] as const).map((item) => (
+              <button
+                type="button"
+                className={device === item ? 'active' : ''}
+                key={item}
+                onClick={() => setDevice(item)}
+              >
+                {item.charAt(0).toUpperCase() + item.slice(1)}
+              </button>
+            ))}
+          </div>
+          <span className="cms-topbar__spacer" />
           <div className="cms-segmented">
             <button
               type="button"
@@ -922,18 +1003,10 @@ function PreviewPanel({
               العربية
             </button>
           </div>
-        </div>
-        <div className="cms-preview-controls" role="group" aria-label="Preview device">
-          {(['phone', 'tablet', 'desktop'] as const).map((item) => (
-            <button
-              type="button"
-              className={device === item ? 'active' : ''}
-              key={item}
-              onClick={() => setDevice(item)}
-            >
-              {item.charAt(0).toUpperCase() + item.slice(1)}
-            </button>
-          ))}
+          <Text variant="caption" tone="secondary">
+            Signed in
+          </Text>
+          <span className="cms-preview-toggle" aria-hidden="true" />
         </div>
         <div
           className={`cms-device-preview cms-device-preview--${device}`}
@@ -956,7 +1029,8 @@ function PreviewPanel({
           )}
         </div>
         <Text variant="caption" tone="muted">
-          Preview uses shared UI primitives and the page payload that clients will receive.
+          {device === 'phone' ? '390 px' : device === 'tablet' ? '768 px' : '1440 px'} · Simulated
+          data
         </Text>
       </Stack>
     </Card>
