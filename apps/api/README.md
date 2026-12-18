@@ -1,3 +1,44 @@
+# Local database commands
+
+The API can run the market simulator without a database. Use the following commands when you
+need the local Postgres database for account routes, CMS pages, or database-backed integration
+tests.
+
+From the repository root, create the local API environment file once:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+In `apps/api/.env`, set a local Postgres password and use the same password in `DATABASE_URL`:
+
+```dotenv
+POSTGRES_PASSWORD=mini-local-password
+DATABASE_URL=postgres://mini:mini-local-password@127.0.0.1:5432/mini
+```
+
+Start Postgres with Docker Desktop running:
+
+```bash
+docker compose --env-file apps/api/.env up -d postgres
+```
+
+Apply migrations and seed the database:
+
+```bash
+pnpm --filter @mini/api db:migrate
+pnpm --filter @mini/api db:seed
+```
+
+To add the demo CMS pages, run:
+
+```bash
+pnpm --filter @mini/api db:seed-cms
+```
+
+The CMS seed is idempotent and skips slugs that already exist. It creates the Home, Stock Detail,
+and Investing Basics pages. The local `.env` file is ignored by Git and must not be committed.
+
 # Account routes
 
 The simulator works with no database. To enable accounts, set DATABASE_URL,
