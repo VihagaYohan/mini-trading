@@ -1,6 +1,5 @@
 import { Pressable, View } from 'react-native';
 import { controlHeight } from '../../theme/layout';
-import { navSelected } from '../../theme/nav';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
@@ -50,7 +49,7 @@ export function TabBar<Key extends string>({
               paddingHorizontal: theme.space[4],
               borderRadius: theme.radius.lg,
               backgroundColor: current
-                ? theme.color[navSelected.color]
+                ? theme.color.navSelected
                 : pressed
                   ? theme.color.borderSubtle
                   : 'transparent',

@@ -17,6 +17,7 @@ it('is a named navigation that marks the open place as the current page', async 
   const nav = screen.getByRole('navigation', { name: 'Main' });
   expect(within(nav).getAllByRole('listitem')).toHaveLength(3);
   expect(screen.getByRole('button', { name: 'Home' }).getAttribute('aria-current')).toBe('page');
+  expect(screen.getByRole('button', { name: 'Home' }).classList).toContain('ui:bg-nav-selected');
   expect(screen.getByRole('button', { name: 'Settings' }).hasAttribute('aria-current')).toBe(false);
   await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
   expect(onSelect).toHaveBeenCalledWith('settings');

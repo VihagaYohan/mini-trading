@@ -1,6 +1,5 @@
 import { cx } from '../../internal/cx';
 import { Press } from '../../internal/Press';
-import { navSelected } from '../../theme/nav';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
 import type { TabBarProps } from './TabBar.types';
@@ -40,7 +39,7 @@ export function TabBar<Key extends string>({
                 testID={testID && `${testID}-${item.key}`}
                 className={cx(
                   'ui:flex ui:min-h-14 ui:w-full ui:min-w-0 ui:flex-col ui:items-center ui:justify-center ui:gap-1 ui:rounded-lg ui:border-0 ui:px-1',
-                  current ? navSelected.className : 'ui:bg-transparent ui:hover:bg-border-subtle',
+                  current ? 'ui:bg-nav-selected' : 'ui:bg-transparent ui:hover:bg-border-subtle',
                 )}
               >
                 <Icon name={item.icon} tone={current ? 'brand' : 'muted'} />

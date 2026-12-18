@@ -1,6 +1,5 @@
 import { cx } from '../../internal/cx';
 import { Press } from '../../internal/Press';
-import { navSelected } from '../../theme/nav';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
 import { MARK, sidebarWidth, type SidebarProps } from './Sidebar.types';
@@ -65,7 +64,7 @@ export function Sidebar<Key extends string>({
                   full
                     ? 'ui:flex-row ui:gap-3 ui:px-3'
                     : 'ui:flex-col ui:justify-center ui:gap-1 ui:px-1',
-                  current ? navSelected.className : 'ui:bg-transparent ui:hover:bg-border-subtle',
+                  current ? 'ui:bg-nav-selected' : 'ui:bg-transparent ui:hover:bg-border-subtle',
                 )}
               >
                 <Icon name={item.icon} tone={current ? 'brand' : 'muted'} />
