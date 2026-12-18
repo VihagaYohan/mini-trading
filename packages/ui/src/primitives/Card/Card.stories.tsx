@@ -24,10 +24,10 @@ export const Brand: Story = {
   render: () => (
     <Card variant="brand">
       <Stack gap={8}>
-        <Text variant="titleMd" tone="onBrand" heading={2}>
+        <Text variant="titleMd" tone="onBrandSurface" heading={2}>
           Market overview · نظرة على السوق
         </Text>
-        <Text tone="onBrand">Prices are simulated. · الأسعار للمحاكاة فقط.</Text>
+        <Text tone="onBrandSurface">Prices are simulated. · الأسعار للمحاكاة فقط.</Text>
       </Stack>
     </Card>
   ),

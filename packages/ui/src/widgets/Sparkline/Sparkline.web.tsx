@@ -12,7 +12,10 @@ export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: S
       data-testid={testID}
       width={width}
       height={height}
-      className={cx('ui:shrink-0', toneClasses[onBrand ? 'onBrand' : directionTones[direction]])}
+      className={cx(
+        'ui:shrink-0',
+        toneClasses[onBrand ? 'onBrandSurface' : directionTones[direction]],
+      )}
     >
       {prices.length > 1 && (
         <path

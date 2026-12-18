@@ -25,7 +25,7 @@ it('shows the value and the change with an arrow, read without the arrow', () =>
     screen.getAllByText((_, node) => node?.textContent === '▼\u00a0−32.10 (−0.55%)').length,
   ).toBeGreaterThan(0);
   expect(screen.getByText('Mini 500 · Simulated index')).toBeTruthy();
-  expect(screen.getByTestId('card').classList).toContain('ui:bg-brand-primary');
+  expect(screen.getByTestId('card').classList).toContain('ui:bg-brand-surface');
   expect(screen.queryByRole('button')).toBeNull();
 });
 

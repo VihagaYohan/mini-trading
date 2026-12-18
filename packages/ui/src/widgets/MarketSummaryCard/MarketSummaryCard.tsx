@@ -75,10 +75,10 @@ export function MarketSummaryCard({
   const content = (
     <Stack gap={12}>
       <Stack direction="row" justify="between" align="center" gap={8}>
-        <Text weight="semibold" tone="onBrand" heading={2} lines={1}>
+        <Text weight="semibold" tone="onBrandSurface" heading={2} lines={1}>
           {title}
         </Text>
-        <Icon name="chart" tone="onBrand" />
+        <Icon name="chart" tone="onBrandSurface" />
       </Stack>
       <Stack direction="row" justify="between" align="end" gap={12}>
         <KeepWidth>
@@ -90,13 +90,13 @@ export function MarketSummaryCard({
           ) : (
             <Stack gap={4}>
               {/* Never cut: a price that loses its end is a wrong price. */}
-              <Text variant="priceXl" tone="onBrand">
+              <Text variant="priceXl" tone="onBrandSurface">
                 {valueText}
               </Text>
               <Text
                 variant="label"
                 weight="semibold"
-                tone="onBrand"
+                tone="onBrandSurface"
                 ltr
                 accessibilityLabel={changeLabel}
               >
@@ -118,7 +118,7 @@ export function MarketSummaryCard({
       </Stack>
       {/* Not cut to one line: a cut line takes its direction from its first letter, and the name of
           the index is Latin inside Arabic. */}
-      <Text variant="caption" tone="onBrand">
+      <Text variant="caption" tone="onBrandSurface">
         {subtitle}
       </Text>
     </Stack>

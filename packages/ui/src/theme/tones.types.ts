@@ -6,6 +6,8 @@ export type Tone =
   | 'inverse'
   | 'brand'
   | 'onBrand'
+  /** Text on a `brand` card, which stays dark green in both themes. */
+  | 'onBrandSurface'
   | 'up'
   | 'down'
   | 'neutral'

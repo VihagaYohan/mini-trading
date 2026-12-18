@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 interface CardBase {
   children?: ReactNode;
   /**
-   * Default: `flat`, with a border. `raised` has a shadow. `brand` is filled with the brand colour,
-   * for one highlight per screen: its texts and icons use the tone `onBrand`.
+   * Default: `flat`, with a border. `raised` has a shadow. `brand` is filled with the dark brand green
+   * in both themes, for one highlight per screen: its texts and icons use the tone `onBrandSurface`.
    */
   variant?: 'flat' | 'raised' | 'brand';
   /** Default: 20. */

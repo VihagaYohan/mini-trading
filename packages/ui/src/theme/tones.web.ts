@@ -8,6 +8,7 @@ export const toneClasses: Record<Tone, string> = {
   inverse: 'ui:text-text-inverse',
   brand: 'ui:text-brand-primary',
   onBrand: 'ui:text-brand-on-primary',
+  onBrandSurface: 'ui:text-brand-on-surface',
   up: 'ui:text-price-up',
   down: 'ui:text-price-down',
   neutral: 'ui:text-price-neutral',

@@ -8,6 +8,7 @@ export const toneColors: Record<Tone, keyof Theme['color']> = {
   inverse: 'textInverse',
   brand: 'brandPrimary',
   onBrand: 'brandOnPrimary',
+  onBrandSurface: 'brandOnSurface',
   up: 'priceUp',
   down: 'priceDown',
   neutral: 'priceNeutral',

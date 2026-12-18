@@ -21,7 +21,7 @@ export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: S
           <Path
             d={linePath(plot(prices), width, height)}
             fill="none"
-            stroke={theme.color[toneColors[onBrand ? 'onBrand' : directionTones[direction]]]}
+            stroke={theme.color[toneColors[onBrand ? 'onBrandSurface' : directionTones[direction]]]}
             strokeWidth={stroke}
             strokeLinejoin="round"
           />
