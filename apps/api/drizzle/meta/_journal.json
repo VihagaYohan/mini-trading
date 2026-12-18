@@ -29,6 +29,13 @@
       "when": 1797515663014,
       "tag": "0003_session_families",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797606318618,
+      "tag": "0004_lumpy_deadpool",
+      "breakpoints": true
     }
   ]
 }

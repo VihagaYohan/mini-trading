@@ -23,16 +23,16 @@ Protect the GitHub `production` environment with required reviewers and main-onl
 
 Set these **environment variables in GitHub** (Settings → Environments → production):
 
-| Variable                                  | Value                                                                                                                                                       |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GCP_PROJECT_ID, GCP_REGION                | Project ID and region                                                                                                                                       |
-| AR_REPOSITORY, RUN_SERVICE, MIGRATION_JOB | Short names for the Docker repository, dedicated API service and dedicated migration job                                                                    |
-| WIF_PROVIDER                              | `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`                                                                            |
-| DEPLOY_SA                                 | Deployer email. Artifact Registry Writer on the repository, Run Developer with job execution permission, and Service Account User on both workload accounts |
-| RUNTIME_SA, MIGRATION_SA                  | Separate service account emails. Each needs Cloud SQL Client and Secret Manager Secret Accessor on its own secret                                           |
-| CLOUD_SQL_CONNECTION_NAME                 | `project:region:instance`. Keep the full path including `/cloudsql/` and `/.s.PGSQL.5432` under 108 bytes                                                   |
-| DATABASE_SECRET, MIGRATION_SECRET         | Separate Secret Manager references like `api-db:3` and `migration-db:2`. Pin numeric versions                                                               |
-| GOOGLE_CLIENT_IDS, CORS_ORIGINS           | Comma-separated Google OAuth client IDs and exact HTTPS web origins respectively. No spaces, pipes or trailing slashes                                      |
+| Variable                                          | Value                                                                                                                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GCP_PROJECT_ID, GCP_REGION                        | Project ID and region                                                                                                                                       |
+| AR_REPOSITORY, RUN_SERVICE, MIGRATION_JOB         | Short names for the Docker repository, dedicated API service and dedicated migration job                                                                    |
+| WIF_PROVIDER                                      | `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`                                                                            |
+| DEPLOY_SA                                         | Deployer email. Artifact Registry Writer on the repository, Run Developer with job execution permission, and Service Account User on both workload accounts |
+| RUNTIME_SA, MIGRATION_SA                          | Separate service account emails. Each needs Cloud SQL Client and Secret Manager Secret Accessor on its own secret                                           |
+| CLOUD_SQL_CONNECTION_NAME                         | `project:region:instance`. Keep the full path including `/cloudsql/` and `/.s.PGSQL.5432` under 108 bytes                                                   |
+| DATABASE_SECRET, MIGRATION_SECRET                 | Separate Secret Manager references like `api-db:3` and `migration-db:2`. Pin numeric versions                                                               |
+| GOOGLE_CLIENT_IDS, CMS_ADMIN_EMAILS, CORS_ORIGINS | Comma-separated Google OAuth client IDs, lower-case CMS admin emails, and exact HTTPS web origins respectively. No pipes or trailing slashes                |
 
 Both secret payloads supply DATABASE_URL in the form `postgres://USER:PERCENT_ENCODED_PASSWORD@localhost:5432/DATABASE`. Use URL-safe usernames and database names. The host placeholder passes URL validation. The mounted socket overrides it and the connector encrypts the remote connection. Use a migration role able to create the Drizzle schema and own application tables. Keep DDL out of the runtime role. The service accepts 500 concurrent requests per instance, of which 400 may be open price sockets (`MAX_SOCKETS`). Keep the second number lower, or sockets can block REST and health checks. There is no rate limit per client yet: add one before opening public access. Budget for ten connections per service instance plus migrations and overlap during rollouts.
 

@@ -9,6 +9,8 @@ import {
   dataSourceSchema,
   linksOf,
   matchPath,
+  pageSchema,
+  pageVersionSchema,
   pageContentSchema,
   parsePage,
   richTextSchema,
@@ -201,6 +203,28 @@ describe('publishing a page (strict)', () => {
     expect(dataSourceSchema.safeParse({ source: 'http', params: { url: 'x' } }).success).toBe(
       false,
     );
+  });
+});
+
+describe('page API contracts', () => {
+  it('accepts a published page and version after a JSON round trip', () => {
+    const publishedPage = published(homePage);
+    expect(pageSchema.parse(throughJson(publishedPage))).toEqual(publishedPage);
+    expect(
+      pageVersionSchema.parse({
+        version: 7,
+        status: 'published',
+        content: homePage,
+        publishedAt: publishedPage.publishedAt,
+        publishedBy: '3f0f7c1e-8b59-4f0e-9a44-0d8f6f6c2b11',
+        note: 'Initial home layout',
+      }),
+    ).toMatchObject({ version: 7, status: 'published' });
+  });
+
+  it('rejects malformed version metadata and unknown publish fields', () => {
+    expect(pageVersionSchema.safeParse({ version: 0 }).success).toBe(false);
+    expect(pageVersionSchema.safeParse({ version: 1, status: 'draft' }).success).toBe(false);
   });
 });
 

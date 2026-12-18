@@ -5,6 +5,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -98,4 +99,39 @@ export const refreshToken = pgTable(
     replacedAt: bigint('replaced_at', { mode: 'number' }),
   },
   (t) => [index('refresh_token_user').on(t.userId), index('refresh_token_family').on(t.familyId)],
+);
+
+export const cmsPage = pgTable('page', {
+  id: uuid().primaryKey().defaultRandom(),
+  slug: text().notNull().unique(),
+  kind: text({ enum: ['home', 'stockDetail', 'custom'] }).notNull(),
+  titleEn: text('title_en').notNull(),
+  titleAr: text('title_ar').notNull(),
+  draftContent: jsonb('draft_content').notNull(),
+  draftUpdatedAt: bigint('draft_updated_at', { mode: 'number' }).notNull(),
+  draftUpdatedBy: uuid('draft_updated_by')
+    .notNull()
+    .references(() => appUser.id),
+  publishedVersion: integer('published_version'),
+});
+
+export const cmsPageVersion = pgTable(
+  'page_version',
+  {
+    pageId: uuid('page_id')
+      .notNull()
+      .references(() => cmsPage.id, { onDelete: 'cascade' }),
+    version: integer().notNull(),
+    content: jsonb().notNull(),
+    status: text({ enum: ['published', 'archived'] }).notNull(),
+    note: text(),
+    publishedBy: uuid('published_by')
+      .notNull()
+      .references(() => appUser.id),
+    publishedAt: bigint('published_at', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.version] }),
+    index('page_version_page_status').on(t.pageId, t.status),
+  ],
 );

@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { and, eq, gt, isNotNull, isNull, lte } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type { Credentials, GoogleIdentity, SessionStore } from '../../../application/ports/auth';
 import type { Clock } from '../../../application/ports/clock';
-import type { SessionVerifier } from '../../../application/ports/watchlist';
+import type { AdminSessionVerifier } from '../../../application/ports/watchlist';
 import { appUser, refreshToken as session } from './schema';
 
 function digest(token: string) {
@@ -21,7 +21,7 @@ function hashes(pair: Credentials) {
 function matches(token: string, platform: Credentials['platform']) {
   return and(eq(session.refreshHash, digest(token)), eq(session.platform, platform));
 }
-export class PostgresSessions implements SessionStore, SessionVerifier {
+export class PostgresSessions implements SessionStore, AdminSessionVerifier {
   constructor(
     private readonly db: PostgresJsDatabase,
     private readonly clock: Clock,
@@ -114,6 +114,23 @@ export class PostgresSessions implements SessionStore, SessionVerifier {
           eq(session.accessHash, digest(token)),
           gt(session.accessExpiresAt, this.clock.now()),
           isNotNull(appUser.googleSubject),
+        ),
+      );
+    return row?.id ?? null;
+  }
+
+  async verifyAdminAccessToken(token: string, emails: readonly string[]) {
+    if (!emails.length) return null;
+    const [row] = await this.db
+      .select({ id: appUser.id })
+      .from(session)
+      .innerJoin(appUser, eq(session.userId, appUser.id))
+      .where(
+        and(
+          eq(session.accessHash, digest(token)),
+          gt(session.accessExpiresAt, this.clock.now()),
+          isNotNull(appUser.googleSubject),
+          inArray(appUser.email, emails),
         ),
       );
     return row?.id ?? null;

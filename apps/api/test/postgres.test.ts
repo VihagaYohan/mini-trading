@@ -1,7 +1,11 @@
 import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
-import { sessionResponseSchema } from '@mini/contracts';
-import { MAX_WATCHLIST_ITEMS } from '@mini/contracts';
+import {
+  MAX_WATCHLIST_ITEMS,
+  pageSchema,
+  pageVersionsResponseSchema,
+  sessionResponseSchema,
+} from '@mini/contracts';
 import { PostgresWatchlist } from '../src/adapters/out/postgres/watchlist';
 import { Watchlist } from '../src/application/watchlist';
 import { PostgresSessions } from '../src/adapters/out/postgres/sessions';
@@ -335,6 +339,156 @@ it('adds new stocks with every migration, without touching candles', async () =>
     expect(stocks.find(({ symbol }) => symbol === 'AAPL')?.name).toBe('Apple Inc.');
     expect(await db.select().from(day)).toEqual([]);
   } finally {
+    await client.end();
+    await container.stop();
+  }
+}, 120_000);
+
+it('publishes, serves, and rolls back CMS pages for allowlisted admins', async () => {
+  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const url = container.getConnectionUri();
+  const client = postgres(url);
+  const now = 1_700_000_000_000;
+  const app = await (async () => {
+    const db = drizzle(client);
+    await migrate(db, { migrationsFolder: './drizzle' });
+    return buildApp(
+      loadConfig({
+        DATABASE_URL: url,
+        GOOGLE_CLIENT_IDS: 'test.apps.googleusercontent.com',
+        CMS_ADMIN_EMAILS: 'admin@example.org',
+        LOG_LEVEL: 'silent',
+      }),
+      { now: () => now },
+      {
+        async verify(subject) {
+          return {
+            subject,
+            email: subject === 'admin' ? 'admin@example.org' : 'user@example.org',
+            name: subject,
+            pictureUrl: null,
+          };
+        },
+      },
+    );
+  })();
+  try {
+    const login = async (subject: string) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/auth/google',
+        payload: { platform: 'native', idToken: subject },
+      });
+      return sessionResponseSchema.parse(response.json()).accessToken;
+    };
+    const admin = await login('admin');
+    const user = await login('user');
+    const authorization = (accessToken: string) => ({ authorization: `Bearer ${accessToken}` });
+    const firstDraft = {
+      schemaVersion: 1,
+      slug: 'home',
+      kind: 'home',
+      title: { en: 'Home', ar: 'الرئيسية' },
+      sections: [],
+    };
+    const secondDraft = { ...firstDraft, title: { en: 'Markets', ar: 'الأسواق' } };
+
+    expect((await app.inject({ method: 'GET', url: '/pages/home' })).statusCode).toBe(404);
+    expect(
+      (
+        await app.inject({
+          method: 'GET',
+          url: '/cms/pages',
+          headers: authorization(user),
+        })
+      ).statusCode,
+    ).toBe(403);
+    const created = await app.inject({
+      method: 'POST',
+      url: '/cms/pages',
+      headers: authorization(admin),
+      payload: firstDraft,
+    });
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({ summary: { slug: 'home', publishedVersion: null } });
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/cms/pages',
+          headers: authorization(admin),
+          payload: firstDraft,
+        })
+      ).statusCode,
+    ).toBe(409);
+
+    const published = await app.inject({
+      method: 'POST',
+      url: '/cms/pages/home/publish',
+      headers: authorization(admin),
+      payload: {},
+    });
+    expect(published.statusCode).toBe(200);
+    expect(pageSchema.parse(published.json().published)).toMatchObject({
+      version: 1,
+      title: firstDraft.title,
+    });
+    expect(
+      pageSchema.parse((await app.inject({ method: 'GET', url: '/pages/home' })).json()),
+    ).toMatchObject({
+      version: 1,
+      title: firstDraft.title,
+    });
+
+    const mismatchedDraft = await app.inject({
+      method: 'PUT',
+      url: '/cms/pages/home/draft',
+      headers: authorization(admin),
+      payload: { ...secondDraft, slug: 'other' },
+    });
+    expect(mismatchedDraft.statusCode).toBe(400);
+    expect(
+      (
+        await app.inject({
+          method: 'PUT',
+          url: '/cms/pages/home/draft',
+          headers: authorization(admin),
+          payload: secondDraft,
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/cms/pages/home/publish',
+          headers: authorization(admin),
+          payload: { note: 'Update title' },
+        })
+      ).json().published.version,
+    ).toBe(2);
+
+    const versions = await app.inject({
+      method: 'GET',
+      url: '/cms/pages/home/versions',
+      headers: authorization(admin),
+    });
+    expect(pageVersionsResponseSchema.parse(versions.json()).map(({ version }) => version)).toEqual(
+      [2, 1],
+    );
+    const rolledBack = await app.inject({
+      method: 'POST',
+      url: '/cms/pages/home/rollback',
+      headers: authorization(admin),
+      payload: { version: 1 },
+    });
+    expect(rolledBack.statusCode).toBe(200);
+    expect(pageSchema.parse(rolledBack.json().published)).toMatchObject({
+      version: 3,
+      title: firstDraft.title,
+    });
+  } finally {
+    await app.close();
     await client.end();
     await container.stop();
   }

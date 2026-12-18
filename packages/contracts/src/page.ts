@@ -101,6 +101,13 @@ const looseContentSchema = z
   });
 export type PageContent = z.infer<typeof looseContentSchema>;
 
+/** A published page as it crosses the API boundary. The content was already checked on publish. */
+export const pageSchema = z.object({
+  ...contentFields,
+  ...releaseFields,
+  sections: z.array(sectionSchema).max(MAX_SECTIONS),
+});
+
 /**
  * What the CMS sends to publish a page. Everything must be valid, and fields the schema does not
  * know are errors. Apps read pages with `parsePage` instead.
@@ -118,6 +125,45 @@ export const pageContentSchema = z.unknown().transform((input, context): PageCon
 
 /** A published page, as the API serves it. */
 export type Page = PageContent & z.infer<z.ZodObject<typeof releaseFields>>;
+
+export const pageVersionSchema = z.object({
+  version: z.int().positive(),
+  status: z.enum(['published', 'archived']),
+  content: pageContentSchema,
+  publishedAt: timeSchema,
+  publishedBy: z.uuid(),
+  note: z.string().max(500).optional(),
+});
+export type PageVersion = z.infer<typeof pageVersionSchema>;
+
+export const pageSummarySchema = z.object({
+  id: z.uuid(),
+  slug: slugSchema,
+  kind: contentFields.kind,
+  title: localizedTextSchema,
+  draftUpdatedAt: timeSchema,
+  publishedVersion: z.int().positive().nullable(),
+});
+export type PageSummary = z.infer<typeof pageSummarySchema>;
+
+export const cmsPageSchema = z.object({
+  summary: pageSummarySchema,
+  draft: pageContentSchema,
+  published: pageSchema.nullable(),
+  versions: z.array(pageVersionSchema),
+});
+export type CmsPage = z.infer<typeof cmsPageSchema>;
+
+export const pageSummariesResponseSchema = z.array(pageSummarySchema);
+export const pageVersionsResponseSchema = z.array(pageVersionSchema);
+
+export const pageSlugParamsSchema = z.object({ slug: slugSchema });
+export const createPageRequestSchema = pageContentSchema;
+export const saveDraftRequestSchema = pageContentSchema;
+export const publishPageRequestSchema = z
+  .object({ note: z.string().trim().min(1).max(500).optional() })
+  .strict();
+export const rollbackPageRequestSchema = z.object({ version: z.int().positive() }).strict();
 
 export type SectionProblem = 'unknownWidget' | 'unknownVersion' | 'invalid' | 'duplicateId';
 
