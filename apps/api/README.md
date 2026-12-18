@@ -7,6 +7,10 @@ Google ID token audiences. No client secret is required. Set CORS_ORIGINS to
 exact trusted web origins in deployment. Use HTTPS and credentialed browser
 requests. Prefer same-site hosting to avoid third-party cookie blocking.
 
+To populate the local CMS with published demo pages without overwriting existing pages, run
+`pnpm --filter @mini/api db:seed-cms` after migrations. The seed adds Home, Stock Detail, and an
+Investing Basics page; it is idempotent and skips any slug that already exists.
+
 Use the [auth contracts](../../packages/contracts/src/auth.ts) for JSON bodies.
 
 - POST /auth/google exchanges an ID token and platform for a session.

@@ -13,7 +13,8 @@
     "test:integration": "vitest run test/postgres.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env src/database.ts migrate",
-    "db:seed": "tsx --env-file-if-exists=.env src/database.ts seed"
+    "db:seed": "tsx --env-file-if-exists=.env src/database.ts seed",
+    "db:seed-cms": "tsx --env-file-if-exists=.env src/database.ts seed-cms"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
