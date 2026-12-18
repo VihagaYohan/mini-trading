@@ -1,0 +1,54 @@
+name: Claude review
+
+# The /review agents (code-reviewer, plus the UI reviewers when UI changed) on every ready pull request.
+# Spec: docs/specs/ai-github-agents.md. Comment "@claude review" to run again after more pushes.
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            BASE: origin/${{ github.event.pull_request.base.ref }}
+
+            Review this pull request by following .claude/commands/review.md against BASE:
+            run the code-reviewer agent, and also design-system-guardian and a11y-rtl-auditor
+            when the diff touches UI or translations, in parallel.
+            Post the agents' Markdown, one after the other, as ONE comment with
+            `gh pr comment <PR NUMBER> --body-file <file>`. Do not push, commit or edit files.
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Agent,Read,Grep,Glob,Write,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(pnpm typecheck),Bash(pnpm lint),Bash(pnpm test),Bash(pnpm check:ui-rules),Bash(pnpm i18n:check),Bash(pnpm deps:check),Bash(pnpm --filter:*)"
