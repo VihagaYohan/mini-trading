@@ -18,4 +18,6 @@ A widget is a component from `create-component` that shows data. Follow that ski
 7. **Live data:** prices change up to four times a second. No announcements, no layout changes, no timers that stay after the widget is gone. Test with fake timers.
 8. **Stories:** one per data state, with fixed data. Add one that ticks if the widget reacts to changes.
 
+Ask `a11y-rtl-auditor` to look at the live states in particular: announcements and values that follow the price.
+
 Done when the checks of `create-component` and `pnpm deps:check` pass and you have looked at every state in Arabic and dark.
