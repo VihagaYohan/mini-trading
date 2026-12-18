@@ -4,14 +4,15 @@ How this project is built with AI, kept as a running log. The setup itself is co
 
 ## Tools
 
-| Tool                                                 | Used for                                                                                                    |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Claude Code (Opus)                                   | Planning, implementation, reviews, docs                                                                     |
-| Expo plugin for Claude Code (Expo Skills + Expo MCP) | Current Expo / EAS / Expo Router APIs instead of model memory                                               |
-| OpenPencil                                           | UI design, generated from `docs/features/*`                                                                 |
-| `open-pencil` MCP server (`.mcp.json`)               | Reads (and, only when asked, edits) the design open in the OpenPencil desktop app; saving files is disabled |
-| `tools/design` + `read-design` skill                 | Decodes the design export so agents read real frames, sizes, fonts and tokens                               |
-| GitHub Actions                                       | Deterministic gates that AI output must pass                                                                |
+| Tool                                                   | Used for                                                                                                    |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Claude Code (Opus)                                     | Planning, implementation, reviews, docs                                                                     |
+| Expo plugin for Claude Code (Expo Skills + Expo MCP)   | Current Expo / EAS / Expo Router APIs instead of model memory                                               |
+| OpenPencil                                             | UI design, generated from `docs/features/*`                                                                 |
+| `open-pencil` MCP server (`.mcp.json`)                 | Reads (and, only when asked, edits) the design open in the OpenPencil desktop app; saving files is disabled |
+| `tools/design` + `read-design` skill                   | Decodes the design export so agents read real frames, sizes, fonts and tokens                               |
+| GitHub Actions                                         | Deterministic gates that AI output must pass                                                                |
+| `claude-code-action` (`.github/workflows/claude*.yml`) | The `/review` agents on every ready pull request; issues labelled `agent` become pull requests              |
 
 ## The loop
 
@@ -56,3 +57,4 @@ How this project is built with AI, kept as a running log. The setup itself is co
 | 2026-12-18 | Phase 3.3 basic components                                   | Claude: `create-component` and `read-design`; spec, 15 components for web and native, axe on every story, contrast computed from the tokens                                                                                | Looking at the stories found English names on Arabic pages that lost their beginning, which no test had seen. The test on the built CSS caught a class that does not exist. `code-reviewer` found 4 major bugs that 366 green tests had missed, such as a card that could not be clicked; fixes were measured in a browser                   |
 | 2026-12-18 | Phase 3.4 trading widgets                                    | Claude: new skill `create-widget`, `read-design`, `write-adr` (ADR 0013, own SVG charts); spec, 14 components for web and native                                                                                           | Looking at narrow phones showed `A…` in place of `AAPL`; the sparkline now gives way. The contrast test caught a red change on a selected row. `code-reviewer` found 4 major bugs that 593 green tests had missed: a price flash longer than the tick of the API would have stayed lit, and the crosshair fell off the live end of the chart |
 | 2026-12-18 | Phase 3.5 UI agents                                          | Claude: agents `design-system-guardian`, `a11y-rtl-auditor` and `test-writer`, wired into `/review` and the component skills; Playwright with axe on every story in CI; [first run](reviews/ui-agents-first-run.md)        | The first run found 28 problems in code that had passed 600 tests and two reviews, such as faint control outlines and focus lost when a toast closes. `test-writer` found a price that flashed red when it was not a number. The browser test found a stock row that voice control could not find                                            |
+| 2026-12-18 | Mac setup and agents on GitHub                               | Claude: checked the Mac clone (LF, no Windows leftovers), read Expo's skills and agentic workflow guides, spec, ADR 0014 (`write-adr`), `claude-review.yml` and `claude.yml` with `claude-code-action`                     | Expo's agentic workflows need Expo Simulators, which the free plan lacks; the owner chose agents that review and open pull requests over a paid plan or an emulator in Actions                                                                                                                                                               |

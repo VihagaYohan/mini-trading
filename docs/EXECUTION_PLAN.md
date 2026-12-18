@@ -26,7 +26,7 @@
 
 **0.3 Tooling for agents (30 min)**
 - `.claude/settings.json`: enable the Expo plugin (Expo Skills + Expo MCP), permissions allowlist for `pnpm`, `git`, `docker`.
-- `.mcp.json`: OpenPencil MCP (reads `design/*.op`), Expo MCP. (Add shadcn / PostHog MCP later if useful.)
+- `.mcp.json`: OpenPencil MCP (reads `design/*.op`). The Expo MCP comes with the Expo plugin, not `.mcp.json`. (Add shadcn / PostHog MCP later if useful.)
 - Hooks: after file edits run prettier + eslint on changed files; pre-commit blocks hard-coded UI strings and raw hex colours.
 - Done: `/mcp` shows the servers connected; an edit triggers the formatter.
 

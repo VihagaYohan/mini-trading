@@ -69,7 +69,7 @@ pnpm tokens:check       # fails when generated tokens differ from the design
 
 ## Git workflow
 
-- Never commit to `main`. Branch per change: `feat/<scope>-<thing>`, `fix/…`, `chore/…`, `docs/…`.
+- Never commit to `main`. Branch per change: `feat/<scope>-<thing>`, `fix/…`, `chore/…`, `docs/…`; `claude/…` for branches that agents on GitHub create.
 - Conventional commits (`feat(web): add markets table`), enforced by commitlint.
 - Plan first: post the plan (PR description or `docs/specs/`) before writing code for anything non-trivial.
 - Open a PR into `main`; run the `code-reviewer` agent and address findings before merge.
@@ -84,4 +84,14 @@ pnpm tokens:check       # fails when generated tokens differ from the design
 ## Expo specifics
 
 - Use the Expo plugin skills (`expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-dev-client`, `eas-update`, `eas-workflows`) and the Expo MCP server for up-to-date Expo APIs instead of guessing from memory.
-- The mobile app uses a development build (Google Sign-In via Nitro is not available in Expo Go).
+- The plugin (`expo@claude-plugins-official`, enabled in `.claude/settings.json`) registers the Expo MCP server itself; do not add it to `.mcp.json`. Sign in once with `/mcp` in Claude Code.
+- Read the Expo docs for the SDK in `apps/mobile/package.json`: <https://docs.expo.dev/llms.txt> (index of every page). React Native: <https://reactnative.dev/docs/getting-started>.
+- `apps/mobile/AGENTS.md` (written by `create-expo-app` when the app is created) adds the Expo app's own rules; this file wins where they differ.
+- The mobile app uses a development build (Google Sign-In via Nitro is not available in Expo Go). Install native packages with `npx expo install`, check with `npx expo doctor`.
+
+## Agents on GitHub
+
+- `.github/workflows/claude-review.yml`: the `/review` agents comment on every ready pull request.
+- `.github/workflows/claude.yml`: an issue labelled `agent`, or `@claude` in a comment, becomes a pull request on a `claude/` branch. The same rules apply: plan first, conventional commits, checks pass, never merge or push to `main`.
+- They do nothing until the owner setup is done (secret, `agent` label, branch protection on `main`): see [the spec](docs/specs/ai-github-agents.md#owner-setup-once).
+- Why not Expo's agentic workflows with Simulators: [ADR 0014](docs/adr/0014-agents-on-github-without-expo-simulators.md).
