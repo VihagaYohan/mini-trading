@@ -14,6 +14,11 @@ Set `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` in `.env.local`. The API must be 
 `DATABASE_URL`, `GOOGLE_CLIENT_IDS`, and `CMS_ADMIN_EMAILS`. Google Identity Services is loaded only
 when a client ID is configured; no refresh token is exposed to browser JavaScript.
 
+Before Google OAuth is available, local development can use the explicit local-admin button. Set
+`VITE_LOCAL_AUTH_ENABLED=true` in the CMS `.env.local`, then set `LOCAL_AUTH_ENABLED=true`,
+`LOCAL_AUTH_EMAIL`, `LOCAL_AUTH_NAME`, and the matching `CMS_ADMIN_EMAILS` in `apps/api/.env`.
+The API local mode is development-only and must not be enabled in production.
+
 The first slice includes page list/create, section outline, draft save, publish, live preview, and
 version rollback. Translations, route references, and richer schema-generated inspectors build on
 the same contracts in subsequent CMS increments.

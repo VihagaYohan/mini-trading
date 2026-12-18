@@ -117,6 +117,15 @@ describe('session', () => {
     expect(storage.write).not.toHaveBeenCalled();
   });
 
+  it('supports explicit local sign-in through the web session flow', async () => {
+    const { auth, api } = setup('web');
+
+    await auth.signInLocal();
+
+    expect(auth.getState()).toMatchObject({ status: 'signed_in', user: { id: ALICE } });
+    expect(api.post).toHaveBeenCalledWith('/auth/local', { platform: 'web' }, 'include');
+  });
+
   it('becomes a guest after a 401, but not without an answer', async () => {
     const { auth, api, disk } = setup('native', saved('old'));
     api.next.push(offline, offline);

@@ -39,6 +39,31 @@ pnpm --filter @mini/api db:seed-cms
 The CMS seed is idempotent and skips slugs that already exist. It creates the Home, Stock Detail,
 and Investing Basics pages. The local `.env` file is ignored by Git and must not be committed.
 
+## Development-only local CMS login
+
+Google OAuth is the normal CMS authentication path. To inspect the seeded pages before a Google
+client ID is available, enable the guarded local admin login in `apps/api/.env`:
+
+```dotenv
+NODE_ENV=development
+LOCAL_AUTH_ENABLED=true
+LOCAL_AUTH_EMAIL=you@example.com
+LOCAL_AUTH_NAME=Local CMS Admin
+CMS_ADMIN_EMAILS=you@example.com
+```
+
+Enable the matching CMS UI flag in `apps/cms/.env.local`:
+
+```dotenv
+VITE_API_URL=http://localhost:4000
+VITE_LOCAL_AUTH_ENABLED=true
+VITE_GOOGLE_CLIENT_ID=
+```
+
+Restart both the API and CMS, then choose **Continue as local admin**. This mode uses the same
+database-backed session, refresh, logout, and CMS authorization flow, but is rejected when
+`NODE_ENV=production`. Disable it before deploying and configure Google OAuth instead.
+
 # Account routes
 
 The simulator works with no database. To enable accounts, set DATABASE_URL,
@@ -55,6 +80,7 @@ Investing Basics page; it is idempotent and skips any slug that already exists.
 Use the [auth contracts](../../packages/contracts/src/auth.ts) for JSON bodies.
 
 - POST /auth/google exchanges an ID token and platform for a session.
+- POST /auth/local creates a development-only web session when local authentication is enabled.
 - POST /auth/refresh returns a new pair. The old refresh token works for 30 more seconds, for other tabs and retries.
 - POST /auth/logout uses the refresh request and returns 204. Clear local credentials.
 

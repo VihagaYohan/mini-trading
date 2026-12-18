@@ -24,6 +24,11 @@ export const googleSignInRequestSchema = z.object({
 });
 export type GoogleSignInRequest = z.infer<typeof googleSignInRequestSchema>;
 
+export const localAuthRequestSchema = z.object({
+  platform: z.literal('web'),
+});
+export type LocalAuthRequest = z.infer<typeof localAuthRequestSchema>;
+
 const refreshTokenSchema = z.string().min(1);
 
 /** Also used for sign-out. Web sends no token: the cookie carries it. */
