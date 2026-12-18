@@ -77,9 +77,16 @@ The design tints the selected tab with `price.flashUp`. A navigation item is not
 
 - `MarketSummaryCard` sits on `Card variant="brand"` (texts in the tone `onBrand`) and shows the value in a new numeric `Text` variant, `priceXl`: 36, the design's 32 on the type scale. At 44 (`display`) the line did not fit next to the value on a 390 phone. The line hides when the card is narrower than value plus line.
 - The change on the card has no price colour: up and down colours are too faint on the brand colour (2.4:1 in light). It keeps the arrow and the sign, and `changeLabel` (required) says the direction in words. The design's lime change and pale subtitle have no tokens; they are left out.
-- **Open, for Yohan:** in dark mode `brand.primary` is lime, so the card turns lime with dark text, while the design keeps it dark green in both themes. Proposal: two design variables, `brand.surface` and `brand.onSurface` (dark green and white in both themes), added in PR 2 together with `nav.selected`. The skeleton on the card would then get an on-brand colour too; today it is the usual `border.subtle`.
+- ~~Open, for Yohan~~ Decided 18 Dec ("Dark green, as designed"): the card stays dark green with white text in both themes, with the design variables `brand.surface` and `brand.onSurface` (PR 2). The skeleton keeps `border.subtle`, which shows on the green in both themes.
 - The card's icon is `chart`; the design draws Lucide's `activity`, which `Icon` does not have yet.
 - `AccountMenu` uses rows of 56 (`ListItem` `md`); the design's account row is 71. `ListItem` got `busy`: the row keeps the focus and says that it works, where `disabled` would drop the focus. Sign out is a neutral row, as in the design.
+
+**Built in PR 2 (18 Dec):**
+
+- `TabBar`, `Sidebar` (`full` and `rail`, so no separate `NavRail`) and `SplitView`, web and native. They share one item type, `NavItem` (key, label, icon, optional `href`). Web: a `nav` landmark with `aria-current="page"` on the open place (links where there is an `href`); native: `tablist` and `tab` roles with the selected state. `SplitView` names its two panes on web (`markets.pane.list`, `markets.pane.detail`) and shows `EmptyState` until a stock is open.
+- Yohan added the three variables through the OpenPencil MCP session and saved the file. OpenPencil's MCP refuses dots in new names, so they are `nav/selected`, `brand/surface` and `brand/onSurface`; `@sarwa/tokens` reads `/` as `.`. Renaming them with dots in OpenPencil changes nothing in the code.
+- The `brand` card now uses `brand.surface` and the new tone `onBrandSurface`; pressing it outlines it, as other cards do (`brand.primaryPressed` is lime in dark mode).
+- The full sidebar stacks the 52 mark above "Mini Trade", matching the 190px mobile layout and keeping the app name on one line at `titleMd`; the rail shows only the centered mark.
 - Without `onPress`, the card is read in four stops (title, value, change, subtitle). One sentence for the static card would need a labelled group in `Stack`; left for PR 8 (Home) if VoiceOver shows it is needed.
 
 **`@mini/core`** keeps only ports and logic; anything that imports a native module lives in `apps/mobile/src/platform` (AGENTS.md rule 1; `core-auth-flags-size.md` already left the adapters to the apps):
