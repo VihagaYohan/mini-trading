@@ -34,14 +34,14 @@ export const InAList: Story = {
         changeText="−0.84%"
         sparkline={[...samplePrices].reverse()}
         star={{ ...args.star!, saved: false }}
-        accessibilityLabel="MSFT، مايكروسوفت، $189.20، انخفاض بنسبة 0.84%"
+        accessibilityLabel="MSFT, مايكروسوفت, $189.20, down 0.84%"
         selected
       />
       <StockRow
         {...args}
         symbol="TSLA"
         name="Tesla Inc. Common Stock Class A"
-        accessibilityLabel="TSLA, Tesla Inc. Common Stock Class A, $189.20, price may be delayed"
+        accessibilityLabel="TSLA, Tesla Inc. Common Stock Class A, $189.20, up 1.20%"
         stale
       />
     </List>

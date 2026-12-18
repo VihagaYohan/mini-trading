@@ -1,13 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 interface Entry {
   id: string;
   type: 'story' | 'docs';
 }
 
-const { entries } = JSON.parse(readFileSync('storybook-static/index.json', 'utf8')) as {
+const INDEX = 'storybook-static/index.json';
+if (!existsSync(INDEX)) throw new Error('No Storybook build: run `pnpm storybook:build` first.');
+const { entries } = JSON.parse(readFileSync(INDEX, 'utf8')) as {
   entries: Record<string, Entry>;
 };
 const stories = Object.values(entries).filter((entry) => entry.type === 'story');
@@ -24,8 +26,11 @@ for (const theme of ['light', 'dark'] as const) {
     test.describe(`${theme}, ${language}`, () => {
       for (const { id } of stories) {
         test(id, async ({ page }) => {
+          // `a11y.manual`: the Storybook add-on would run axe too, and two runs at once fail.
           await page.emulateMedia({ reducedMotion: 'reduce' });
-          await page.goto(`/iframe.html?id=${id}&globals=theme:${theme};language:${language}`);
+          await page.goto(
+            `/iframe.html?id=${id}&globals=theme:${theme};language:${language};a11y.manual:!true`,
+          );
           // Not `toBeEmpty`, which counts text: some stories are only icons.
           await expect(page.locator('#storybook-root main > *').first()).toBeAttached();
           // A string: this file is checked without the types of the DOM.

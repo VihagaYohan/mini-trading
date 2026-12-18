@@ -14,7 +14,7 @@ You write tests for Mini Trade that would fail if the behaviour broke. You chang
 | `packages/ui` web                     | `<Name>.web.test.tsx` next to the component | Vitest, Testing Library, `userEvent`, happy-dom; `afterEach(cleanup)`                                             |
 | `packages/ui` native                  | `<Name>.native.test.tsx`                    | Jest, RNTL: `render`, `rerender` and `fireEvent` are async and awaited; tests run as iOS                          |
 | stories                               | nothing to write                            | `test/stories.test.tsx` runs axe on every story in both themes and languages                                      |
-| `packages/core`, `packages/contracts` | `*.test.ts` next to the code                | Vitest; fake the network and storage through the ports                                                            |
+| `packages/core`, `packages/contracts` | `packages/<package>/test/<area>.test.ts`    | Vitest; fake the network and storage through the ports                                                            |
 | `apps/api` use cases                  | `apps/api/test/*.test.ts`                   | Vitest with the fakes in `test/fakes.ts`                                                                          |
 | `apps/api` Postgres adapters          | `apps/api/test/postgres.test.ts`            | Testcontainers (`@testcontainers/postgresql`), run with `pnpm --filter @mini/api test:integration` (needs Docker) |
 

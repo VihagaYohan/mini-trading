@@ -5,6 +5,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'browser',
   testMatch: '*.browser.ts',
+  // 388 checks: in parallel, also within the one file.
+  fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: { baseURL: 'http://127.0.0.1:6008', viewport: { width: 1024, height: 768 } },

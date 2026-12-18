@@ -36,6 +36,24 @@ it('is a group of radio buttons that says what is chosen', async () => {
   expect(onChange.mock.calls).toEqual([['1w'], ['1d']]);
 });
 
+it('keeps the focus on the chosen option when it becomes disabled', async () => {
+  const control = (disabled: boolean) => (
+    <SegmentedControl
+      accessibilityLabel="Period"
+      options={options}
+      value="1w"
+      onChange={() => {}}
+      disabled={disabled}
+    />
+  );
+  const { rerender } = render(control(false));
+  await userEvent.tab();
+  const chosen = screen.getByRole('radio', { name: '1 week' });
+  expect(document.activeElement).toBe(chosen);
+  rerender(control(true));
+  expect(document.activeElement).toBe(chosen);
+});
+
 it('does nothing while disabled', async () => {
   const onChange = vi.fn();
   render(

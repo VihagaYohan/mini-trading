@@ -18,7 +18,7 @@ pnpm --filter @sarwa/ui test:browser     # axe on every built story in Chromium,
 `vercel.json` holds the build settings. Nothing is deployed yet. To publish it:
 
 1. In Vercel, add a project from the GitHub repository and set **Root Directory** to `packages/ui`. Vercel then reads `vercel.json`: it installs the whole workspace, builds `@sarwa/tokens`, builds the Storybook and serves `storybook-static`.
-2. Keep the Node.js version at 22, as in `.nvmrc`.
-3. No environment variables are needed: the stories use fixed data.
+2. Keep the Node.js version at 22, as in `.nvmrc`, and set the environment variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so that Vercel uses the pnpm version of `packageManager` in the root `package.json`.
+3. No other environment variables are needed: the stories use fixed data.
 
 Every push to `main` then updates the Storybook, and each pull request gets its own preview link.
