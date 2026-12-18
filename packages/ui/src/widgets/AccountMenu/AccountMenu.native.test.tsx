@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { AccountMenu } from '.';
 
 const maya = { name: 'Maya Ali', email: 'maya@example.com', pictureUrl: null };
@@ -44,5 +44,10 @@ it('shows who is signed in and signs out, but not while busy', async () => {
       busy
     />,
   );
-  expect(screen.getByRole('button', { name: 'Sign out' })).toBeDisabled();
+  const button = screen.getByRole('button', { name: 'Sign out' });
+  expect(button).toBeBusy();
+  expect(button).not.toBeDisabled();
+  // userEvent, not fireEvent: fireEvent would find the handler of AccountMenu itself.
+  await userEvent.setup().press(button);
+  expect(onSignOut).toHaveBeenCalledTimes(1);
 });

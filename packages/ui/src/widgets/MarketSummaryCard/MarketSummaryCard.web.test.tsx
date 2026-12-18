@@ -11,6 +11,7 @@ const props = {
   valueText: '5,842.47',
   direction: 'down' as const,
   changeText: '−32.10 (−0.55%)',
+  changeLabel: 'Down 32.10, 0.55% today',
   prices: [3, 2, 1],
 };
 
@@ -19,7 +20,7 @@ it('shows the value and the change with an arrow, read without the arrow', () =>
   expect(screen.getByRole('heading', { name: 'Market overview' })).toBeTruthy();
   expect(screen.getByText('5,842.47')).toBeTruthy();
   // The arrow is shown; screen readers get the text without it.
-  expect(screen.getByText('−32.10 (−0.55%)').className).toContain('ui:sr-only');
+  expect(screen.getByText('Down 32.10, 0.55% today').className).toContain('ui:sr-only');
   expect(
     screen.getAllByText((_, node) => node?.textContent === '▼\u00a0−32.10 (−0.55%)').length,
   ).toBeGreaterThan(0);
@@ -46,4 +47,24 @@ it('is one button when it leads somewhere', async () => {
   );
   await userEvent.click(screen.getByRole('button', { name: 'Mini 500, 5,842.47, down 0.55%' }));
   expect(onPress).toHaveBeenCalledOnce();
+});
+
+it('shows a flat change without an arrow', () => {
+  render(
+    <MarketSummaryCard
+      {...props}
+      direction="flat"
+      changeText="0.00 (0.00%)"
+      changeLabel="Unchanged today"
+    />,
+  );
+  expect(
+    screen.getAllByText((_, node) => node?.textContent === '0.00 (0.00%)').length,
+  ).toBeGreaterThan(0);
+  expect(screen.queryByText(/[▲▼]/)).toBeNull();
+});
+
+it('cannot be pressed while it loads', () => {
+  render(<MarketSummaryCard {...props} loading onPress={vi.fn()} accessibilityLabel="Mini 500" />);
+  expect(screen.queryByRole('button')).toBeNull();
 });

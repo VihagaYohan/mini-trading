@@ -1,14 +1,16 @@
+import { lightTheme } from '@sarwa/tokens';
 import { HideIfNarrow, KeepWidth } from '../../internal/RowParts';
 import { Card } from '../../primitives/Card';
 import { Icon } from '../../primitives/Icon';
 import { Skeleton } from '../../primitives/Skeleton';
 import { Stack } from '../../primitives/Stack';
 import { Text } from '../../primitives/Text';
+import { textStyles } from '../../theme/typography';
 import type { Direction } from '../../theme/direction';
 import { Sparkline } from '../Sparkline';
 import { SPARKLINE_SIZES } from '../Sparkline/Sparkline.types';
 
-export interface MarketSummaryCardProps {
+interface MarketSummaryBase {
   /** Translated: "Market overview". A heading. */
   title: string;
   /** Name of the simulated index, with its note: "Mini 500 · Simulated index". */
@@ -19,23 +21,42 @@ export interface MarketSummaryCardProps {
   direction: Direction;
   /** Formatted, with its sign: "+46.95 (+0.81%)". */
   changeText: string;
-  /** Translated, when the sign is not enough: "Up 46.95, 0.81% today". */
-  changeLabel?: string;
+  /**
+   * Translated, with the direction in words: "Up 46.95, 0.81% today". Required: on the brand colour
+   * the change has no price colour, and screen readers skip the arrow.
+   */
+  changeLabel: string;
   /** Today's values, oldest first, for the line. */
   prices: readonly number[];
-  /** Before the first value: the card keeps its size. */
+  /** Before the first value: the card keeps its size and cannot be pressed. */
   loading?: boolean;
-  /** Makes the whole card a button, such as "open Markets". Needs `accessibilityLabel`. */
-  onPress?: () => void;
-  /** One translated sentence for the button: "Mini 500, 5,842.47, up 0.81%". */
-  accessibilityLabel?: string;
   testID?: string;
 }
+
+interface StaticSummary extends MarketSummaryBase {
+  onPress?: never;
+  accessibilityLabel?: never;
+}
+
+/** The whole card is one button, such as "open Markets". */
+interface PressableSummary extends MarketSummaryBase {
+  onPress: () => void;
+  /** One translated sentence with the values: "Mini 500, 5,842.47, up 0.81%". */
+  accessibilityLabel: string;
+}
+
+export type MarketSummaryCardProps = StaticSummary | PressableSummary;
 
 // With a space that does not break. The card is brand-coloured, where the price colours are too
 // faint, so the direction is in the arrow and the sign only.
 const ARROW = { up: '▲\u00a0', down: '▼\u00a0', flat: '' };
 const LINE = SPARKLINE_SIZES.lg;
+// The skeletons are as high as the lines they stand for, so the card does not grow. Sizes are the
+// same in both themes.
+const heightOf = (variant: 'priceXl' | 'label') =>
+  Math.round(lightTheme.fontSize[textStyles[variant].size] * textStyles[variant].lineHeight);
+const VALUE_HEIGHT = heightOf('priceXl');
+const CHANGE_HEIGHT = heightOf('label');
 
 /** The simulated market at a glance, at the top of Home. */
 export function MarketSummaryCard({
@@ -44,7 +65,7 @@ export function MarketSummaryCard({
   valueText,
   direction,
   changeText,
-  changeLabel = changeText,
+  changeLabel,
   prices,
   loading = false,
   onPress,
@@ -62,14 +83,14 @@ export function MarketSummaryCard({
       <Stack direction="row" justify="between" align="end" gap={12}>
         <KeepWidth>
           {loading ? (
-            <Stack gap={8}>
-              <Skeleton width={136} height={40} />
-              <Skeleton width={112} />
+            <Stack gap={4}>
+              <Skeleton width={136} height={VALUE_HEIGHT} />
+              <Skeleton width={112} height={CHANGE_HEIGHT} />
             </Stack>
           ) : (
             <Stack gap={4}>
               {/* Never cut: a price that loses its end is a wrong price. */}
-              <Text variant="display" tone="onBrand">
+              <Text variant="priceXl" tone="onBrand">
                 {valueText}
               </Text>
               <Text
@@ -102,7 +123,8 @@ export function MarketSummaryCard({
       </Text>
     </Stack>
   );
-  if (onPress && accessibilityLabel) {
+  // While it loads, the sentence of the button would read values that are not shown.
+  if (onPress && !loading) {
     return (
       <Card
         variant="brand"

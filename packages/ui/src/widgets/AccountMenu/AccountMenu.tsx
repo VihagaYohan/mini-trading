@@ -12,7 +12,7 @@ export interface AccountUser {
 interface AccountMenuBase {
   /** Translated: "Account". Names the group for screen readers. */
   accessibilityLabel: string;
-  /** While signing in or out: the rows cannot be pressed. */
+  /** While signing in or out: the rows cannot be pressed again, and keep the focus. */
   busy?: boolean;
   testID?: string;
 }
@@ -44,13 +44,12 @@ export function AccountMenu(props: AccountMenuProps) {
     return (
       <List accessibilityLabel={accessibilityLabel} testID={testID}>
         <ListItem
-          size="lg"
           leading={<Avatar />}
           title={props.guestTitle}
           subtitle={props.guestHint}
           meta={<Icon name="forward" tone="muted" />}
           onPress={props.onSignIn}
-          disabled={busy}
+          busy={busy}
         />
       </List>
     );
@@ -59,16 +58,15 @@ export function AccountMenu(props: AccountMenuProps) {
   return (
     <List accessibilityLabel={accessibilityLabel} testID={testID}>
       <ListItem
-        size="lg"
         leading={<Avatar name={user.name} imageUrl={user.pictureUrl} />}
         title={user.name}
         subtitle={user.email}
       />
       <ListItem
-        leading={<Icon name="signOut" tone="danger" />}
+        leading={<Icon name="signOut" tone="muted" />}
         title={props.signOutLabel}
         onPress={props.onSignOut}
-        disabled={busy}
+        busy={busy}
       />
     </List>
   );

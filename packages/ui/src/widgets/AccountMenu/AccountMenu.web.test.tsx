@@ -42,7 +42,7 @@ it('shows who is signed in, with initials, and signs out', async () => {
   expect(onSignOut).toHaveBeenCalledOnce();
 });
 
-it('cannot be pressed while busy', async () => {
+it('keeps the focus and says that it works while busy, without a second press', async () => {
   const onSignOut = vi.fn();
   render(
     <AccountMenu
@@ -53,6 +53,9 @@ it('cannot be pressed while busy', async () => {
       busy
     />,
   );
-  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  const button = screen.getByRole('button', { name: 'Sign out' });
+  expect(button.hasAttribute('disabled')).toBe(false);
+  expect(button.getAttribute('aria-busy')).toBe('true');
+  await userEvent.click(button);
   expect(onSignOut).not.toHaveBeenCalled();
 });
