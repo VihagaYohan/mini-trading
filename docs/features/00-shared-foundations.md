@@ -169,7 +169,7 @@ Each item exists on **web** (shadcn/Tailwind) and **native** (React Native with 
 | `/page/:slug` [T2] | Any CMS page | New pages without release |
 | `/alerts` [T3] | Price alerts | Behind `price-alerts` flag |
 
-Same paths are web URLs and mobile deep links (`sarwa://markets/AAPL`). CMS actions can target any of these.
+Same paths are web URLs and mobile deep links (`minitrade://markets/AAPL`; not `sarwa://`, which would brand the app as Sarwa's). CMS actions can target any of these.
 
 ## 6. Cross-cutting behaviour
 

@@ -22,7 +22,7 @@
 | `Switch` (primitive) | on or off                                                   | disabled                                              | `Switch`                                              |
 | `Avatar` (primitive) | image, initials or a person icon                            | image fails to load                                   | `StockRow`, `Account and preview`                     |
 
-**Not here:** `ThemeSwitcher` is a `SegmentedControl` in the settings screen. `AccountMenu` and `MarketSummaryCard` come with the screens that need them. The T2 widgets for the CMS come in Phase 5.
+**Not here:** `ThemeSwitcher`, `AccountMenu` and `MarketSummaryCard` came later, as PR 1 of `docs/specs/mobile-app.md`. The T2 widgets for the CMS come in Phase 5.
 
 ## Rules for widgets
 
