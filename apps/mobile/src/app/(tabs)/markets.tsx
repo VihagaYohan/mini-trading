@@ -1,5 +1,7 @@
 import { EmptyRoute } from '@/components/empty-route';
+import { useAppI18n } from '@/providers/i18n';
 
 export default function MarketsRoute() {
-  return <EmptyRoute title="Discover" />;
+  const { t } = useAppI18n();
+  return <EmptyRoute title={t('nav.markets')} body={t('common.comingSoon')} />;
 }

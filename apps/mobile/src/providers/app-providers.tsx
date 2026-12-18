@@ -11,6 +11,7 @@ import { FontsProvider } from './fonts';
 import { I18nProvider, useAppI18n } from './i18n';
 import { SessionProvider } from './session';
 import { SocketProvider } from './socket';
+import { WindowSizeProvider } from './window-size';
 
 const queryClient = new QueryClient();
 const store = configureStore({ reducer: {} });
@@ -29,21 +30,23 @@ function DesignSystemProvider({ children }: PropsWithChildren) {
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <ReduxProvider store={store}>
-          <AnalyticsProvider>
-            <I18nProvider>
-              <FontsProvider>
-                <DesignSystemProvider>
-                  <SessionProvider>
-                    <SocketProvider>{children}</SocketProvider>
-                  </SessionProvider>
-                </DesignSystemProvider>
-              </FontsProvider>
-            </I18nProvider>
-          </AnalyticsProvider>
-        </ReduxProvider>
-      </QueryClientProvider>
+      <WindowSizeProvider>
+        <QueryClientProvider client={queryClient}>
+          <ReduxProvider store={store}>
+            <AnalyticsProvider>
+              <I18nProvider>
+                <FontsProvider>
+                  <DesignSystemProvider>
+                    <SessionProvider>
+                      <SocketProvider>{children}</SocketProvider>
+                    </SessionProvider>
+                  </DesignSystemProvider>
+                </FontsProvider>
+              </I18nProvider>
+            </AnalyticsProvider>
+          </ReduxProvider>
+        </QueryClientProvider>
+      </WindowSizeProvider>
     </SafeAreaProvider>
   );
 }
