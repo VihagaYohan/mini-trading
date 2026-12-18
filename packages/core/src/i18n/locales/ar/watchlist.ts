@@ -2,6 +2,7 @@ export default {
   'watchlist.title': 'المفضلة',
   'watchlist.add': 'إضافة إلى المفضلة',
   'watchlist.remove': 'إزالة من المفضلة',
+  'watchlist.starLabel': '{{symbol}} في المفضلة',
   'watchlist.added': 'تمت الإضافة إلى المفضلة',
   'watchlist.removed': 'تمت إزالة {{name}} من المفضلة',
   'watchlist.tip': 'ضع نجمة على الأسهم لإنشاء قائمة المفضلة',
