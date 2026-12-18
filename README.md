@@ -25,6 +25,22 @@ pnpm design:extract   # decode design/design.op.fig into design/out/
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
+## Set up a Mac
+
+Needs Node 22 (`nvm install 22`), pnpm through Corepack, and for the mobile app Xcode (iOS Simulator) or Android Studio (emulator).
+
+```bash
+nvm use                  # reads .nvmrc
+corepack enable          # pnpm version from package.json
+pnpm install             # also installs the git hooks
+```
+
+In Claude Code, run `/mcp` once to sign in to Expo (the Expo plugin is enabled in `.claude/settings.json`) and to turn on the OpenPencil server.
+
+## Agents on GitHub
+
+Every ready pull request gets a review from the repo's agents, and an issue labelled `agent` becomes a pull request ([spec](docs/specs/ai-github-agents.md), [ADR 0014](docs/adr/0014-agents-on-github-without-expo-simulators.md)). Setup once: run `/install-github-app` in Claude Code (installs the Claude GitHub App and saves `CLAUDE_CODE_OAUTH_TOKEN`), then `gh label create agent`.
+
 ## Run the API
 
 Needs Node 22 and pnpm. No database and no configuration: prices come from a built-in simulator.
