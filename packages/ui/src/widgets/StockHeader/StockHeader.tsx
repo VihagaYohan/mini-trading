@@ -17,7 +17,7 @@ export interface StockHeaderProps {
   direction: Direction;
   /** Formatted: "+$2.24 (+1.20%)". */
   changeText: string;
-  /** Translated sentence for the change: "Up 1.20% today". */
+  /** Translated sentence for the change, without the period that follows it: "Up $2.24, 1.20%". */
   changeLabel?: string;
   /** Translated: "Today". */
   periodLabel: string;
@@ -54,7 +54,7 @@ export function StockHeader({
       <Stack direction="row" gap={12} align="center">
         <Avatar name={symbol} imageUrl={logoUrl} size="md" />
         <Stack>
-          <Text variant="titleLg" heading={1} lines={2}>
+          <Text variant="titleMd" heading={1} lines={2}>
             {name}
           </Text>
           <Text variant="caption" tone="muted" ltr>

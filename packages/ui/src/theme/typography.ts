@@ -30,7 +30,7 @@ interface TextStyle {
  * layers (docs/specs/ui-setup.md).
  */
 export const textStyles: Record<TextVariant, TextStyle> = {
-  display: { size: 'display', font: 'body', weight: 'bold', lineHeight: 1.25, numeric: true },
+  display: { size: 'display', font: 'body', weight: 'semibold', lineHeight: 1.25, numeric: true },
   titleLg: { size: 'titleLg', font: 'display', weight: 'medium', lineHeight: 1.5 },
   titleMd: { size: 'titleMd', font: 'display', weight: 'medium', lineHeight: 1.5 },
   bodyLg: { size: 'bodyLg', font: 'body', weight: 'medium', lineHeight: 1.5 },

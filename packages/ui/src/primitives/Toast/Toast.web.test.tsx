@@ -21,6 +21,27 @@ const setup = () =>
   );
 const wait = (time: number) => act(() => vi.advanceTimersByTime(time));
 
+it('gives the focus back when it goes away, by a press or by its timer', () => {
+  render(
+    <ToastProvider closeLabel="Close">
+      <Page />
+      <button>Save</button>
+    </ToastProvider>,
+  );
+  const save = screen.getByRole('button', { name: 'Save' });
+  const leaves = [
+    () => void fireEvent.click(screen.getByRole('button', { name: 'Close' })),
+    () => void vi.advanceTimersByTime(5000),
+  ];
+  for (const leave of leaves) {
+    save.focus();
+    act(() => show({ message: 'Saved' }));
+    act(() => screen.getByRole('button', { name: 'Close' }).focus());
+    act(leave);
+    expect(document.activeElement).toBe(save);
+  }
+});
+
 it('is read aloud and goes away by itself', () => {
   setup();
   const region = screen.getByRole('status');
@@ -55,6 +76,13 @@ it('waits for the person when there is an action or an error', () => {
   wait(60_000);
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.getByRole('status').textContent).toBe('');
+});
+
+it('leaves no timer behind when it goes away with the page', () => {
+  const { unmount } = setup();
+  act(() => show({ message: 'Saved' }));
+  unmount();
+  expect(vi.getTimerCount()).toBe(0);
 });
 
 it('can show another message from its action', () => {

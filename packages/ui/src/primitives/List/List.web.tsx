@@ -42,7 +42,11 @@ export function ListItem({
           size === 'lg' ? 'ui:min-w-16' : 'ui:min-w-0',
         )}
       >
-        <Text weight="semibold" lines={1} tone={disabled ? 'muted' : 'primary'}>
+        <Text
+          weight={size === 'lg' ? 'bold' : 'semibold'}
+          lines={1}
+          tone={disabled ? 'muted' : 'primary'}
+        >
           {title}
         </Text>
         {subtitle && (
@@ -57,7 +61,9 @@ export function ListItem({
   const row = cx(
     size === 'lg' ? 'ui:min-h-20 ui:ps-3' : 'ui:min-h-14 ui:ps-4',
     size === 'md' ? 'ui:pe-4' : action ? 'ui:pe-1' : 'ui:pe-3',
-    'ui:box-border ui:flex ui:w-full ui:min-w-0 ui:flex-1 ui:items-center ui:gap-3 ui:py-2',
+    'ui:box-border ui:flex ui:w-full ui:min-w-0 ui:flex-1 ui:items-center ui:py-2',
+    // As in the design: rows of stocks are tighter.
+    size === 'lg' ? 'ui:gap-2' : 'ui:gap-3',
   );
 
   return (
@@ -84,7 +90,11 @@ export function ListItem({
       ) : (
         <div className={row}>{content}</div>
       )}
-      {action && <span className="ui:flex ui:shrink-0 ui:pe-2">{action}</span>}
+      {action && (
+        <span className={cx('ui:flex ui:shrink-0', size === 'lg' ? 'ui:pe-3' : 'ui:pe-2')}>
+          {action}
+        </span>
+      )}
     </div>
   );
 }

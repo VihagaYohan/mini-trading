@@ -32,6 +32,8 @@ import { cx } from '../../internal/cx';
 import { toneClasses } from '../../theme/tones';
 import { iconSizes, type IconName, type IconProps } from './Icon.types';
 
+const MIRRORED = new Set<IconName>(['back', 'forward', 'signOut']);
+
 const ICONS: Record<IconName, LucideIcon> = {
   back: ArrowLeft,
   bell: Bell,
@@ -80,7 +82,7 @@ export function Icon({
       className={cx(
         'ui:shrink-0',
         toneClasses[tone],
-        (name === 'back' || name === 'forward') &&
+        MIRRORED.has(name) &&
           // Not `rtl:`, which also turns icons in an English preview on an Arabic page.
           'ui:[&:dir(rtl)]:-scale-x-100',
       )}

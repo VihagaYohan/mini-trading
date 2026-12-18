@@ -9,8 +9,9 @@ export function useFlash(value: number | undefined): 'up' | 'down' | undefined {
 
   // During the render, so that a price never shows without its flash first.
   if (!Object.is(value, last.value)) {
-    const known = value !== undefined && last.value !== undefined;
-    setLast({ value, flash: known ? (value > last.value! ? 'up' : 'down') : undefined });
+    // A missing price is no move, and neither is the first one after it.
+    const known = Number.isFinite(value) && Number.isFinite(last.value);
+    setLast({ value, flash: known ? (value! > last.value! ? 'up' : 'down') : undefined });
   }
   useEffect(() => {
     if (!last.flash) return;

@@ -24,7 +24,7 @@ export default {
   'stock.chart.summaryUp': '{{range}}: ارتفاع بنسبة {{percent}}، من {{from}} إلى {{to}}',
   'stock.chart.summaryDown': '{{range}}: انخفاض بنسبة {{percent}}، من {{from}} إلى {{to}}',
   'stock.chart.summaryFlat': '{{range}}: دون تغيير عند {{to}}',
-  'stock.spoken.up': '{{name}}، {{price}}، ارتفاع بنسبة {{percent}}',
-  'stock.spoken.down': '{{name}}، {{price}}، انخفاض بنسبة {{percent}}',
-  'stock.spoken.flat': '{{name}}، {{price}}، دون تغيير',
+  'stock.spoken.up': '{{symbol}}، {{name}}، {{price}}، ارتفاع بنسبة {{percent}}',
+  'stock.spoken.down': '{{symbol}}، {{name}}، {{price}}، انخفاض بنسبة {{percent}}',
+  'stock.spoken.flat': '{{symbol}}، {{name}}، {{price}}، دون تغيير',
 } as const;

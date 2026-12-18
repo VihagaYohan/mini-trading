@@ -4,7 +4,7 @@ export interface SegmentedOption<Value extends string> {
   label: string;
   /** For short forms: "1 day". */
   accessibilityLabel?: string;
-  /** Web: when the label is in another language than the page, so that it is pronounced right. */
+  /** When the label is in another language than the page, so that it is pronounced right. */
   lang?: string;
 }
 

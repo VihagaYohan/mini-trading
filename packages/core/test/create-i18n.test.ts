@@ -89,13 +89,13 @@ describe('texts', () => {
   });
 
   it('isolates values in Arabic so prices keep their order', async () => {
-    const values = { name: 'AAPL', price: '$189.20', percent: '1.20%' };
+    const values = { symbol: 'AAPL', name: 'Apple', price: '$189.20', percent: '1.20%' };
     const arabic = await setup('ar');
     expect(arabic.t('stock.spoken.up', values)).toBe(
-      '\u2068AAPL\u2069، \u2068$189.20\u2069، ارتفاع بنسبة \u20681.20%\u2069',
+      '\u2068AAPL\u2069، \u2068Apple\u2069، \u2068$189.20\u2069، ارتفاع بنسبة \u20681.20%\u2069',
     );
     const english = await setup('en');
-    expect(english.t('stock.spoken.up', values)).toBe('AAPL, $189.20, up 1.20%');
+    expect(english.t('stock.spoken.up', values)).toBe('AAPL, Apple, $189.20, up 1.20%');
   });
 
   it('shows values as they are: no HTML escaping, no lookups inside them', async () => {

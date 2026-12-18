@@ -65,6 +65,15 @@ it('takes a price that is not a number', () => {
   expect(screen.getByTestId('price')).toBeTruthy();
 });
 
+it('does not flash when the price before or after is not a number', () => {
+  const { rerender } = render(price(10));
+  rerender(price(NaN));
+  expect(flash()).toBeUndefined();
+  wait(FLASH_DURATION);
+  rerender(price(11));
+  expect(flash()).toBeUndefined();
+});
+
 it('leaves no timer behind', () => {
   const { rerender, unmount } = render(price(10));
   rerender(price(11));

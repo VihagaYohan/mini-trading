@@ -10,7 +10,7 @@ export interface ChangeBadgeProps {
   text: string;
   /** Default: `plain`. */
   variant?: 'plain' | 'pill';
-  /** 12 or 14. Default: `sm`. */
+  /** 14 or 16. Default: `sm`. */
   size?: 'sm' | 'md';
   /** Translated, when the sign is not enough: "Up 1.20% today". */
   accessibilityLabel?: string;
@@ -32,8 +32,8 @@ export function ChangeBadge({
 }: ChangeBadgeProps) {
   const change = (
     <Text
-      variant={size === 'sm' ? 'caption' : 'label'}
-      weight="semibold"
+      variant={size === 'sm' ? 'label' : 'bodyMd'}
+      weight={size === 'sm' ? 'regular' : 'semibold'}
       // The neutral colour is too faint on the neutral pill.
       tone={variant === 'pill' && direction === 'flat' ? 'secondary' : directionTones[direction]}
       ltr

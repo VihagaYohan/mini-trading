@@ -20,4 +20,6 @@ One API, two implementations. Read AGENTS.md rules 4–7 first.
 6. **Tests:** `<Name>.web.test.tsx` (web, Vitest and Testing Library) and `<Name>.native.test.tsx` (Jest and RNTL, where `render` is async): renders, variants, interaction, accessibility role/label.
 7. **Export** from `packages/ui/src/index.ts` and add a Changeset (`pnpm changeset`, patch for fixes, minor for new components).
 
+Then run the agents `design-system-guardian` and `a11y-rtl-auditor` on the component and fix their findings, and `test-writer` for behaviours without a test.
+
 Done when `pnpm exec turbo run test --filter @sarwa/ui` (it builds first, and the tests read the build), `typecheck`, `lint` and `check:ui-rules` pass and the story renders.

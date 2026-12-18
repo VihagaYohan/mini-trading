@@ -1,6 +1,6 @@
 import type { Tone } from '../../theme/tones.types';
 
-/** `back` and `forward` turn around in Arabic. Add an icon here and in both implementations. */
+/** `back`, `forward` and `signOut` turn around in Arabic. Add an icon here and in both implementations. */
 export const iconNames = [
   'back',
   'bell',

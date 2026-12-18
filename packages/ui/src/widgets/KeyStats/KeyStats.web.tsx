@@ -12,9 +12,9 @@ export function KeyStats({ items, range, loading, testID }: KeyStatsProps) {
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${COLUMN_WIDTH}px, 1fr))` }}
       >
         {items.map(({ label, value }) => (
-          <div key={label}>
+          <div key={label} className="ui:flex ui:flex-col ui:gap-1">
             <dt>
-              <Text variant="caption" tone="muted">
+              <Text variant="label" tone="muted">
                 {label}
               </Text>
             </dt>

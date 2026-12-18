@@ -50,6 +50,15 @@ jobs:
       - run: pnpm --filter @mini/api test:integration
       - name: Storybook builds
         run: pnpm --filter @sarwa/ui storybook:build
+      - name: Cache Playwright's browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Every story passes axe in Chromium, contrast included
+        run: |
+          pnpm --filter @sarwa/ui exec playwright install --with-deps chromium
+          pnpm --filter @sarwa/ui test:browser
       - name: Generated tokens match the design
         run: pnpm tokens:check
       - name: Smoke test API container

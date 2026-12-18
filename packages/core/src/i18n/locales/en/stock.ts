@@ -24,7 +24,7 @@ export default {
   'stock.chart.summaryUp': '{{range}}: up {{percent}}, from {{from}} to {{to}}',
   'stock.chart.summaryDown': '{{range}}: down {{percent}}, from {{from}} to {{to}}',
   'stock.chart.summaryFlat': '{{range}}: unchanged at {{to}}',
-  'stock.spoken.up': '{{name}}, {{price}}, up {{percent}}',
-  'stock.spoken.down': '{{name}}, {{price}}, down {{percent}}',
-  'stock.spoken.flat': '{{name}}, {{price}}, unchanged',
+  'stock.spoken.up': '{{symbol}}, {{name}}, {{price}}, up {{percent}}',
+  'stock.spoken.down': '{{symbol}}, {{name}}, {{price}}, down {{percent}}',
+  'stock.spoken.flat': '{{symbol}}, {{name}}, {{price}}, unchanged',
 } as const;

@@ -14,7 +14,7 @@ const meta = {
     changeText: '+1.20%',
     sparkline: samplePrices,
     star: { saved: true, onToggle: () => {}, accessibilityLabel: 'AAPL in watchlist' },
-    accessibilityLabel: 'Apple Inc., $189.20, up 1.20%',
+    accessibilityLabel: 'AAPL, Apple Inc., $189.20, up 1.20%',
     onPress: () => {},
   },
 } satisfies Meta<typeof StockRow>;
@@ -34,9 +34,16 @@ export const InAList: Story = {
         changeText="−0.84%"
         sparkline={[...samplePrices].reverse()}
         star={{ ...args.star!, saved: false }}
+        accessibilityLabel="MSFT, مايكروسوفت, $189.20, down 0.84%"
         selected
       />
-      <StockRow {...args} symbol="TSLA" name="Tesla Inc. Common Stock Class A" stale />
+      <StockRow
+        {...args}
+        symbol="TSLA"
+        name="Tesla Inc. Common Stock Class A"
+        accessibilityLabel="TSLA, Tesla Inc. Common Stock Class A, $189.20, up 1.20%"
+        stale
+      />
     </List>
   ),
 };
