@@ -84,7 +84,11 @@ export async function buildApp(
     const pages = new Pages(new PostgresPages(db));
     await app.register(async (scope) => {
       registerDeadline(scope, ACCOUNT_DEADLINE_MS);
-      if (config.GOOGLE_CLIENT_IDS) registerAuthRoutes(scope, auth, config.CORS_ORIGINS);
+      if (config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED) {
+        registerAuthRoutes(scope, auth, config.CORS_ORIGINS, {
+          includeGoogle: Boolean(config.GOOGLE_CLIENT_IDS),
+        });
+      }
       if (config.LOCAL_AUTH_ENABLED) {
         registerLocalAuthRoutes(scope, auth, config.CORS_ORIGINS, {
           subject: `local:${config.LOCAL_AUTH_EMAIL}`,

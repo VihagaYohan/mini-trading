@@ -34,7 +34,12 @@ function token(request: FastifyRequest, input: RefreshRequest) {
   return input.platform === 'native' ? input.refreshToken : request.cookies[key];
 }
 
-export function registerAuthRoutes(app: FastifyInstance, auth: Auth, origins: string[]) {
+export function registerAuthRoutes(
+  app: FastifyInstance,
+  auth: Auth,
+  origins: string[],
+  options: { includeGoogle?: boolean } = {},
+) {
   // SameSite=None supports separate web/API deployments. Require a trusted
   // browser origin even on login to prevent session swapping.
   function guard(request: FastifyRequest, platform: string) {
@@ -42,12 +47,14 @@ export function registerAuthRoutes(app: FastifyInstance, auth: Auth, origins: st
     if (platform === 'web' && (!origin || !origins.includes(origin)))
       throw new UnauthenticatedError();
   }
-  app.post('/auth/google', async (request, reply) => {
-    reply.header('Cache-Control', 'no-store');
-    const { platform, idToken } = parseInput(googleSignInRequestSchema, request.body);
-    guard(request, platform);
-    return respond(reply, await auth.signIn(idToken, platform));
-  });
+  if (options.includeGoogle ?? true) {
+    app.post('/auth/google', async (request, reply) => {
+      reply.header('Cache-Control', 'no-store');
+      const { platform, idToken } = parseInput(googleSignInRequestSchema, request.body);
+      guard(request, platform);
+      return respond(reply, await auth.signIn(idToken, platform));
+    });
+  }
   app.post('/auth/refresh', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     const input = parseInput(refreshRequestSchema, request.body);
