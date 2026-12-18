@@ -88,7 +88,7 @@ sarwa-trading/
 - **Primitives:** Text, Button, IconButton, Card, Badge, Input, Switch, SegmentedControl/Tabs, Skeleton, Toast, Sheet/Dialog, Avatar, Banner, EmptyState, ErrorState.
 - **Widgets (trading-specific):** PriceText (tick flash, tabular digits), ChangeBadge, StockRow, Sparkline, PriceChart with scrubbing (chart maths shared, SVG rendering per platform), RangeSelector, WatchlistStar, ConnectionStatus, LanguageSwitcher, GoogleSignInButton.
 - **Every component ships with:** stories, unit tests, accessibility props (roles, labels), RTL support, light/dark, and token-only styling.
-- **Storybook:** Storybook for web (Vite), deployed to Vercel as a public URL for reviewers, with Foundations pages (colours, type, spacing) and a11y + RTL + theme toolbar. Storybook React Native on-device for the native flavours.
+- **Storybook:** Storybook for web (Vite), deployed to Vercel as a public URL for reviewers, with Foundations pages (colours, type, spacing) and a11y + RTL + theme toolbar. The native flavours run in React Native Storybook on a device, hosted inside `apps/mobile` behind an environment variable, not in a separate app (ADR 0012).
 - **A real npm package:** built with tsup, versioned with Changesets, published to GitHub Packages from CI on release (as `@vihagayohan/sarwa-ui`, because GitHub Packages only accepts the owner's scope; code still imports `@sarwa/ui`). Inside the monorepo the apps use the workspace version, so development stays fast. Visual regression (Chromatic or Playwright screenshots) if time allows.
 - **Cost:** about 9 hours, much of it automated by the `create-component` skill below.
 
@@ -216,7 +216,7 @@ The goal: a reviewer opens `.claude/` and `docs/ai-workflow.md` and sees a **rep
 - **Spec-driven loop** for every feature: spec → build → tests → reviewer agent → your review → merge. Specs are committed, so the history shows the thinking.
 - **Parallel agents:** one per app or package, each in its own git worktree, merged via PRs.
 - **AI review in CI:** Claude Code GitHub Action comments on every PR using the same reviewer rules.
-- **Optional:** Expo agentic CI (cloud simulator run with screenshots per PR) if your Expo account has access.
+- **Agents on GitHub** instead of Expo's agentic CI, which needs Expo Simulators that the free plan lacks: the `/review` agents comment on every PR and an `agent` issue becomes a PR (ADR 0014).
 - **`docs/ai-workflow.md`:** the loop, the tool map, timings for a few tasks, and honest examples where you overrode the AI.
 
 ## 7. CI/CD

@@ -50,14 +50,14 @@
 **1.2 `@sarwa/tokens` (1 h)** — extract variables from the design into `tokens.json`; Style Dictionary → CSS vars, Tailwind preset, RN theme; light/dark; Sarwa-aligned palette. New skill: `sync-tokens`. ADR 0004.
 **1.3 `packages/contracts` (1 h)** — zod schemas: stock, quote, candle, range, watchlist, auth, socket messages, page/section/widget/action, route registry, i18n bundle. ADR 0005 "zod contracts as the single source of truth".
 **1.4 `packages/config` (30 min)** — shared tsconfig, eslint (incl. dependency-cruiser rules), vitest presets. ADR 0003.
-**1.5 i18n base (30 min)** — `packages/core/i18n` with `en.json`/`ar.json`, typed keys, missing-key check in CI. New skill: `add-translation-key`. ADR 0006 (texts live in TS files, not JSON).
+**1.5 i18n base (30 min)** — `packages/core/i18n` with one TypeScript file per namespace under `locales/en` and `locales/ar`, typed keys, missing-key check in CI. New skill: `add-translation-key`. ADR 0006 (texts live in TS files, not JSON).
 
 ## Phase 2: Backend API (Fri 18 Dec, ~7 h)
 
 **2.1** Fastify app skeleton, hexagonal folders, pino, config, health, docker-compose (Postgres). ADR 0007 "Hexagonal API with simulated prices".
 **2.2** Drizzle schema + migrations: stock, candle_1m/1h/1d, app_user, refresh_token, watchlist_item, page, page_version, translation, translation_release. Seeder with deterministic 5-year history.
 **2.3** Use cases + REST: stocks, quote snapshot, history by range (range → resolution), watchlist CRUD. Testcontainers tests. (`add-endpoint` skill each time.)
-**2.4** Market simulator (GBM) + WebSocket protocol (subscribe/unsubscribe/snapshot/tick/ping) + in-memory candle aggregation + batched writes. Also in ADR 0007 (plain WebSocket; the price is a function of time).
+**2.4** Market simulator (GBM) + WebSocket protocol (subscribe/unsubscribe/snapshot/tick/ping) + in-memory candle aggregation + batched writes. Also in ADR 0007 (plain WebSocket; the price is a function of time), no separate ADR.
 **2.5** Google ID-token auth, sessions, guest→account watchlist merge. ADRs 0008 (opaque sessions), 0010 (session families), 0011 (one sign-in client in core).
 **2.6** Deploy: Dockerfile, Artifact Registry, Cloud Run + Cloud SQL, Workload Identity Federation, `deploy-api.yml`. ADR 0009. Done: public API URL serving live ticks.
 **2.7** DB performance pass: `EXPLAIN ANALYZE` on history queries → `docs/db-performance.md`.
@@ -72,7 +72,7 @@
 
 ## Phase 4: Apps (Sat 19 Dec, ~10 h, parallel worktrees)
 
-**Before the screens (found 18 Dec):** `@sarwa/ui` still lacks ThemeSwitcher, AccountMenu, MarketSummaryCard and the navigation pieces (tab bar, rail, sidebar); `packages/core` still lacks the watchlist client with the guest merge, the storage adapters (SecureStore, `localStorage`) and the Google and PostHog adapters (see `docs/specs/core-auth-flags-size.md`).
+**Before the screens (found 18 Dec):** `@sarwa/ui` still lacks ThemeSwitcher, AccountMenu, MarketSummaryCard and the navigation pieces (tab bar, rail, sidebar); `packages/core` still lacks the watchlist client with the guest merge, the storage adapters (SecureStore, `localStorage`) and the Google and PostHog adapters (see `docs/specs/core-auth-flags-size.md`; core keeps the ports, the adapters that import native or browser modules live in the apps). Before the screens merge, check native text and Arabic on a device with the native Storybook (ADR 0012): every text variant, Arabic dots not cut, and an Arabic line that starts with a Latin name on Android first. Plan: `docs/specs/mobile-app.md`.
 
 **4.1 Mobile (Expo)** — dev build + EAS, Expo Router adaptive shell (tabs / rail / split view), Markets, Detail, Watchlist, Settings, Google sign-in (Nitro), PostHog, Arabic/RTL, code-built Home. New skill: `add-screen`.
 **4.2 Trading web** — Vite + React Router responsive shell (bottom nav / sidebar / split view), same screens, Google Identity Services, deploy to Vercel.

@@ -9,7 +9,7 @@
 - Fix `tools/design`: it drops opacity, so `bg.overlay` (60%), `chart.areaTop` (40% / 33%) and `chart.areaBottom` (0%) come out solid.
 - Skill `sync-tokens`, a CI drift check, ADR 0004.
 
-**Out of scope:** NativeWind wiring (it cannot read `tokens.css`, so `@sarwa/ui` must pass each theme's values through `vars()`, with font sizes in px), loading font files (apps), shadcn variable mapping and shadows (`@sarwa/ui`), text styles with line height and weight (the design has no variables for them), publishing to npm.
+**Out of scope:** NativeWind (dropped by ADR 0012: native components use the style objects of `theme.ts`), loading font files (apps), shadcn variable mapping and shadows (`@sarwa/ui`), text styles with line height and weight (the design has no variables for them), publishing to npm.
 
 ## Pipeline
 
@@ -52,7 +52,7 @@ On the web, the Arabic family follows the Latin one in the same stack, so the br
 ## Outputs
 
 1. `tokens.css`: light on `:root` and `[data-theme='light']`, dark on `[data-theme='dark']` (nestable, for CMS previews, as long as components use token classes and not `dark:`). Durations drop to `motion.reduced` when the user prefers reduced motion.
-2. `tailwind-preset.js`: a JavaScript preset, usable from Tailwind 3 (NativeWind) and Tailwind 4 (`@config`). Replaces colours, font sizes, families and radii so only tokens exist; extends spacing and durations.
+2. `tailwind-preset.js`: a JavaScript preset for Tailwind 4 (`@config`), used by the web side of `@sarwa/ui` and the web apps. It also loads in Tailwind 3, which only NativeWind would have needed (out per ADR 0012). Replaces colours, font sizes, families and radii so only tokens exist; extends spacing and durations.
 3. `theme.ts`: `lightTheme`, `darkTheme` and the `Theme` type. Plain numbers and strings, no React Native import.
 
 ## Tests (Vitest)
