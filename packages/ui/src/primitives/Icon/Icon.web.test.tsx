@@ -20,5 +20,5 @@ it('turns around only the icons that point somewhere', () => {
   const mirrored = iconNames.filter((name) =>
     screen.getByTestId(name).classList.contains('ui:[&:dir(rtl)]:-scale-x-100'),
   );
-  expect(mirrored).toEqual(['back', 'forward']);
+  expect(mirrored).toEqual(['back', 'forward', 'signOut']);
 });

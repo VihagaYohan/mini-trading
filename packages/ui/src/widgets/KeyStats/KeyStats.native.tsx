@@ -13,8 +13,8 @@ export function KeyStats({ items, range, loading, testID }: KeyStatsProps) {
       <View style={[styles.grid, { gap: space[20] }]}>
         {items.map(({ label, value }) => (
           // One stop for screen readers: label and value belong together.
-          <View key={label} accessible style={styles.item}>
-            <Text variant="caption" tone="muted">
+          <View key={label} accessible style={[styles.item, { gap: space[4] }]}>
+            <Text variant="label" tone="muted">
               {label}
             </Text>
             {loading ? <Skeleton width={80} height={24} /> : <Text variant="price">{value}</Text>}

@@ -30,5 +30,5 @@ it('turns around only the icons that point somewhere', async () => {
     const { style } = screen.getByTestId(name, { includeHiddenElements: true }).props;
     return StyleSheet.flatten(style)?.transform;
   });
-  expect(mirrored).toEqual(['back', 'forward']);
+  expect(mirrored).toEqual(['back', 'forward', 'signOut']);
 });

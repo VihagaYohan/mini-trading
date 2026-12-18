@@ -16,3 +16,17 @@ it('is a toggle that keeps its name', async () => {
   rerender(star(true));
   expect(screen.getByRole('button', { name: 'AAPL in watchlist', pressed: true })).toBeTruthy();
 });
+
+it('does nothing while disabled, and still says whether the stock is saved', async () => {
+  const onToggle = vi.fn();
+  render(
+    <WatchlistStar saved onToggle={onToggle} accessibilityLabel="AAPL in watchlist" disabled />,
+  );
+  const star = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'AAPL in watchlist',
+    pressed: true,
+  });
+  expect(star.disabled).toBe(true);
+  await userEvent.click(star);
+  expect(onToggle).not.toHaveBeenCalled();
+});

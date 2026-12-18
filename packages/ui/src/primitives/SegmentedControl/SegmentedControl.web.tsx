@@ -44,9 +44,13 @@ export function SegmentedControl<Value extends string>({
               name={name}
               value={option.value}
               checked={selected}
-              disabled={disabled}
+              // Not `disabled`: the option just chosen would lose the focus when the app disables
+              // the control while it works.
+              aria-disabled={disabled || undefined}
               aria-label={option.accessibilityLabel ?? option.label}
-              onChange={() => onChange(option.value)}
+              onChange={() => {
+                if (!disabled) onChange(option.value);
+              }}
               className="ui:sr-only"
             />
             <Text

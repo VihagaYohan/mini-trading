@@ -41,6 +41,8 @@ export function SegmentedControl<Value extends string>({
               if (!selected) onChange(option.value);
             }}
             accessibilityRole="radio"
+            // VoiceOver pronounces "العربية" with an Arabic voice.
+            accessibilityLanguage={option.lang}
             accessibilityLabel={option.accessibilityLabel ?? option.label}
             accessibilityState={{ checked: selected, disabled }}
             style={({ pressed }) => [

@@ -33,6 +33,8 @@ import { useTheme } from '../../theme/ThemeProvider.native';
 import { toneColors } from '../../theme/tones';
 import { iconSizes, type IconName, type IconProps } from './Icon.types';
 
+const MIRRORED = new Set<IconName>(['back', 'forward', 'signOut']);
+
 const ICONS: Record<IconName, LucideIcon> = {
   back: ArrowLeft,
   bell: Bell,
@@ -72,7 +74,7 @@ export function Icon({
 }: IconProps) {
   const { theme } = useTheme();
   const Glyph = ICONS[name];
-  const mirrored = I18nManager.isRTL && (name === 'back' || name === 'forward');
+  const mirrored = I18nManager.isRTL && MIRRORED.has(name);
   return (
     <View
       testID={testID}

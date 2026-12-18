@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Press } from '../../internal/Press';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
@@ -7,11 +8,19 @@ const BUTTON =
   'ui:flex ui:min-h-11 ui:min-w-11 ui:shrink-0 ui:items-center ui:justify-center ui:rounded-md ui:border-0 ui:bg-transparent ui:px-2 ui:hover:bg-brand-primary-pressed';
 
 export function ToastHost({ toast, onClose, closeLabel, bottomOffset = 0 }: ToastHostProps) {
+  const host = useRef<HTMLDivElement>(null);
+  // The pressed button goes away with the toast. Its focus must not go to the top of the page.
+  const close = () => {
+    host.current?.focus();
+    onClose();
+  };
   return (
     // Always there: screen readers only announce changes inside of a live region.
     <div
+      ref={host}
+      tabIndex={-1}
       role="status"
-      className="ui:pointer-events-none ui:fixed ui:inset-x-0 ui:bottom-0 ui:z-50 ui:flex ui:justify-center ui:p-4"
+      className="ui:pointer-events-none ui:fixed ui:inset-x-0 ui:bottom-0 ui:z-50 ui:flex ui:justify-center ui:p-4 ui:outline-none"
       style={{ marginBottom: bottomOffset }}
     >
       {toast && (
@@ -27,7 +36,7 @@ export function ToastHost({ toast, onClose, closeLabel, bottomOffset = 0 }: Toas
               ring="insideBrand"
               className={BUTTON}
               onPress={() => {
-                onClose();
+                close();
                 toast.action?.onPress();
               }}
             >
@@ -36,7 +45,7 @@ export function ToastHost({ toast, onClose, closeLabel, bottomOffset = 0 }: Toas
               </Text>
             </Press>
           )}
-          <Press ring="insideBrand" className={BUTTON} label={closeLabel} onPress={onClose}>
+          <Press ring="insideBrand" className={BUTTON} label={closeLabel} onPress={close}>
             <Icon name="close" tone="onBrand" />
           </Press>
         </div>

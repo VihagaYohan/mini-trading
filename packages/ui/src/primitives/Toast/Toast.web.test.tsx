@@ -57,6 +57,13 @@ it('waits for the person when there is an action or an error', () => {
   expect(screen.getByRole('status').textContent).toBe('');
 });
 
+it('leaves no timer behind when it goes away with the page', () => {
+  const { unmount } = setup();
+  act(() => show({ message: 'Saved' }));
+  unmount();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
 it('can show another message from its action', () => {
   setup();
   const onPress = () => show({ message: 'Saved now' });

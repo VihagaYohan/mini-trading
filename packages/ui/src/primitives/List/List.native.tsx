@@ -48,7 +48,8 @@ export function ListItem({
   const { theme } = useTheme();
   const row = {
     minHeight: size === 'lg' ? 80 : 56,
-    gap: theme.space[12],
+    // As in the design: rows of stocks are tighter.
+    gap: theme.space[size === 'lg' ? 8 : 12],
     paddingStart: theme.space[size === 'lg' ? 12 : 16],
     paddingEnd: theme.space[size === 'md' ? 16 : action ? 4 : 12],
     paddingVertical: theme.space[8],
@@ -58,7 +59,11 @@ export function ListItem({
       {leading}
       {/* Room for a symbol, whatever else is in the row. */}
       <View style={[styles.text, size === 'lg' && { minWidth: theme.space[64] }]}>
-        <Text weight="semibold" lines={1} tone={disabled ? 'muted' : 'primary'}>
+        <Text
+          weight={size === 'lg' ? 'bold' : 'semibold'}
+          lines={1}
+          tone={disabled ? 'muted' : 'primary'}
+        >
           {title}
         </Text>
         {subtitle && (
@@ -98,7 +103,7 @@ export function ListItem({
         <View style={[styles.row, row]}>{content}</View>
       )}
       {action && (
-        <View style={{ paddingEnd: theme.space[8] }}>
+        <View style={{ paddingEnd: theme.space[size === 'lg' ? 12 : 8] }}>
           <InsideRow value={true}>{action}</InsideRow>
         </View>
       )}

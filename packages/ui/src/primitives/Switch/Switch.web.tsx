@@ -14,7 +14,7 @@ export function Switch({ value, onChange, accessibilityLabel, disabled, testID }
     >
       <span
         className={cx(
-          'ui:box-border ui:flex ui:h-7 ui:w-full ui:items-center ui:rounded-full ui:p-[3px]', // ui-rules-ignore-line
+          'ui:box-border ui:flex ui:h-7 ui:w-full ui:items-center ui:rounded-full ui:p-[3px]', // ui-rules-ignore-line: thumb 22 in a track of 28, as in the design
           value ? 'ui:justify-end ui:bg-brand-primary' : 'ui:justify-start ui:bg-border-strong',
           disabled && 'ui:opacity-50',
         )}
