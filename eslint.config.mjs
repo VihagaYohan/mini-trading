@@ -14,6 +14,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/.turbo/**',
       '**/.expo/**',
+      '**/.rnstorybook/storybook.requires.{js,ts}',
       'design/**',
     ],
   },
