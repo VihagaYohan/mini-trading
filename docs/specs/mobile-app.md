@@ -16,7 +16,7 @@
 | `eas-cli`                          | 28.x                 | Global or `npx`.                                                                                                           |
 | Node                               | 22.13+ (`.nvmrc` 22) | SDK 58 does not support odd releases (23, 25).                                                                             |
 
-React must be one copy in the workspace: `core` and `ui` move their dev and peer ranges so that they resolve to Expo's 19.3.0, and the root gets a pnpm override if `pnpm why react` shows two.
+React must be one copy in the workspace. Target: `react` peer `^19.0.0` in `@sarwa/ui` and `@mini/core`, and their dev dependency pinned to `19.3.0`, Expo's version (today they use `^19.3.1`). The root gets a pnpm override only if `pnpm why react` still shows two.
 
 ## Creating `apps/mobile` in the monorepo
 
@@ -26,7 +26,7 @@ React must be one copy in the workspace: `core` and `ui` move their dev and peer
 4. **Workspace packages:** `@sarwa/ui` (built: Metro picks `dist/native` through the `react-native` condition, ADR 0012), `@sarwa/tokens` (theme and font names), `@mini/core` and `@mini/contracts` (TypeScript source, which Metro compiles). `react-native-svg` from `npx expo install`, for the charts.
 5. Turborepo: `build` of `@sarwa/ui` runs before `dev`, `typecheck` and `test` of the app. `dependency-cruiser` gets `apps/mobile` in its rules (apps never import each other; no deep imports into `packages/*/src`).
 6. Config through `app.config.ts` and zod: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_WS_URL`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME`, `EXPO_PUBLIC_POSTHOG_API_KEY`, `EXPO_PUBLIC_POSTHOG_HOST`, `STORYBOOK_ENABLED`. `.env.example` lists them; no real value is committed. Without a PostHog key the app uses `createMemoryFlags` and a no-op analytics client.
-7. App identity: name "Mini Trade", scheme `minitrade` (deep links `minitrade://markets/AAPL`; the feature doc's `sarwa://` would brand the app as Sarwa), bundle id and package `com.vihagayohan.minitrade`, icon and splash from the `Splash · 390` frame.
+7. App identity (decided by Yohan on 18 Dec): name "Mini Trade", scheme `minitrade` (deep links `minitrade://markets/AAPL`; `sarwa://` would brand the app as Sarwa's), bundle id and package `com.vihagayohan.minitrade`, icon and splash from the `Splash · 390` frame.
 
 ## Expo Router layout
 
@@ -38,7 +38,9 @@ app/
   (tabs)/markets/_layout.tsx  Stack on compact and medium; split view on expanded
   (tabs)/markets/index.tsx  /markets
   (tabs)/markets/[symbol].tsx /markets/AAPL
-  (tabs)/watchlist/...      /watchlist, same pattern as markets (detail route /markets/[symbol])
+  (tabs)/watchlist/_layout.tsx  same pattern as markets
+  (tabs)/watchlist/index.tsx /watchlist
+  (tabs)/watchlist/[symbol].tsx /watchlist/AAPL: the same detail screen as /markets/AAPL
   (tabs)/settings.tsx       /settings
   sign-in.tsx               sheet (formSheet presentation)
   +not-found.tsx
@@ -52,6 +54,7 @@ src/
   - compact (< 600): bottom tab bar, Home, Markets, Watchlist, Settings (`Settings · 390`: 84 high, selected tab tinted). Detail is pushed on the tab's stack.
   - medium (600–1024): **T1** keeps the tab bar and pushes detail. **T2**: navigation rail on the start edge (`Markets · 820`, 104 wide).
   - expanded (> 1024): sidebar on the start edge (`Markets · 1180`, 190 wide) and a list–detail split on Markets and Watchlist (list 390, detail fills the rest). The selected symbol stays in the URL (`/markets/AAPL`), so rotation, Split View and Stage Manager keep it; selecting a row replaces the detail, it does not push. Empty detail: "Select a stock".
+- **Detail from the watchlist** has its own route, `/watchlist/[symbol]`, that renders the same screen as `/markets/[symbol]`. On compact and medium it is pushed on the Watchlist stack, so Back returns to the watchlist and the Watchlist tab stays selected. On expanded the split view of Watchlist uses this route for its detail pane, like Markets uses `/markets/[symbol]`. Shared links and CMS actions use `/markets/AAPL`, the one public address of a stock.
 - The custom tab bar, rail and sidebar replace the default tab bar through the `tabBar` prop of the router's `Tabs`, so routes stay the same in every shell.
 - `ConnectionStatus` under the header when the socket is not healthy; "Simulated market · 24/7" in the Markets header.
 - RTL: the router and the pieces use `start`/`end`; tab order, rail, sidebar and panes mirror; charts and prices do not.
@@ -68,7 +71,16 @@ src/
 | `TabBar`, `NavRail`, `Sidebar` | one item list (icon, label, selected, badge-free); the app passes routes and `onSelect`. `NavRail` can wait for T2. |
 | `SplitView`                    | two panes, start pane fixed width from the layout tokens, end pane empty state.                                     |
 
-The design tints the selected tab with `price.flashUp`. A navigation item is not a price: the pieces need a token of their own (`nav.selected`, through `sync-tokens`) or `brand` with alpha. To decide in the first UI PR.
+The design tints the selected tab with `price.flashUp`. A navigation item is not a price, so the pieces get a token of their own, **`nav.selected`** (decided by Yohan on 18 Dec), added to the design's variables and synced with `sync-tokens` in PR 2. Same values as `price.flashUp` today, so nothing looks different; no alpha on `brand` at runtime.
+
+**Built in PR 1 (18 Dec), and what is left open:**
+
+- `MarketSummaryCard` sits on `Card variant="brand"` (texts in the tone `onBrand`) and shows the value in a new numeric `Text` variant, `priceXl`: 36, the design's 32 on the type scale. At 44 (`display`) the line did not fit next to the value on a 390 phone. The line hides when the card is narrower than value plus line.
+- The change on the card has no price colour: up and down colours are too faint on the brand colour (2.4:1 in light). It keeps the arrow and the sign, and `changeLabel` (required) says the direction in words. The design's lime change and pale subtitle have no tokens; they are left out.
+- **Open, for Yohan:** in dark mode `brand.primary` is lime, so the card turns lime with dark text, while the design keeps it dark green in both themes. Proposal: two design variables, `brand.surface` and `brand.onSurface` (dark green and white in both themes), added in PR 2 together with `nav.selected`. The skeleton on the card would then get an on-brand colour too; today it is the usual `border.subtle`.
+- The card's icon is `chart`; the design draws Lucide's `activity`, which `Icon` does not have yet.
+- `AccountMenu` uses rows of 56 (`ListItem` `md`); the design's account row is 71. `ListItem` got `busy`: the row keeps the focus and says that it works, where `disabled` would drop the focus. Sign out is a neutral row, as in the design.
+- Without `onPress`, the card is read in four stops (title, value, change, subtitle). One sentence for the static card would need a labelled group in `Stack`; left for PR 8 (Home) if VoiceOver shows it is needed.
 
 **`@mini/core`** keeps only ports and logic; anything that imports a native module lives in `apps/mobile/src/platform` (AGENTS.md rule 1; `core-auth-flags-size.md` already left the adapters to the apps):
 
@@ -94,7 +106,7 @@ The design tints the selected tab with `price.flashUp`. A navigation item is not
   - `development-simulator`: extends `development`, `ios.simulator: true` (no Apple Developer account needed).
   - `preview`: `distribution: internal`, Android `apk`, iOS simulator, `channel: preview` for EAS Update.
   - Node pinned to the `.nvmrc` version in every profile.
-- Android APK first (shareable link for reviewers), then the iOS simulator build. Local `npx expo run:android` / `run:ios` work too and do not use build credits.
+- **Build choice (decided by Yohan on 18 Dec):** development builds are local, `npx expo run:android` and `npx expo run:ios` on the Mac, with no build credits. EAS builds only the `preview` profile: the Android APK link for reviewers (and the iOS simulator build if credits allow).
 - EAS Update: `eas update --channel preview` after a JS-only change. Expo's agentic workflows and Simulators are out (ADR 0014).
 
 ## React Native Storybook (ADR 0012)
@@ -105,7 +117,7 @@ The design tints the selected tab with `price.flashUp`. A navigation item is not
 
 ## Tests
 
-- Jest with `jest-expo` and React Native Testing Library, matching the native tests of `@sarwa/ui`.
+- Jest with `jest-expo` and React Native Testing Library, matching the native tests of `@sarwa/ui`. **No shared Jest preset in `packages/config`:** the app uses `jest-expo` and `@sarwa/ui` the React Native preset with its own Babel transform, so the two configs share only a line or two.
 - Units: shell choice per size class, split view selection from the URL, language switch (calls `forceRTL` and reload), sign-in flow states (cancelled is silent, error toast, merge toast), platform adapters with the native modules mocked.
 - Screens: each state of the feature doc (loading skeleton, empty, error with retry, offline banner, stale) with fake core clients; Arabic render of Markets, Detail and Home.
 - Core additions: Vitest, like the rest of core (merge once, rollback, offline queue, storage failure).
@@ -121,18 +133,18 @@ Before the screens PRs merge, on the Android development build and the iOS simul
 
 ## PR breakdown
 
-| #   | PR                                                                 | Done when                                                                                                                                              |
-| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | `feat(ui)`: ThemeSwitcher, AccountMenu, MarketSummaryCard          | web + native, stories, tests, both themes and languages; `/review` clean.                                                                              |
-| 2   | `feat(ui)`: TabBar, Sidebar, SplitView (+ token for selected)      | same as 1; `NavRail` may follow in T2.                                                                                                                 |
-| 3   | `feat(core)`: watchlist client, guest store, merge, analytics port | Vitest for merge once, rollback, offline queue, storage failure; no React Native import (`deps:check`).                                                |
-| 4   | `feat(mobile)`: scaffold                                           | app in the workspace, providers, config with zod, fonts embedded, empty tabs; `typecheck`, `lint`, `test` in CI; Android dev build installs and opens. |
-| 5   | `feat(mobile)`: native Storybook + on-device check                 | stories run on Android and the iOS simulator; the check above done with screenshots; fixes in `@sarwa/ui` if needed.                                   |
-| 6   | `feat(mobile)`: adaptive shell + `add-screen` skill                | tab bar on phone, sidebar and split view on tablet landscape, URL keeps the selection on rotation; tests per size class.                               |
-| 7   | `feat(mobile)`: Markets and Detail                                 | live prices batched, search and sort, chart ranges, every state; Arabic check.                                                                         |
-| 8   | `feat(mobile)`: Watchlist and code-built Home                      | guest list, undo, empty state, Home sections; Arabic check.                                                                                            |
-| 9   | `feat(mobile)`: Settings, Google sign-in, PostHog, Arabic restart  | sign-in and merge toast on a device with real client IDs, sign-out keeps the guest list, events visible in PostHog, language switch restarts into RTL. |
-| 10  | `ci(mobile)`: EAS profiles and preview build                       | APK link and iOS simulator build from `preview`, EAS Update on channel `preview`; links in the README.                                                 |
+| #   | PR                                                                 | Done when                                                                                                                                                                                                                               |
+| --- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `feat(ui)`: ThemeSwitcher, AccountMenu, MarketSummaryCard          | web + native, stories, tests, both themes and languages; `/review` clean.                                                                                                                                                               |
+| 2   | `feat(ui)`: TabBar, Sidebar, SplitView, token `nav.selected`       | same as 1, and `tokens:check` passes with `nav.selected`; `NavRail` may follow in T2.                                                                                                                                                   |
+| 3   | `feat(core)`: watchlist client, guest store, merge, analytics port | Vitest for merge once, rollback, offline queue, storage failure; no React Native import (`deps:check`).                                                                                                                                 |
+| 4   | `feat(mobile)`: scaffold                                           | app in the workspace, providers, config with zod, fonts embedded, empty tabs; one React (`19.3.0`; peer `^19.0.0` in `ui` and `core`, dev pin `19.3.0`); `typecheck`, `lint`, `test` in CI; local Android dev build installs and opens. |
+| 5   | `feat(mobile)`: native Storybook + on-device check                 | stories run on Android and the iOS simulator; the check above done with screenshots; fixes in `@sarwa/ui` if needed.                                                                                                                    |
+| 6   | `feat(mobile)`: adaptive shell + `add-screen` skill                | tab bar on phone, sidebar and split view on tablet landscape, URL keeps the selection on rotation; Back from `/watchlist/AAPL` returns to the watchlist; tests per size class.                                                          |
+| 7   | `feat(mobile)`: Markets and Detail                                 | live prices batched, search and sort, chart ranges, every state; Arabic check.                                                                                                                                                          |
+| 8   | `feat(mobile)`: Watchlist and code-built Home                      | guest list, undo, empty state, Home sections; Arabic check.                                                                                                                                                                             |
+| 9   | `feat(mobile)`: Settings, Google sign-in, PostHog, Arabic restart  | sign-in and merge toast on a device with real client IDs, sign-out keeps the guest list, events visible in PostHog, language switch restarts into RTL.                                                                                  |
+| 10  | `ci(mobile)`: EAS profiles and preview build                       | APK link (and the iOS simulator build if credits allow) from the EAS `preview` profile, EAS Update on channel `preview`; links in the README.                                                                                           |
 
 PRs 1–3 can run in parallel worktrees; 4 can start beside them; 6–9 need 1–5.
 
@@ -140,7 +152,7 @@ PRs 1–3 can run in parallel worktrees; 4 can start beside them; 6–9 need 1�
 
 - Google Cloud OAuth clients in one project: **Web** client ID (the `idToken` audience, also added to the API's `GOOGLE_CLIENT_IDS`), **iOS** client ID (its reversed form is the URL scheme), **Android** client with package `com.vihagayohan.minitrade` and the SHA-1 of the EAS development keystore (and later of the preview keystore).
 - PostHog project API key and host (US or EU).
-- `eas login` and `eas init` on the Mac (writes the project ID into the config), and whether to use EAS build credits or local builds.
+- `eas login` and `eas init` on the Mac (writes the project ID into the config).
 - Node 22 on the Mac (`nvm install 22`): only Node 25 is installed, which SDK 58 does not support.
 
 ## Risks and decisions
@@ -148,4 +160,5 @@ PRs 1–3 can run in parallel worktrees; 4 can start beside them; 6–9 need 1�
 - **Nitro and RN 0.88:** the package's compatibility page lists RN up to 0.87 for its 2.0 line; the current 2.3.1 declares `react-native >= 0.76`. PR 4 builds it first. If it fails, fall back to `@react-native-google-signin/google-signin` with an ADR.
 - **Android font weights** and **the Arabic first-letter direction:** answered by PR 5 before the screens.
 - **Expo SDK 59** comes in January: stay on 58 for the take-home.
-- New ADRs: only if the Google library changes or `nodeLinker: hoisted` is needed. The `minitrade` scheme and the `nav.selected` token are recorded in this spec.
+- **A guest watchlist on a shared device:** it stays on the device after sign-out (feature doc), and the next person who signs in there merges it into their account. Accepted for the take-home; the sign-in toast says how many stocks were added, and they can be removed.
+- New ADRs: only if the Google library changes or `nodeLinker: hoisted` is needed. The `minitrade` scheme, the `nav.selected` token and the build choice are recorded in this spec.

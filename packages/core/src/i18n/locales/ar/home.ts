@@ -5,6 +5,13 @@ export default {
   'home.greeting.evening': 'مساء الخير',
   'home.marketOverview': 'نظرة على السوق',
   'home.simulatedIndex': 'مؤشر تجريبي',
+  // قيم بلا إشارة: الكلمات تذكر الاتجاه.
+  'home.summary.changeUp': 'ارتفاع {{change}}، {{percent}} اليوم',
+  'home.summary.changeDown': 'انخفاض {{change}}، {{percent}} اليوم',
+  'home.summary.changeFlat': 'دون تغيير اليوم',
+  'home.summary.spokenUp': '{{name}}، {{value}}، ارتفاع بنسبة {{percent}}',
+  'home.summary.spokenDown': '{{name}}، {{value}}، انخفاض بنسبة {{percent}}',
+  'home.summary.spokenFlat': '{{name}}، {{value}}، دون تغيير',
   'home.yourWatchlist': 'المفضلة',
   'home.topMovers': 'الأكثر تحركًا',
   'home.gainers': 'الرابحون',

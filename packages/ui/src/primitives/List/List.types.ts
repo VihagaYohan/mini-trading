@@ -26,5 +26,10 @@ export interface ListItemProps {
   /** One sentence in place of the texts, for rows full of numbers. Needs `onPress` or `href`. */
   accessibilityLabel?: string;
   disabled?: boolean;
+  /**
+   * While the press is being handled: cannot be pressed again, but keeps the focus and says that it
+   * works, unlike `disabled`.
+   */
+  busy?: boolean;
   testID?: string;
 }

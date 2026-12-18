@@ -30,6 +30,7 @@ export function ListItem({
   size = 'md',
   accessibilityLabel,
   disabled,
+  busy,
   testID,
 }: ListItemProps) {
   const content = (
@@ -76,13 +77,17 @@ export function ListItem({
           onPress={onPress}
           href={href}
           disabled={disabled}
+          busy={busy}
           current={selected}
           ring="inside"
           label={accessibilityLabel}
           className={cx(
             row,
             'ui:border-0 ui:bg-transparent',
-            !disabled && !selected && 'ui:hover:bg-border-subtle ui:active:bg-border-subtle',
+            !disabled &&
+              !busy &&
+              !selected &&
+              'ui:hover:bg-border-subtle ui:active:bg-border-subtle',
           )}
         >
           {content}

@@ -13,3 +13,10 @@ it('draws a line in the colour of the change, only with two prices or more', () 
   rerender(<Sparkline prices={[1]} direction="down" testID="line" />);
   expect(line.querySelector('path')).toBeNull();
 });
+
+it('takes the text colour of a brand surface, and a larger size for cards', () => {
+  render(<Sparkline prices={[1, 2]} direction="up" size="lg" onBrand testID="line" />);
+  const line = screen.getByTestId('line');
+  expect(line.classList).toContain('ui:text-brand-on-primary');
+  expect(line.getAttribute('width')).toBe('120');
+});

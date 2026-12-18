@@ -9,7 +9,8 @@ export type TextVariant =
   | 'label'
   | 'caption'
   | 'price'
-  | 'priceLg';
+  | 'priceLg'
+  | 'priceXl';
 
 export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 
@@ -39,5 +40,7 @@ export const textStyles: Record<TextVariant, TextStyle> = {
   caption: { size: 'caption', font: 'body', weight: 'medium', lineHeight: 1.5 },
   /** A price between the two others, such as above a chart. */
   priceLg: { size: 'titleMd', font: 'body', weight: 'semibold', lineHeight: 1.5, numeric: true },
+  /** A large number in a card, such as the index on Home. 36: the design's 32 on the type scale. */
+  priceXl: { size: 'titleLg', font: 'body', weight: 'semibold', lineHeight: 1.25, numeric: true },
   price: { size: 'monoPrice', font: 'body', weight: 'semibold', lineHeight: 1.5, numeric: true },
 };

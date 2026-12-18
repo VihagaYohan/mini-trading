@@ -27,3 +27,8 @@ it('is a link when it has an address', () => {
   render(<Card onPress={vi.fn()} href="#aapl" accessibilityLabel="Open Apple" />);
   expect(screen.getByRole('link', { name: 'Open Apple' }).getAttribute('href')).toBe('#aapl');
 });
+
+it('fills itself with the brand colour', () => {
+  render(<Card variant="brand" testID="card" />);
+  expect(screen.getByTestId('card').classList).toContain('ui:bg-brand-primary');
+});

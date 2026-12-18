@@ -5,6 +5,13 @@ export default {
   'home.greeting.evening': 'Good evening',
   'home.marketOverview': 'Market overview',
   'home.simulatedIndex': 'Simulated index',
+  // Values without a sign: the words say the direction.
+  'home.summary.changeUp': 'Up {{change}}, {{percent}} today',
+  'home.summary.changeDown': 'Down {{change}}, {{percent}} today',
+  'home.summary.changeFlat': 'Unchanged today',
+  'home.summary.spokenUp': '{{name}}, {{value}}, up {{percent}}',
+  'home.summary.spokenDown': '{{name}}, {{value}}, down {{percent}}',
+  'home.summary.spokenFlat': '{{name}}, {{value}}, unchanged',
   'home.yourWatchlist': 'Your watchlist',
   'home.topMovers': 'Top movers',
   'home.gainers': 'Gainers',

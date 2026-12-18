@@ -43,6 +43,7 @@ export function ListItem({
   size = 'md',
   accessibilityLabel,
   disabled = false,
+  busy = false,
   testID,
 }: ListItemProps) {
   const { theme } = useTheme();
@@ -86,11 +87,12 @@ export function ListItem({
     >
       {onPress ? (
         <Pressable
-          onPress={onPress}
+          // Not `disabled` while busy: it would be read as dimmed.
+          onPress={busy ? undefined : onPress}
           disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
-          accessibilityState={{ selected, disabled }}
+          accessibilityState={{ selected, disabled, busy }}
           style={({ pressed }) => [
             styles.row,
             row,

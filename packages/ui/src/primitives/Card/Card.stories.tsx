@@ -20,6 +20,18 @@ type Story = StoryObj<typeof meta>;
 
 export const Flat: Story = { render: () => <Card>{content}</Card> };
 export const Raised: Story = { render: () => <Card variant="raised">{content}</Card> };
+export const Brand: Story = {
+  render: () => (
+    <Card variant="brand">
+      <Stack gap={8}>
+        <Text variant="titleMd" tone="onBrand" heading={2}>
+          Market overview · نظرة على السوق
+        </Text>
+        <Text tone="onBrand">Prices are simulated. · الأسعار للمحاكاة فقط.</Text>
+      </Stack>
+    </Card>
+  ),
+};
 export const Interactive: Story = {
   render: () => (
     <Card onPress={() => {}} accessibilityLabel="Market summary">

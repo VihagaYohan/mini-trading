@@ -141,7 +141,7 @@ Live prices over WebSocket from our own simulator behind a `PriceFeed` port; his
 
 - Every interactive part of a widget exposes named **events** (`onPress`, `onPricePress`, `onCtaPress`, `onItemPress`). In the CMS you attach an **action** to each event: `navigate` to a route, `openPage` (another CMS page by slug), `openUrl` (external, allowlisted domains), `toggleWatchlist`, `track` (PostHog event).
 - Routes come from a typed **route registry** shared by both apps (`home`, `stock/:symbol`, `watchlist`, `settings`, `page/:slug`). The CMS shows these as a dropdown with parameter fields, and params can bind to item data (e.g. `{ symbol: "$item.symbol" }`).
-- One URL format for both platforms: the same path works as a web URL and as a mobile deep link (`sarwa://stock/AAPL`), so a CMS action means the same thing everywhere.
+- One URL format for both platforms: the same path works as a web URL and as a mobile deep link (`minitrade://markets/AAPL`), so a CMS action means the same thing everywhere.
 - `page/:slug` lets the CMS create **new pages and link to them** without any release.
 - Safety: unknown routes or missing params fall back to a safe default (stay on page + log to PostHog); actions are validated on publish so a broken link can’t be published.
 - Cost: about +3 hours on top of the CMS estimate (\~14 h total). Still Tier 2.

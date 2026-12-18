@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 
 interface CardBase {
   children?: ReactNode;
-  /** Default: `flat`, with a border. `raised` has a shadow. */
-  variant?: 'flat' | 'raised';
+  /**
+   * Default: `flat`, with a border. `raised` has a shadow. `brand` is filled with the brand colour,
+   * for one highlight per screen: its texts and icons use the tone `onBrand`.
+   */
+  variant?: 'flat' | 'raised' | 'brand';
   /** Default: 20. */
   padding?: 0 | 12 | 16 | 20 | 24;
   testID?: string;
