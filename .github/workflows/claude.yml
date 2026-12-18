@@ -64,11 +64,11 @@ jobs:
 
       # Claude Code currently misinterprets the action's marker variables in
       # some runner/provider combinations and exits before its first turn.
-      # Install an exact CLI version and isolate the workaround in a wrapper.
+      # Pin the known-good CLI build and isolate the workaround in a wrapper.
       - name: Install Claude Code without action markers
         shell: bash
         run: |
-          npm install --global @anthropic-ai/claude-code@2.1.352
+          npm install --global @anthropic-ai/claude-code@2.1.330
           claude_path=$(command -v claude)
           printf '%s\n' \
             '#!/usr/bin/env bash' \
