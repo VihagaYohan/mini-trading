@@ -4,6 +4,9 @@ packages/tokens/generated/
 dist/
 dist-package/
 storybook-static/
+apps/mobile/.rnstorybook/storybook.requires.ts
+apps/mobile/expo-env.d.ts
+apps/mobile/ios/
 build/
 coverage/
 .turbo/

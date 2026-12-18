@@ -8,6 +8,7 @@ Run from the repository root:
 
 ```bash
 pnpm --filter @mini/mobile start
+pnpm --filter @mini/mobile storybook
 pnpm --filter @mini/mobile typecheck
 pnpm --filter @mini/mobile lint
 pnpm --filter @mini/mobile test
@@ -15,4 +16,4 @@ pnpm --filter @mini/mobile test
 
 Copy `.env.example` to `.env` when connecting to a local API. Public Expo variables are validated at config load time and no credentials belong in the repository.
 
-Native development builds are configured in `eas.json`. Use `pnpm --filter @mini/mobile android` for the Expo dev server, or an EAS development build when native modules such as PostHog and SecureStore are required.
+Native development builds are configured in `eas.json`. Use `pnpm --filter @mini/mobile android` or `pnpm --filter @mini/mobile ios` to build and install a local development client. The Storybook route is available at `/storybook` when the Storybook command is running; use it to validate shared components on an iOS or Android simulator. An EAS development build is also supported when native modules such as PostHog and SecureStore are required.
