@@ -84,12 +84,12 @@ sarwa-trading/
 
 ### UI library (`@sarwa/ui`), one package for web and mobile
 
-- **How one package serves both:** each component has one shared props type and two implementations. `Button.web.tsx` uses shadcn/Radix + Tailwind; `Button.native.tsx` uses React Native with NativeWind (react-native-reusables, the shadcn-style kit for RN). Vite and Metro pick the right file automatically. Same API everywhere, best-native result on each platform. This is the same idea as your Dialog UI kit.
+- **How one package serves both:** each component has one shared props type and two implementations. `Button.web.tsx` uses shadcn/Radix + Tailwind; `Button.native.tsx` uses React Native with plain style objects from the tokens theme (**changed 17 Dec, ADR 0012:** not NativeWind). Vite and Metro pick the right file automatically. Same API everywhere, best-native result on each platform. This is the same idea as your Dialog UI kit.
 - **Primitives:** Text, Button, IconButton, Card, Badge, Input, Switch, SegmentedControl/Tabs, Skeleton, Toast, Sheet/Dialog, Avatar, Banner, EmptyState, ErrorState.
 - **Widgets (trading-specific):** PriceText (tick flash, tabular digits), ChangeBadge, StockRow, Sparkline, PriceChart with scrubbing (chart maths shared, SVG rendering per platform), RangeSelector, WatchlistStar, ConnectionStatus, LanguageSwitcher, GoogleSignInButton.
 - **Every component ships with:** stories, unit tests, accessibility props (roles, labels), RTL support, light/dark, and token-only styling.
 - **Storybook:** Storybook for web (Vite), deployed to Vercel as a public URL for reviewers, with Foundations pages (colours, type, spacing) and a11y + RTL + theme toolbar. Storybook React Native on-device for the native flavours.
-- **A real npm package:** built with tsup, versioned with Changesets, published to GitHub Packages from CI on release. Inside the monorepo the apps use the workspace version, so development stays fast. Visual regression (Chromatic or Playwright screenshots) if time allows.
+- **A real npm package:** built with tsup, versioned with Changesets, published to GitHub Packages from CI on release (as `@vihagayohan/sarwa-ui`, because GitHub Packages only accepts the owner's scope; code still imports `@sarwa/ui`). Inside the monorepo the apps use the workspace version, so development stays fast. Visual regression (Chromatic or Playwright screenshots) if time allows.
 - **Cost:** about 9 hours, much of it automated by the `create-component` skill below.
 
 ## 3. Features and how each is designed
@@ -237,7 +237,7 @@ The goal: a reviewer opens `.claude/` and `docs/ai-workflow.md` and sees a **rep
 ## 9. Cut list, in order
 
 1. Push notifications (keep ADR + flag).
-2. Expo agentic CI.
+2. Expo agentic CI. (**Decided 18 Dec, ADR 0014:** Expo Simulators are not in the free plan; agents review PRs and turn issues into PRs on GitHub instead.)
 3. CMS extras (drag-to-reorder, rollback UI, audit view, desktop preview frame); keep: schema, registry, Home page from CMS, props form, publish, live reload.
 4. Chart scrubbing.
 5. Hourly/daily roll-ups (seed them instead).

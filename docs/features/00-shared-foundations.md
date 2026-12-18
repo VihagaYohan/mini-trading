@@ -106,7 +106,7 @@ Single outline icon set (e.g. Lucide on web, its RN port on mobile). Directional
 
 ## 4. Shared component and widget catalogue (`@sarwa/ui`)
 
-Each item exists on **web** (shadcn/Tailwind) and **native** (RN/NativeWind) with the same props. Design each with its variants and states in light/dark, LTR/RTL.
+Each item exists on **web** (shadcn/Tailwind) and **native** (React Native with token style objects, not NativeWind: ADR 0012) with the same props. Design each with its variants and states in light/dark, LTR/RTL.
 
 ### 4.1 Primitives [T1]
 

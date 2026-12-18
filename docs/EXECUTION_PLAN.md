@@ -3,6 +3,8 @@
 > Companion to `PROJECT_PLAN.md` (what and why). This file is the **order of work** (how and when).
 > Times are Colombo (UTC+5:30). Deadline: Mon 21 Dec; target submit Sun 20 Dec night.
 > Each step lists: what gets built, which AI pieces are used or created, and the "done" check. One PR per step (or per app inside a step).
+>
+> **Status 18 Dec:** Phases 0 to 3 are merged (PRs #1 to #20). Still open from earlier phases: 2.6 Cloud Run deploy (needs the GCP project) and 2.7 the DB performance doc. ADR numbers below are the real ones in `docs/adr/`.
 
 ## Should the AI workflow come first?
 
@@ -39,36 +41,38 @@
 
 **0.5 CI baseline (20 min)**
 - `.github/workflows/ci.yml`: install, lint, typecheck, test with Turborepo caching (empty packages pass).
-- Claude Code GitHub Action that reviews PRs using the same `code-reviewer` rules.
+- Claude Code GitHub Action that reviews PRs using the same `code-reviewer` rules. Done in PR #20 (`claude-review.yml`, plus issue to PR in `claude.yml`, ADR 0014).
 - Done: green check on the first PR; AI review comment appears.
 
 ## Phase 1: Contracts, tokens and design import (Thu 17 Dec, 5 PM to 9 PM, ~4 h)
 
-**1.1 Read the design (45 min)** — via OpenPencil MCP: list every frame, map each to the feature docs, note gaps (e.g. phone/tablet frames). Output: `docs/design-map.md`.
-**1.2 `@sarwa/tokens` (1 h)** — extract variables from the design into `tokens.json`; Style Dictionary → CSS vars, Tailwind preset, RN theme; light/dark; Sarwa-aligned palette. New skill: `sync-tokens`.
-**1.3 `packages/contracts` (1 h)** — zod schemas: stock, quote, candle, range, watchlist, auth, socket messages, page/section/widget/action, route registry, i18n bundle. ADR 0002 "zod contracts shared end to end".
-**1.4 `packages/config` (30 min)** — shared tsconfig, eslint (incl. dependency-cruiser rules), vitest presets.
-**1.5 i18n base (30 min)** — `packages/core/i18n` with `en.json`/`ar.json`, typed keys, missing-key check in CI. New skill: `add-translation-key`.
+**1.1 Read the design (45 min)** — list every frame, map each to the feature docs, note gaps. Output: `design/out/frames.md` from `pnpm design:extract` (`tools/design`), read with the `read-design` skill. The OpenPencil MCP only works where the desktop app runs.
+**1.2 `@sarwa/tokens` (1 h)** — extract variables from the design into `tokens.json`; Style Dictionary → CSS vars, Tailwind preset, RN theme; light/dark; Sarwa-aligned palette. New skill: `sync-tokens`. ADR 0004.
+**1.3 `packages/contracts` (1 h)** — zod schemas: stock, quote, candle, range, watchlist, auth, socket messages, page/section/widget/action, route registry, i18n bundle. ADR 0005 "zod contracts as the single source of truth".
+**1.4 `packages/config` (30 min)** — shared tsconfig, eslint (incl. dependency-cruiser rules), vitest presets. ADR 0003.
+**1.5 i18n base (30 min)** — `packages/core/i18n` with `en.json`/`ar.json`, typed keys, missing-key check in CI. New skill: `add-translation-key`. ADR 0006 (texts live in TS files, not JSON).
 
 ## Phase 2: Backend API (Fri 18 Dec, ~7 h)
 
-**2.1** Fastify app skeleton, hexagonal folders, pino, config, health, docker-compose (Postgres). ADR 0003 "Hexagonal backend".
+**2.1** Fastify app skeleton, hexagonal folders, pino, config, health, docker-compose (Postgres). ADR 0007 "Hexagonal API with simulated prices".
 **2.2** Drizzle schema + migrations: stock, candle_1m/1h/1d, app_user, refresh_token, watchlist_item, page, page_version, translation, translation_release. Seeder with deterministic 5-year history.
 **2.3** Use cases + REST: stocks, quote snapshot, history by range (range → resolution), watchlist CRUD. Testcontainers tests. (`add-endpoint` skill each time.)
-**2.4** Market simulator (GBM) + WebSocket protocol (subscribe/unsubscribe/snapshot/tick/ping) + in-memory candle aggregation + batched writes. ADR 0004 "Plain WebSocket protocol", 0005 "Single simulator instance + scale-out path".
-**2.5** Google ID-token auth, sessions, guest→account watchlist merge. ADR 0006.
-**2.6** Deploy: Dockerfile, Artifact Registry, Cloud Run + Cloud SQL, Workload Identity Federation, `deploy-api.yml`. Done: public API URL serving live ticks.
+**2.4** Market simulator (GBM) + WebSocket protocol (subscribe/unsubscribe/snapshot/tick/ping) + in-memory candle aggregation + batched writes. Also in ADR 0007 (plain WebSocket; the price is a function of time).
+**2.5** Google ID-token auth, sessions, guest→account watchlist merge. ADRs 0008 (opaque sessions), 0010 (session families), 0011 (one sign-in client in core).
+**2.6** Deploy: Dockerfile, Artifact Registry, Cloud Run + Cloud SQL, Workload Identity Federation, `deploy-api.yml`. ADR 0009. Done: public API URL serving live ticks.
 **2.7** DB performance pass: `EXPLAIN ANALYZE` on history queries → `docs/db-performance.md`.
 
 ## Phase 3: Shared frontend core + UI library (Fri night to Sat morning, ~8 h)
 
 **3.1** `packages/core`: API client, socket client (backoff, resubscribe, heartbeat, tick batching), Redux quotes slice + selectors, TanStack Query hooks, formatters (`Intl`), auth client, `useFlag` (PostHog), `useSizeClass`. Tests for socket + selectors.
-**3.2** `@sarwa/ui` setup: tsup build, Storybook (web) with theme/RTL/viewport toolbars, RN Storybook, Changesets, publish to GitHub Packages workflow. ADR 0007 "One cross-platform UI package".
+**3.2** `@sarwa/ui` setup: tsup build, Storybook (web) with theme/RTL/viewport toolbars, Changesets, publish workflow to GitHub Packages as `@vihagayohan/sarwa-ui` (the package scope must match the owner). React Native stories run inside `apps/mobile` behind an environment variable (Phase 4), not in a separate app. Native styling uses plain style objects from the tokens, not NativeWind. ADR 0012 "One cross-platform UI package".
 **3.3** Primitives via `create-component` (run 2–3 in parallel worktrees): Text, Button, IconButton, Card, Badge, Input, SegmentedControl, Skeleton, Toast, Sheet/Dialog, Banner, EmptyState/ErrorState, ListItem.
-**3.4** Trading widgets via new skill `create-widget`: PriceText, ChangeBadge, Sparkline, StockRow, PriceChart + RangeSelector, WatchlistStar, StockHeader, KeyStats, ConnectionStatus, LanguageSwitcher, GoogleSignInButton.
-**3.5** New agents now that there's UI: `design-system-guardian`, `a11y-rtl-auditor`, `test-writer`. Deploy Storybook to Vercel.
+**3.4** Trading widgets via new skill `create-widget`: PriceText, ChangeBadge, Sparkline, StockRow, PriceChart + RangeSelector, WatchlistStar, StockHeader, KeyStats, ConnectionStatus, LanguageSwitcher, GoogleSignInButton. Charts are our own SVG (ADR 0013).
+**3.5** New agents now that there's UI: `design-system-guardian`, `a11y-rtl-auditor`, `test-writer`. Storybook on Vercel: settings only (`packages/ui/vercel.json`), deployed when the owner says so.
 
 ## Phase 4: Apps (Sat 19 Dec, ~10 h, parallel worktrees)
+
+**Before the screens (found 18 Dec):** `@sarwa/ui` still lacks ThemeSwitcher, AccountMenu, MarketSummaryCard and the navigation pieces (tab bar, rail, sidebar); `packages/core` still lacks the watchlist client with the guest merge, the storage adapters (SecureStore, `localStorage`) and the Google and PostHog adapters (see `docs/specs/core-auth-flags-size.md`).
 
 **4.1 Mobile (Expo)** — dev build + EAS, Expo Router adaptive shell (tabs / rail / split view), Markets, Detail, Watchlist, Settings, Google sign-in (Nitro), PostHog, Arabic/RTL, code-built Home. New skill: `add-screen`.
 **4.2 Trading web** — Vite + React Router responsive shell (bottom nav / sidebar / split view), same screens, Google Identity Services, deploy to Vercel.
