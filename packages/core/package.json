@@ -10,6 +10,8 @@
     "./flags": "./src/flags.ts",
     "./i18n": "./src/i18n/index.ts",
     "./market": "./src/market/index.ts",
+    "./page": "./src/page.ts",
+    "./page-client": "./src/page-client.ts",
     "./size": "./src/size.ts",
     "./shell": "./src/shell.ts",
     "./watchlist": "./src/watchlist/index.ts"

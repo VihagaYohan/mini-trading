@@ -16,6 +16,7 @@ export default defineConfig({
     env: {
       VITE_API_URL: 'http://e2e.test',
       VITE_WS_URL: '',
+      VITE_CMS_HOME: 'true',
     },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

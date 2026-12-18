@@ -16,7 +16,7 @@ export interface AnalyticsClient {
 const AnalyticsContext = createContext<AnalyticsClient>({ track: () => {} });
 
 function MemoryAnalyticsProvider({ children }: PropsWithChildren) {
-  const flags = useMemo(() => createMemoryFlags(), []);
+  const flags = useMemo(() => createMemoryFlags({ 'cms-home': appConfig.cmsHome }), []);
   return (
     <AnalyticsContext.Provider value={{ track: () => {} }}>
       <FeatureFlagsContext.Provider value={flags}>{children}</FeatureFlagsContext.Provider>

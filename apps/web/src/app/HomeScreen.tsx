@@ -2,12 +2,20 @@ import { quoteChangeOf, useStocks } from '@mini/core/market';
 import { formatPercentChange, formatPrice, formatPriceChange } from '@mini/core/i18n';
 import { Button, Card, MarketSummaryCard, Stack, Text } from '@sarwa/ui';
 import { useNavigate } from 'react-router-dom';
+import { useFlag } from '@mini/core/flags';
 
+import { CmsHomeScreen } from './CmsHomeScreen';
 import { useAnalytics } from '@/providers/analytics';
 import { useAppI18n } from '@/providers/i18n';
 import { useMarketClient } from '@/providers/market';
 
 export function HomeScreen() {
+  const cmsHome = useFlag('cms-home');
+  if (cmsHome) return <CmsHomeScreen fallback={<CodeBuiltHomeScreen />} />;
+  return <CodeBuiltHomeScreen />;
+}
+
+export function CodeBuiltHomeScreen() {
   const { t } = useAppI18n();
   const navigate = useNavigate();
   const analytics = useAnalytics();
