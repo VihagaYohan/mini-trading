@@ -11,6 +11,7 @@
     "./i18n": "./src/i18n/index.ts",
     "./market": "./src/market/index.ts",
     "./size": "./src/size.ts",
+    "./shell": "./src/shell.ts",
     "./watchlist": "./src/watchlist/index.ts"
   },
   "scripts": {
