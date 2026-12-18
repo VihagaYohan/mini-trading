@@ -22,4 +22,6 @@ export default {
   'markets.column.percentChange': 'النسبة',
   'markets.select.title': 'اختر سهمًا',
   'markets.select.body': 'اختر شركة لعرض سعرها ورسمها البياني.',
+  'markets.pane.list': 'الأسهم',
+  'markets.pane.detail': 'تفاصيل السهم',
 } as const;

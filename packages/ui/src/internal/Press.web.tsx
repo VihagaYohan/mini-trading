@@ -11,7 +11,8 @@ interface PressProps {
   label?: string;
   /** For toggles. */
   pressed?: boolean;
-  current?: boolean;
+  /** `'page'` for the open place in a navigation, `true` for the chosen item of a list. */
+  current?: boolean | 'page';
   /** Makes it a switch. */
   checked?: boolean;
   /** Where the focus ring goes. `inside` is for places that cut off what is around them. */

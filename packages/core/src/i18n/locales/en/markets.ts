@@ -18,4 +18,6 @@ export default {
   'markets.column.percentChange': '% Change',
   'markets.select.title': 'Select a stock',
   'markets.select.body': 'Choose a company to view its price and chart.',
+  'markets.pane.list': 'Stocks',
+  'markets.pane.detail': 'Stock details',
 } as const;
