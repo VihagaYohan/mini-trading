@@ -1,5 +1,5 @@
 import { UnauthenticatedError } from './errors';
-import type { Credentials, GoogleVerifier, SessionStore } from './ports/auth';
+import type { Credentials, GoogleIdentity, GoogleVerifier, SessionStore } from './ports/auth';
 import type { Clock } from './ports/clock';
 
 type Platform = Credentials['platform'];
@@ -11,7 +11,7 @@ const REUSE_GRACE_MS = 30_000;
 
 export class Auth {
   constructor(
-    private readonly google: GoogleVerifier,
+    private readonly google: GoogleVerifier | undefined,
     private readonly store: SessionStore,
     private readonly clock: Clock,
     private readonly token: () => string,
@@ -27,8 +27,13 @@ export class Auth {
     };
   }
   async signIn(idToken: string, platform: Platform) {
+    if (!this.google) throw new UnauthenticatedError();
     const identity = await this.google.verify(idToken);
     if (!identity) throw new UnauthenticatedError();
+    return this.signInIdentity(identity, platform);
+  }
+
+  async signInIdentity(identity: GoogleIdentity, platform: Platform) {
     const now = this.clock.now();
     const credentials = this.issue(platform, now);
     const user = await this.store.create(identity, credentials, now + FAMILY_MS);

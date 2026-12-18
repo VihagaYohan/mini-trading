@@ -51,6 +51,43 @@ describe('Google ID tokens', () => {
     expect(store.create).not.toHaveBeenCalled();
     expect(issue).not.toHaveBeenCalled();
   });
+  it('issues a session for the explicitly configured local identity', async () => {
+    const store = {
+      create: vi.fn().mockResolvedValue({
+        id: 'account-id',
+        email: 'admin@example.org',
+        name: 'Local CMS Admin',
+        pictureUrl: null,
+      }),
+      rotate: vi.fn(),
+      revoke: vi.fn(),
+    };
+    const issue = vi.fn().mockReturnValue({
+      platform: 'web',
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      accessTokenExpiresAt: 1,
+      refreshExpiresAt: 2,
+    });
+    const auth = new Auth(undefined, store, { now: () => 1 }, issue);
+
+    await expect(
+      auth.signInIdentity(
+        {
+          subject: 'local:admin@example.org',
+          email: 'admin@example.org',
+          name: 'Local CMS Admin',
+          pictureUrl: null,
+        },
+        'web',
+      ),
+    ).resolves.toMatchObject({ user: { id: 'account-id' } });
+    expect(store.create).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: 'local:admin@example.org' }),
+      expect.objectContaining({ platform: 'web' }),
+      1 + 90 * 86400_000,
+    );
+  });
   it('reports a Google outage as unavailable, not as a wrong login', async () => {
     loadKeys.mockRejectedValueOnce(new Error('ENOTFOUND www.googleapis.com'));
     await expect(verifier.verify('opaque')).rejects.toMatchObject({
@@ -72,6 +109,15 @@ describe('Google ID tokens', () => {
     try {
       expect((await app.inject('/health')).statusCode).toBe(200);
       expect((await app.inject('/watchlist')).statusCode).toBe(404);
+      expect(
+        (
+          await app.inject({
+            method: 'POST',
+            url: '/auth/local',
+            payload: { platform: 'web' },
+          })
+        ).statusCode,
+      ).toBe(404);
     } finally {
       await app.close();
     }

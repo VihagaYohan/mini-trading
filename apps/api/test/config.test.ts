@@ -16,6 +16,53 @@ describe('config', () => {
     expect(config).toMatchObject({ PORT: 4000, CORS_ORIGINS: ['https://a.com', 'https://b.com'] });
   });
 
+  it('accepts a development local admin only when it is allowlisted', () => {
+    expect(
+      loadConfig({
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        LOCAL_AUTH_ENABLED: 'true',
+        LOCAL_AUTH_EMAIL: 'Admin@Example.org',
+        CMS_ADMIN_EMAILS: 'admin@example.org',
+      }),
+    ).toMatchObject({
+      LOCAL_AUTH_ENABLED: true,
+      LOCAL_AUTH_EMAIL: 'admin@example.org',
+      CMS_ADMIN_EMAILS: ['admin@example.org'],
+    });
+  });
+
+  it.each([
+    [{ LOCAL_AUTH_ENABLED: 'true' }, 'DATABASE_URL'],
+    [
+      {
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        LOCAL_AUTH_ENABLED: 'true',
+      },
+      'LOCAL_AUTH_EMAIL',
+    ],
+    [
+      {
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        LOCAL_AUTH_ENABLED: 'true',
+        LOCAL_AUTH_EMAIL: 'admin@example.org',
+        CMS_ADMIN_EMAILS: 'other@example.org',
+      },
+      'LOCAL_AUTH_EMAIL',
+    ],
+    [
+      {
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        LOCAL_AUTH_ENABLED: 'true',
+        LOCAL_AUTH_EMAIL: 'admin@example.org',
+        CMS_ADMIN_EMAILS: 'admin@example.org',
+        NODE_ENV: 'production',
+      },
+      'LOCAL_AUTH_ENABLED',
+    ],
+  ] as const)('rejects unsafe local auth configuration (%s)', (env, path) => {
+    expect(() => loadConfig(env)).toThrow(new RegExp(path));
+  });
+
   it('rejects paths in Cloud SQL connection names', () => {
     expect(() => loadConfig({ CLOUD_SQL_CONNECTION_NAME: '../db' })).toThrow(
       /CLOUD_SQL_CONNECTION_NAME/,

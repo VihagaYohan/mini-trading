@@ -93,6 +93,7 @@ export function App() {
 function AuthGate() {
   const session = useSession(auth);
   const [problem, setProblem] = useState<string | null>(null);
+  const authConfigured = Boolean(cmsConfig.googleClientId || cmsConfig.localAuthEnabled);
 
   const restore = useCallback(() => {
     setProblem(null);
@@ -101,7 +102,11 @@ function AuthGate() {
     });
   }, []);
 
-  useEffect(() => restore(), [restore]);
+  useEffect(() => {
+    if (authConfigured) void restore();
+  }, [authConfigured, restore]);
+
+  if (!authConfigured) return <SignInPage />;
 
   if (problem) {
     return (
@@ -164,6 +169,18 @@ function SignInPage() {
     }
   }
 
+  async function signInLocal() {
+    setProblem(null);
+    setLoading(true);
+    try {
+      await auth.signInLocal();
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : 'Local sign-in failed.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="cms-auth-page">
       <Card variant="raised" padding={24}>
@@ -179,11 +196,25 @@ function SignInPage() {
               Manage the pages used by the trading clients.
             </Text>
           </Stack>
-          <GoogleSignInButton
-            label="Sign in with Google"
-            onPress={() => void signIn()}
-            loading={loading}
-          />
+          {cmsConfig.googleClientId && (
+            <GoogleSignInButton
+              label="Sign in with Google"
+              onPress={() => void signIn()}
+              loading={loading}
+            />
+          )}
+          {cmsConfig.localAuthEnabled && (
+            <Button
+              label="Continue as local admin"
+              onPress={() => void signInLocal()}
+              loading={loading}
+            />
+          )}
+          {!cmsConfig.googleClientId && !cmsConfig.localAuthEnabled && (
+            <Text tone="secondary" align="center">
+              Configure Google sign-in or enable the development-only local admin mode.
+            </Text>
+          )}
           {problem && (
             <div role="alert">
               <Text tone="danger">{problem}</Text>

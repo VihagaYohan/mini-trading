@@ -1,8 +1,10 @@
 import {
   googleSignInRequestSchema,
+  localAuthRequestSchema,
   refreshRequestSchema,
   sessionResponseSchema,
   type GoogleSignInRequest,
+  type LocalAuthRequest,
   type RefreshRequest,
   type SessionResponse,
   type User,
@@ -31,8 +33,8 @@ export interface AuthOptions {
   /** On web it never receives a token, only the fact that a sign-out is unfinished. */
   storage: AuthStorage;
   post(
-    path: '/auth/google' | '/auth/refresh' | '/auth/logout',
-    body: GoogleSignInRequest | RefreshRequest,
+    path: '/auth/google' | '/auth/local' | '/auth/refresh' | '/auth/logout',
+    body: GoogleSignInRequest | LocalAuthRequest | RefreshRequest,
     credentials: 'include' | 'omit',
   ): HttpCall;
   /** Runs something later and returns how to cancel it. */
@@ -119,7 +121,7 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
   /** The time limit includes the body, which can stall after the headers arrived. */
   async function send(
     path: Parameters<typeof post>[0],
-    body: GoogleSignInRequest | RefreshRequest,
+    body: GoogleSignInRequest | LocalAuthRequest | RefreshRequest,
   ): Promise<HttpResponse> {
     const call = post(path, body, credentials);
     let stopTimer = () => {};
@@ -143,8 +145,8 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
   }
 
   async function exchange(
-    path: '/auth/google' | '/auth/refresh',
-    body: GoogleSignInRequest | RefreshRequest,
+    path: '/auth/google' | '/auth/local' | '/auth/refresh',
+    body: GoogleSignInRequest | LocalAuthRequest | RefreshRequest,
   ): Promise<SessionResponse> {
     const result = await requestJson(() => send(path, body), sessionResponseSchema);
     if (result.platform !== platform) throw new ApiError('invalid_response');
@@ -214,6 +216,25 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
     return run;
   }
 
+  async function signInWith(
+    path: '/auth/google' | '/auth/local',
+    body: GoogleSignInRequest | LocalAuthRequest,
+  ): Promise<void> {
+    const started = epoch;
+    return enqueue(async () => {
+      if (started !== epoch) throw new ApiError('signed_out');
+      try {
+        // Last chance: the new session replaces what is needed to end the old one. Without an
+        // answer, the old one ends by itself when its refresh token expires.
+        if ((await load()).signedOut) await finishSignOut();
+      } catch (error) {
+        const unreachable = error instanceof ApiError;
+        onProblem?.(unreachable ? 'sign_out_pending' : 'storage', error);
+      }
+      await adopt(await exchange(path, body), started);
+    });
+  }
+
   return {
     getState: () => state,
     subscribe(listener: () => void) {
@@ -236,19 +257,12 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
     /** Nothing changes unless this works. A sign-out that comes later wins. */
     async signIn(idToken: string): Promise<void> {
       const body = googleSignInRequestSchema.parse({ platform, idToken });
-      const started = epoch;
-      return enqueue(async () => {
-        if (started !== epoch) throw new ApiError('signed_out');
-        try {
-          // Last chance: the new session replaces what is needed to end the old one. Without an
-          // answer, the old one ends by itself when its refresh token expires.
-          if ((await load()).signedOut) await finishSignOut();
-        } catch (error) {
-          const unreachable = error instanceof ApiError;
-          onProblem?.(unreachable ? 'sign_out_pending' : 'storage', error);
-        }
-        await adopt(await exchange('/auth/google', body), started);
-      });
+      return signInWith('/auth/google', body);
+    },
+
+    async signInLocal(): Promise<void> {
+      const body = localAuthRequestSchema.parse({ platform });
+      return signInWith('/auth/local', body);
     },
 
     /**
