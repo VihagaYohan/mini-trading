@@ -69,7 +69,7 @@ pnpm tokens:check       # fails when generated tokens differ from the design
 
 ## Git workflow
 
-- Never commit to `main`. Branch per change: `feat/<scope>-<thing>`, `fix/…`, `chore/…`, `docs/…`.
+- Never commit to `main`. Branch per change: `feat/<scope>-<thing>`, `fix/…`, `chore/…`, `docs/…`; `claude/…` for branches that agents on GitHub create.
 - Conventional commits (`feat(web): add markets table`), enforced by commitlint.
 - Plan first: post the plan (PR description or `docs/specs/`) before writing code for anything non-trivial.
 - Open a PR into `main`; run the `code-reviewer` agent and address findings before merge.

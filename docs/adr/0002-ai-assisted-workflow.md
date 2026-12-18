@@ -26,4 +26,4 @@ The brief prefers AI use and asks us to commit the AI setup. We also need team-g
 
 - Each new session behaves consistently because rules live in the repo, not in chat history.
 - Skills and agents evolve in Git history, which itself documents the workflow.
-- AI review in CI is optional (needs a token); the `code-reviewer` agent runs locally and posts to the PR.
+- AI review in CI is optional (needs a token); the `code-reviewer` agent runs locally and posts to the PR. Amended by [ADR 0014](0014-agents-on-github-without-expo-simulators.md): the review agents now run on every ready PR with the owner's Claude subscription token.

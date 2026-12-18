@@ -16,3 +16,4 @@ design/out/thumbnail.png
 .claude/settings.local.json
 test-results/
 playwright-report/
+review-comment.md
