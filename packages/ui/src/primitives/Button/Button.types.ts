@@ -1,7 +1,7 @@
 import type { Tone } from '../../theme/tones.types';
 import type { IconName } from '../Icon';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'accent';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
@@ -30,4 +30,5 @@ export const buttonTones: Record<ButtonVariant, Tone> = {
   secondary: 'primary',
   ghost: 'brand',
   destructive: 'inverse',
+  accent: 'brand',
 };

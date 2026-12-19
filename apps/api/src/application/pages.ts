@@ -1,4 +1,10 @@
-import type { CmsPageContent, CmsPageRecord, CmsPageVersion, PageStore } from './ports/pages';
+import type {
+  CmsPageContent,
+  CmsPageRecord,
+  CmsPageVersion,
+  CmsPageRevision,
+  PageStore,
+} from './ports/pages';
 
 export class Pages {
   constructor(private readonly store: PageStore) {}
@@ -20,19 +26,32 @@ export class Pages {
     content: CmsPageContent,
     actor: string,
     now: number,
+    expectedRevision?: CmsPageRevision,
   ): Promise<CmsPageRecord> {
-    return this.store.saveDraft(slug, content, actor, now);
+    return this.store.saveDraft(slug, content, actor, now, expectedRevision);
   }
 
-  publish(slug: string, note: string | undefined, actor: string, now: number) {
-    return this.store.publish(slug, note, actor, now);
+  publish(
+    slug: string,
+    note: string | undefined,
+    actor: string,
+    now: number,
+    expectedRevision?: CmsPageRevision,
+  ) {
+    return this.store.publish(slug, note, actor, now, expectedRevision);
   }
 
   versions(slug: string): Promise<readonly CmsPageVersion[]> {
     return this.store.versions(slug);
   }
 
-  rollback(slug: string, version: number, actor: string, now: number) {
-    return this.store.rollback(slug, version, actor, now);
+  rollback(
+    slug: string,
+    version: number,
+    actor: string,
+    now: number,
+    expectedRevision?: CmsPageRevision,
+  ) {
+    return this.store.rollback(slug, version, actor, now, expectedRevision);
   }
 }

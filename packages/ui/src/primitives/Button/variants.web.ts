@@ -15,6 +15,7 @@ export const buttonVariants = cva(
           'ui:border-transparent ui:bg-transparent ui:hover:bg-border-subtle ui:active:bg-border-subtle',
         destructive:
           'ui:border-transparent ui:bg-status-danger ui:hover:opacity-90 ui:active:opacity-90',
+        accent: 'ui:border-transparent ui:bg-nav-selected ui:hover:opacity-90 ui:active:opacity-90',
       },
       size: {
         sm: 'ui:min-h-9 ui:px-3 ui:py-1 ui:after:absolute ui:after:inset-x-0 ui:after:-inset-y-1.5',
@@ -34,5 +35,6 @@ export const variantClasses: Record<ButtonVariant, string> = {
   secondary: buttonVariants({ variant: 'secondary' }),
   ghost: buttonVariants({ variant: 'ghost' }),
   destructive: buttonVariants({ variant: 'destructive' }),
+  accent: buttonVariants({ variant: 'accent' }),
 };
 export const DISABLED = 'ui:border-transparent ui:bg-border-subtle';

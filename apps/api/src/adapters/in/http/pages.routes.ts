@@ -1,6 +1,7 @@
 import {
   cmsPageSchema,
   createPageRequestSchema,
+  draftRevisionHeaderSchema,
   pageSchema,
   pageSlugParamsSchema,
   pageSummariesResponseSchema,
@@ -73,14 +74,16 @@ export function registerPageRoutes(
     if (content.slug !== slug) {
       throw new ValidationError([{ path: 'slug', message: 'Must match the URL slug' }]);
     }
-    return cmsPageSchema.parse(await pages.saveDraft(slug, content, actor, clock.now()));
+    const revision = parseInput(draftRevisionHeaderSchema, request.headers['if-match']);
+    return cmsPageSchema.parse(await pages.saveDraft(slug, content, actor, clock.now(), revision));
   });
 
   app.post('/cms/pages/:slug/publish', async (request) => {
     const actor = await admin(request);
     const { slug } = parseInput(pageSlugParamsSchema, request.params);
     const { note } = parseInput(publishPageRequestSchema, request.body ?? {});
-    return cmsPageSchema.parse(await pages.publish(slug, note, actor, clock.now()));
+    const revision = parseInput(draftRevisionHeaderSchema, request.headers['if-match']);
+    return cmsPageSchema.parse(await pages.publish(slug, note, actor, clock.now(), revision));
   });
 
   app.get('/cms/pages/:slug/versions', async (request) => {
@@ -93,6 +96,7 @@ export function registerPageRoutes(
     const actor = await admin(request);
     const { slug } = parseInput(pageSlugParamsSchema, request.params);
     const { version } = parseInput(rollbackPageRequestSchema, request.body);
-    return cmsPageSchema.parse(await pages.rollback(slug, version, actor, clock.now()));
+    const revision = parseInput(draftRevisionHeaderSchema, request.headers['if-match']);
+    return cmsPageSchema.parse(await pages.rollback(slug, version, actor, clock.now(), revision));
   });
 }

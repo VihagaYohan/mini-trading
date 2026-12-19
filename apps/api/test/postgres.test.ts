@@ -12,6 +12,8 @@ import { PostgresSessions } from '../src/adapters/out/postgres/sessions';
 import { PostgresPages } from '../src/adapters/out/postgres/pages';
 import { Auth } from '../src/application/auth';
 import {
+  PageConflictError,
+  PageReleaseValidationError,
   StockNotFoundError,
   UnauthenticatedError,
   WatchlistFullError,
@@ -71,6 +73,54 @@ it('preserves edited CMS drafts and published history when demo pages are reseed
 
     expect(await store.get('home')).toEqual(before);
     expect(await store.list()).toHaveLength(5);
+
+    if (!before?.summary.draftVersion) throw new Error('Missing draft revision');
+    const revision = {
+      draftVersion: before.summary.draftVersion,
+      publishedVersion: before.summary.publishedVersion,
+    };
+    const results = await Promise.allSettled([
+      store.saveDraft('home', before.draft, actor, 5_000, revision),
+      store.saveDraft('home', before.draft, actor, 5_001, revision),
+    ]);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.filter((result) => result.status === 'rejected')).toEqual([
+      { status: 'rejected', reason: expect.any(PageConflictError) },
+    ]);
+    const current = await store.get('home');
+    if (!current?.summary.draftVersion) throw new Error('Missing draft revision');
+    const nextRevision = {
+      draftVersion: current.summary.draftVersion,
+      publishedVersion: current.summary.publishedVersion,
+    };
+    await store.publish('home', 'Reviewed', actor, 6_000, nextRevision);
+    await expect(
+      store.publish('home', 'Stale publish', actor, 6_001, nextRevision),
+    ).rejects.toThrow(PageConflictError);
+    await expect(store.rollback('home', 5, actor, 6_002, nextRevision)).rejects.toThrow(
+      PageConflictError,
+    );
+
+    const release = await store.get('home');
+    if (!release) throw new Error('Missing release');
+    const invalid = {
+      ...release.draft,
+      sections: [
+        {
+          id: 'external',
+          widget: 'heroBanner',
+          version: 1,
+          props: { title: { en: 'External', ar: 'خارجي' }, ctaLabel: { en: 'Open', ar: 'افتح' } },
+          data: null,
+          actions: { onCtaPress: { type: 'openUrl', url: 'https://unapproved.example.org/' } },
+        },
+      ],
+    };
+    await store.saveDraft('home', invalid, actor, 7_000);
+    await expect(store.publish('home', 'Invalid external link', actor, 7_001)).rejects.toThrow(
+      PageReleaseValidationError,
+    );
+    expect((await store.get('home'))?.published).toEqual(release.published);
   } finally {
     await client.end();
     await container.stop();

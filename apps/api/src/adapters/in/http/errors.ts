@@ -7,6 +7,7 @@ import {
   ForbiddenError,
   UnauthenticatedError,
   PageConflictError,
+  PageReleaseValidationError,
   PageNotFoundError,
   UnavailableError,
   WatchlistFullError,
@@ -46,7 +47,7 @@ function describe(error: FastifyError | Error): Failure {
     return { status: 503, code: 'internal', message: 'Try again in a moment' };
   if (error instanceof WatchlistFullError)
     return { status: 409, code: 'conflict', message: 'Watchlist limit exceeded' };
-  if (error instanceof ValidationError) {
+  if (error instanceof ValidationError || error instanceof PageReleaseValidationError) {
     const { message, issues } = error;
     return { status: 400, code: 'validation_failed', message, issues };
   }

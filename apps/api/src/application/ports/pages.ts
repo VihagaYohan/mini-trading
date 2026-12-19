@@ -1,4 +1,5 @@
 export type CmsPageKind = 'home' | 'stockDetail' | 'custom';
+export type CmsPageRevision = { draftVersion: number; publishedVersion: number | null };
 
 export interface CmsPageContent {
   schemaVersion: number;
@@ -49,13 +50,21 @@ export interface PageStore {
     content: CmsPageContent,
     actor: string,
     now: number,
+    expectedRevision?: CmsPageRevision,
   ): Promise<CmsPageRecord>;
   publish(
     slug: string,
     note: string | undefined,
     actor: string,
     now: number,
+    expectedRevision?: CmsPageRevision,
   ): Promise<CmsPageRecord>;
   versions(slug: string): Promise<readonly CmsPageVersion[]>;
-  rollback(slug: string, version: number, actor: string, now: number): Promise<CmsPageRecord>;
+  rollback(
+    slug: string,
+    version: number,
+    actor: string,
+    now: number,
+    expectedRevision?: CmsPageRevision,
+  ): Promise<CmsPageRecord>;
 }
