@@ -84,8 +84,8 @@ export function MarketSummaryCard({
         <KeepWidth>
           {loading ? (
             <Stack gap={4}>
-              <Skeleton width={136} height={VALUE_HEIGHT} />
-              <Skeleton width={112} height={CHANGE_HEIGHT} />
+              <Skeleton width={136} height={VALUE_HEIGHT} onBrandSurface />
+              <Skeleton width={112} height={CHANGE_HEIGHT} onBrandSurface />
             </Stack>
           ) : (
             <Stack gap={4}>
@@ -111,7 +111,7 @@ export function MarketSummaryCard({
             prices={loading ? [] : prices}
             direction={direction}
             size="lg"
-            onBrand
+            onBrandSurface
             testID={testID && `${testID}-line`}
           />
         </HideIfNarrow>

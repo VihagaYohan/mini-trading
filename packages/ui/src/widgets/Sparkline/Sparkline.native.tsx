@@ -6,7 +6,13 @@ import { directionTones } from '../../theme/direction';
 import { toneColors } from '../../theme/tones';
 import { SPARKLINE_SIZES, type SparklineProps } from './Sparkline.types';
 
-export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: SparklineProps) {
+export function Sparkline({
+  prices,
+  direction,
+  size = 'sm',
+  onBrandSurface,
+  testID,
+}: SparklineProps) {
   const { theme } = useTheme();
   const { width, height, stroke } = SPARKLINE_SIZES[size];
   return (
@@ -21,7 +27,9 @@ export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: S
           <Path
             d={linePath(plot(prices), width, height)}
             fill="none"
-            stroke={theme.color[toneColors[onBrand ? 'onBrandSurface' : directionTones[direction]]]}
+            stroke={
+              theme.color[toneColors[onBrandSurface ? 'onBrandSurface' : directionTones[direction]]]
+            }
             strokeWidth={stroke}
             strokeLinejoin="round"
           />

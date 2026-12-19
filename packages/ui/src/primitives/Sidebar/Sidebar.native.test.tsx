@@ -1,5 +1,7 @@
+import { darkTheme } from '@sarwa/tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Sidebar } from '.';
+import { ThemeProvider } from '../../theme/ThemeProvider.native';
 import type { NavItem } from '../TabBar';
 
 const items: NavItem[] = [
@@ -41,4 +43,22 @@ it('is narrow and without the name as a rail', async () => {
   );
   expect(screen.queryByText('Mini Trade')).toBeNull();
   expect(screen.getByTestId('side')).toHaveStyle({ width: 104 });
+});
+
+it('keeps its mark dark green in dark mode too', async () => {
+  await render(
+    <ThemeProvider theme="dark" language="en">
+      <Sidebar
+        accessibilityLabel="Main"
+        appName="Mini Trade"
+        items={items}
+        selected="home"
+        onSelect={jest.fn()}
+      />
+    </ThemeProvider>,
+  );
+  const json = JSON.stringify(screen.toJSON());
+  // Only the name is lime; no surface is.
+  expect(json).toContain(`"backgroundColor":"${darkTheme.color.brandSurface}"`);
+  expect(json).not.toContain(`"backgroundColor":"${darkTheme.color.brandPrimary}"`);
 });

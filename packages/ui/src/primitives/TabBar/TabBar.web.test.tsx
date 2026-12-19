@@ -40,3 +40,16 @@ it('can be reached and used with the keyboard', async () => {
   await userEvent.keyboard('{Enter}');
   expect(onSelect).toHaveBeenCalledWith('home');
 });
+
+it('keeps its items clear of the home indicator', () => {
+  render(
+    <TabBar
+      accessibilityLabel="Main"
+      items={items}
+      selected="home"
+      onSelect={vi.fn()}
+      testID="tabs"
+    />,
+  );
+  expect(screen.getByTestId('tabs').style.paddingBottom).toContain('safe-area-inset-bottom');
+});

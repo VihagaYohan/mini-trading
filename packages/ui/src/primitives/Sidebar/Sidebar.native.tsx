@@ -49,10 +49,10 @@ export function Sidebar<Key extends string>({
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: theme.radius.lg,
-            backgroundColor: theme.color.brandPrimary,
+            backgroundColor: theme.color.brandSurface,
           }}
         >
-          <Icon name="leaf" tone="onBrand" />
+          <Icon name="leaf" tone="onBrandSurface" />
         </View>
         {full && (
           <Text variant="titleMd" tone="brand">

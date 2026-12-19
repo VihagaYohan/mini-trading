@@ -21,4 +21,10 @@ export interface NavProps<Key extends string = string> {
 }
 
 /** The bar at the bottom of a phone (the `compact` size class). Two to five places. */
-export type TabBarProps<Key extends string = string> = NavProps<Key>;
+export interface TabBarProps<Key extends string = string> extends NavProps<Key> {
+  /**
+   * Native: the bottom safe-area inset (`useSafeAreaInsets().bottom`), added below the items so
+   * they stay clear of the home indicator. Web adds `env(safe-area-inset-bottom)` itself.
+   */
+  bottomInset?: number;
+}

@@ -38,10 +38,10 @@ export function Sidebar<Key extends string>({
         {/* Decoration: the name below it, or the label of the navigation, says it all. */}
         <span
           aria-hidden="true"
-          className="ui:flex ui:shrink-0 ui:items-center ui:justify-center ui:rounded-lg ui:bg-brand-primary"
+          className="ui:flex ui:shrink-0 ui:items-center ui:justify-center ui:rounded-lg ui:bg-brand-surface"
           style={{ width: MARK, height: MARK }}
         >
-          <Icon name="leaf" tone="onBrand" />
+          <Icon name="leaf" tone="onBrandSurface" />
         </span>
         {full && (
           <Text variant="titleMd" tone="brand">

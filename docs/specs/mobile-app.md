@@ -75,19 +75,20 @@ The design tints the selected tab with `price.flashUp`. A navigation item is not
 
 **Built in PR 1 (18 Dec), and what is left open:**
 
-- `MarketSummaryCard` sits on `Card variant="brand"` (texts in the tone `onBrand`) and shows the value in a new numeric `Text` variant, `priceXl`: 36, the design's 32 on the type scale. At 44 (`display`) the line did not fit next to the value on a 390 phone. The line hides when the card is narrower than value plus line.
+- `MarketSummaryCard` sits on `Card variant="brand"` (texts in the tone `onBrandSurface` since PR 2) and shows the value in a new numeric `Text` variant, `priceXl`: 36, the design's 32 on the type scale. At 44 (`display`) the line did not fit next to the value on a 390 phone. The line hides when the card is narrower than value plus line.
 - The change on the card has no price colour: up and down colours are too faint on the brand colour (2.4:1 in light). It keeps the arrow and the sign, and `changeLabel` (required) says the direction in words. The design's lime change and pale subtitle have no tokens; they are left out.
-- ~~Open, for Yohan~~ Decided 18 Dec ("Dark green, as designed"): the card stays dark green with white text in both themes, with the design variables `brand.surface` and `brand.onSurface` (PR 2). The skeleton keeps `border.subtle`, which shows on the green in both themes.
+- ~~Open, for Yohan~~ Decided 18 Dec ("Dark green, as designed"): the card stays dark green with white text in both themes, with the design variables `brand.surface` and `brand.onSurface` (PR 2). ~~The skeleton keeps `border.subtle`~~ Changed on 19 Dec: it glared on the green, so the card's loading shapes use `brand.onSurface` at 20% (see PR 2 below).
 - The card's icon is `chart`; the design draws Lucide's `activity`, which `Icon` does not have yet.
 - `AccountMenu` uses rows of 56 (`ListItem` `md`); the design's account row is 71. `ListItem` got `busy`: the row keeps the focus and says that it works, where `disabled` would drop the focus. Sign out is a neutral row, as in the design.
 
-**Built in PR 2 (18 Dec):**
+**Built in PR 2 (18 Dec), with the review fixes of 19 Dec:**
 
 - `TabBar`, `Sidebar` (`full` and `rail`, so no separate `NavRail`) and `SplitView`, web and native. They share one item type, `NavItem` (key, label, icon, optional `href`). Web: a `nav` landmark with `aria-current="page"` on the open place (links where there is an `href`); native: `tablist` and `tab` roles with the selected state. `SplitView` names its two panes on web (`markets.pane.list`, `markets.pane.detail`) and shows `EmptyState` until a stock is open.
-- Yohan added the three variables through the OpenPencil MCP session and saved the file. OpenPencil's MCP refuses dots in new names, so they are `nav/selected`, `brand/surface` and `brand/onSurface`; `@sarwa/tokens` reads `/` as `.`. Renaming them with dots in OpenPencil changes nothing in the code.
-- The `brand` card now uses `brand.surface` and the new tone `onBrandSurface`; pressing it outlines it, as other cards do (`brand.primaryPressed` is lime in dark mode).
+- Yohan added the three variables through the OpenPencil MCP session and saved the file. OpenPencil's MCP refuses dots in new names, so they are `nav/selected`, `brand/surface` and `brand/onSurface`; `@sarwa/tokens` reads `/` as `.`. Renaming them with dots in OpenPencil changes nothing in the code. The build fails if both spellings of one name exist. `design/out/tokens.json` keeps the slash names, so search it for `nav/selected`.
+- The `brand` card now uses `brand.surface` and the new tone `onBrandSurface`; pressing it dims it (an outline hardly shows on the green, and `brand.primaryPressed` is lime in dark mode). Its loading shapes are `brand.onSurface` at 20% (`Skeleton onBrandSurface`), and the sidebar's mark is `brand.surface` too, as in the dark design frames.
 - The full sidebar stacks the 52 mark above "Mini Trade", matching the 190px mobile layout and keeping the app name on one line at `titleMd`; the rail shows only the centered mark.
 - Without `onPress`, the card is read in four stops (title, value, change, subtitle). One sentence for the static card would need a labelled group in `Stack`; left for PR 8 (Home) if VoiceOver shows it is needed.
+- `TabBar` takes `bottomInset` on native (the shell passes `useSafeAreaInsets().bottom`); on web it adds `env(safe-area-inset-bottom)`, which is 0 until `apps/web/index.html` sets `viewport-fit=cover` (left for the web shell, as the rest of the page would then need its own insets). Screens inside the shell take the safe-area edges `SCREEN_EDGES` (top, left, right): the shell owns the bottom one, below the tab bar on phones and below the content next to the sidebar.
 
 **`@mini/core`** keeps only ports and logic; anything that imports a native module lives in `apps/mobile/src/platform` (AGENTS.md rule 1; `core-auth-flags-size.md` already left the adapters to the apps):
 
