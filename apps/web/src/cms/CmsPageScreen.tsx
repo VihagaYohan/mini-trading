@@ -2,16 +2,8 @@ import { buildPath } from '@mini/contracts';
 import { FeatureFlagsContext } from '@mini/core/flags';
 import { executePageAction, PageRenderer, type PageActionEvent } from '@mini/core/page';
 import { isPageMissing, usePage } from '@mini/core/page-client';
-import { ConnectionStatus, EmptyState, ErrorState, Skeleton, Stack, Text } from '@sarwa/ui';
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { ConnectionStatus, EmptyState, ErrorState, Stack, Text } from '@sarwa/ui';
+import { useCallback, useContext, useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAnalytics } from '@/providers/analytics';
@@ -20,6 +12,7 @@ import { usePageClient } from '@/providers/page';
 import { useOnline, useRestoringCache } from '@/providers/query';
 import { usePageListening } from '@/providers/socket';
 
+import { Frame, PageSkeleton } from './PageFrame';
 import { useSavedStocks, useWidgetRegistry } from './registry';
 
 export interface CmsPageScreenProps {
@@ -160,25 +153,6 @@ export function CmsPageScreen({ slug, fallback }: CmsPageScreenProps) {
       {rendered.sections.map(({ id, view }) => (
         <div key={id}>{view}</div>
       ))}
-    </Frame>
-  );
-}
-
-function Frame({ children, testID }: { children: ReactNode; testID?: string }) {
-  return (
-    <div className="screen-frame screen-frame--narrow" data-testid={testID}>
-      <Stack gap={24}>{children}</Stack>
-    </div>
-  );
-}
-
-/** The shape of a page while its first copy loads, so nothing jumps when it arrives. */
-function PageSkeleton() {
-  return (
-    <Frame testID="cms-page-loading">
-      <Skeleton width="35%" height={32} />
-      <Skeleton shape="block" height={180} />
-      <Skeleton shape="block" height={140} />
     </Frame>
   );
 }

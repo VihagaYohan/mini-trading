@@ -19,7 +19,8 @@ export function AppShell() {
   const selected = navKeyForPath(location.pathname);
 
   const select = (key: NavKey) => {
-    if (key !== selected) navigate(ROUTES[key]);
+    // By path, not by key: a CMS page counts as Home, and Home must still lead back to `/`.
+    if (location.pathname !== ROUTES[key]) navigate(ROUTES[key]);
   };
 
   return (

@@ -10,9 +10,21 @@ export const queryClient = new QueryClient();
 // soon after load would drop out of the next save and lose its offline copy.
 queryClient.setQueryDefaults(['page'], { gcTime: PAGE_CACHE_MAX_AGE });
 
+/** Blocked storage (sandboxed frames, strict privacy settings) means no saved pages, not no app. */
+function localStorageOrNothing() {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Only CMS pages are kept between visits: market data is live and would be wrong by then. */
 export const persistOptions = {
-  persister: createSyncStoragePersister({ storage: window.localStorage, key: 'mini.query-cache' }),
+  persister: createSyncStoragePersister({
+    storage: localStorageOrNothing(),
+    key: 'mini.query-cache',
+  }),
   maxAge: PAGE_CACHE_MAX_AGE,
   // A new page schema makes the saved pages unreadable: drop them instead of failing on them.
   buster: String(PAGE_SCHEMA_VERSION),
