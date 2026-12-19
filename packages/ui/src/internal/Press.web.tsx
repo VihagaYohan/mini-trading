@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
-import { cx } from './cx';
+import { cn } from './shadcn';
 
 interface PressProps {
   onPress?: () => void;
@@ -55,7 +55,7 @@ export function Press({
     'aria-label': label,
     'aria-busy': busy || undefined,
     'aria-current': current || undefined,
-    className: cx(
+    className: cn(
       'ui:box-border ui:m-0 ui:font-body ui:text-start ui:no-underline',
       disabled || busy ? 'ui:cursor-not-allowed' : 'ui:cursor-pointer',
       FOCUS,

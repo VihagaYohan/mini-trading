@@ -30,7 +30,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { toneClasses } from '../../theme/tones';
 import { iconSizes, type IconName, type IconProps } from './Icon.types';
 
@@ -83,7 +83,7 @@ export function Icon({
       aria-label={accessibilityLabel}
       aria-hidden={accessibilityLabel ? undefined : true}
       data-testid={testID}
-      className={cx(
+      className={cn(
         'ui:shrink-0',
         toneClasses[tone],
         MIRRORED.has(name) &&

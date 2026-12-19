@@ -1,4 +1,4 @@
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { linePath, plot } from '../../internal/plot';
 import { directionTones } from '../../theme/direction';
 import { toneClasses } from '../../theme/tones';
@@ -12,7 +12,7 @@ export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: S
       data-testid={testID}
       width={width}
       height={height}
-      className={cx(
+      className={cn(
         'ui:shrink-0',
         toneClasses[onBrand ? 'onBrandSurface' : directionTones[direction]],
       )}

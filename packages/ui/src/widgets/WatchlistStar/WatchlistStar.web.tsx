@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { Press } from '../../internal/Press';
 import { STAR_SIZE, type WatchlistStarProps } from './WatchlistStar.types';
 
@@ -23,7 +23,7 @@ export function WatchlistStar({
       <Star
         aria-hidden="true"
         size={STAR_SIZE}
-        className={cx(
+        className={cn(
           saved ? 'ui:fill-star-active ui:text-star-active' : 'ui:fill-none ui:text-star-inactive',
           disabled && 'ui:opacity-50',
         )}

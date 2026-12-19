@@ -1,5 +1,5 @@
 import { useId, type KeyboardEvent, type PointerEvent } from 'react';
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { areaPath, linePath } from '../../internal/plot';
 import { Text } from '../../primitives/Text';
 import {
@@ -55,7 +55,7 @@ export function ChartCanvas({
 
   const dot = (index: number, className: string) => (
     <span
-      className={cx(
+      className={cn(
         'ui:pointer-events-none ui:absolute ui:-translate-1/2 ui:rounded-full ui:bg-chart-line',
         className,
       )}

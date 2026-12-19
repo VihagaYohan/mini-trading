@@ -1,4 +1,4 @@
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { Press } from '../../internal/Press';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
@@ -29,7 +29,7 @@ export function Sidebar<Key extends string>({
     >
       <div
         data-testid={testID && `${testID}-brand`}
-        className={cx('ui:flex ui:flex-col', full ? 'ui:items-start' : 'ui:items-center')}
+        className={cn('ui:flex ui:flex-col', full ? 'ui:items-start' : 'ui:items-center')}
         style={{
           gap: full ? 0 : 'var(--mt-space-12)',
           paddingInline: full ? 'var(--mt-space-4)' : 0,
@@ -63,7 +63,7 @@ export function Sidebar<Key extends string>({
                 current={current ? 'page' : false}
                 ring="inside"
                 testID={testID && `${testID}-${item.key}`}
-                className={cx(
+                className={cn(
                   'ui:flex ui:min-h-16 ui:w-full ui:min-w-0 ui:items-center ui:rounded-lg ui:border-0',
                   full
                     ? 'ui:flex-row ui:gap-3 ui:px-3'
