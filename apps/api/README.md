@@ -100,7 +100,10 @@ See the [deployment runbook](../../docs/api-deployment.md) for local image check
 Set `CMS_ADMIN_EMAILS` to the comma-separated, lower-case email allowlist used by the CMS. CMS
 routes require a valid bearer access token issued by the API and an email in that allowlist.
 
-- GET `/pages/:slug` returns the latest published page and is available to trading clients.
+- GET `/pages/:slug` returns the latest published page and is available to trading clients. It sends
+  `ETag: "v<version>"` and answers a matching `If-None-Match` with an empty 304.
+- Publishing or rolling back a page sends `layout.updated { slug, version }` to every open `/ws`
+  socket, so open apps fetch the page again (ADR 0018).
 - GET `/cms/pages` lists page summaries.
 - POST `/cms/pages` creates a draft page.
 - GET `/cms/pages/:slug` returns draft, published content, and version history.

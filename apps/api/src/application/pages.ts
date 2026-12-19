@@ -5,9 +5,15 @@ import type {
   CmsPageRevision,
   PageStore,
 } from './ports/pages';
+import type { PageEvents } from './ports/page-events';
+
+const noEvents: PageEvents = { published: () => {} };
 
 export class Pages {
-  constructor(private readonly store: PageStore) {}
+  constructor(
+    private readonly store: PageStore,
+    private readonly events: PageEvents = noEvents,
+  ) {}
 
   list() {
     return this.store.list();
@@ -39,27 +45,35 @@ export class Pages {
     return this.store.saveDraft(slug, content, actor, now, expectedRevision);
   }
 
-  publish(
+  async publish(
     slug: string,
     note: string | undefined,
     actor: string,
     now: number,
     expectedRevision?: CmsPageRevision,
   ) {
-    return this.store.publish(slug, note, actor, now, expectedRevision);
+    return this.announce(await this.store.publish(slug, note, actor, now, expectedRevision));
   }
 
   versions(slug: string): Promise<readonly CmsPageVersion[]> {
     return this.store.versions(slug);
   }
 
-  rollback(
+  async rollback(
     slug: string,
     version: number,
     actor: string,
     now: number,
     expectedRevision?: CmsPageRevision,
   ) {
-    return this.store.rollback(slug, version, actor, now, expectedRevision);
+    return this.announce(await this.store.rollback(slug, version, actor, now, expectedRevision));
+  }
+
+  /** After the commit, so that an app that fetches at once already gets the new version. */
+  private announce(record: CmsPageRecord): CmsPageRecord {
+    if (record.published) {
+      this.events.published({ slug: record.summary.slug, version: record.published.version });
+    }
+    return record;
   }
 }

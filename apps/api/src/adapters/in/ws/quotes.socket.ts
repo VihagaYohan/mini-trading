@@ -10,6 +10,7 @@ import type { FastifyInstance } from 'fastify';
 import { WebSocket } from 'ws';
 import { z } from 'zod';
 import { UnavailableError } from '../../../application/errors';
+import type { PageEventSource } from '../../../application/ports/page-events';
 import type { StreamQuotes } from '../../../application/stream-quotes';
 
 const MAX_MESSAGE_BYTES = 16 * 1024;
@@ -31,6 +32,8 @@ export async function registerQuotesSocket(
   app: FastifyInstance,
   streamQuotes: StreamQuotes,
   maxSockets: number,
+  /** Without accounts there is no CMS, so nothing to announce. */
+  pageEvents?: PageEventSource,
 ): Promise<void> {
   await app.register(websocket, {
     options: { maxPayload: MAX_MESSAGE_BYTES },
@@ -75,6 +78,11 @@ export async function registerQuotesSocket(
         onTicks: (ticks) => send({ type: 'tick', ticks: [...ticks] }),
       });
 
+      // Every socket hears about every page: the event is tiny and apps ignore pages they lack.
+      const stopPageEvents = pageEvents?.subscribe(({ slug, version }) =>
+        send({ type: 'layout.updated', slug, version }),
+      );
+
       socket.on('message', (frame, isBinary) => {
         const message = isBinary ? null : parseClientMessage(String(frame));
         switch (message?.type) {
@@ -113,6 +121,7 @@ export async function registerQuotesSocket(
 
       socket.on('close', () => {
         clearInterval(heartbeat);
+        stopPageEvents?.();
         stream.close();
       });
     });
