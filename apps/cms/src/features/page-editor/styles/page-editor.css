@@ -21,8 +21,6 @@
 }
 .cms-editor-breadcrumb h1 {
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .cms-editor-back,
@@ -51,8 +49,8 @@
   min-width: 106px;
 }
 .cms-editor-release-controls > button:not(:first-child) {
-  min-height: 42px;
-  height: 42px;
+  min-height: 44px;
+  height: 44px;
   padding-inline: 14px;
 }
 .cms-editor-release-controls > button:nth-child(2) {
@@ -99,7 +97,6 @@
 }
 .cms-editor-panel-title h2 {
   margin: 0;
-  font: 700 19px/24px var(--mt-font-body);
 }
 .cms-editor-panel-title > svg {
   color: var(--mt-color-brand-primary);
@@ -184,7 +181,8 @@
 .cms-editor-icon,
 .cms-editor-devices button {
   display: grid;
-  width: 36px;
+  width: 44px;
+  min-width: 44px;
   min-height: 44px;
   place-items: center;
   border: 0;
@@ -231,7 +229,7 @@
   gap: 0;
 }
 .cms-editor-devices button {
-  width: 32px;
+  width: 44px;
 }
 .cms-editor-devices button[aria-pressed='true'] {
   color: var(--mt-color-brand-primary);
@@ -289,10 +287,6 @@
   margin-block-end: 12px;
   color: var(--mt-color-brand-primary);
 }
-.cms-preview-greeting h2 {
-  font: 600 24px/30px var(--mt-font-body);
-  margin: 0;
-}
 .cms-preview-sections {
   display: flex;
   flex-wrap: wrap;
@@ -328,11 +322,6 @@
   background: var(--mt-color-brand-surface);
   color: var(--mt-color-brand-on-surface);
 }
-.cms-preview-banner h3 {
-  font: 700 23px/29px var(--mt-font-body);
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 .cms-preview-banner p {
   margin: 0;
   font-size: 13px;
@@ -349,7 +338,7 @@
 }
 .cms-preview-cta {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   border-radius: 8px;
   padding: 0 14px;
@@ -366,8 +355,6 @@
   justify-content: space-between;
 }
 .cms-preview-heading h3 {
-  margin: 0;
-  font: 600 18px/24px var(--mt-font-body);
   overflow-wrap: anywhere;
 }
 .cms-preview-heading > span {
@@ -394,10 +381,6 @@
 .cms-editor-device:not([data-theme='dark']) .cms-preview-market-card {
   background: var(--cms-color-preview-market);
 }
-.cms-preview-market-card strong {
-  display: block;
-  font: 700 22px/28px var(--mt-font-body);
-}
 .cms-preview-stock-grid {
   display: grid;
   gap: 8px;
@@ -410,34 +393,6 @@
 }
 .cms-preview-stock-grid[data-columns='4'] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.cms-preview-stock {
-  display: flex;
-  gap: 8px;
-  min-height: 44px;
-  align-items: center;
-  flex-wrap: wrap;
-  font-size: 13px;
-}
-.cms-preview-stock-symbol,
-.cms-preview-stock-price {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  min-height: 32px;
-}
-.cms-preview-stock-symbol {
-  flex: 1;
-  text-align: start;
-}
-.cms-preview-stock-price {
-  white-space: nowrap;
-}
-.cms-preview-stock-grid:not([data-columns='1']) .cms-preview-stock {
-  justify-content: space-between;
 }
 .cms-preview-rich-text {
   font-size: 14px;
@@ -481,7 +436,7 @@
   border-block-end: 3px solid transparent;
   background: transparent;
   padding: 0 0 10px;
-  min-height: 36px;
+  min-height: 44px;
   color: var(--mt-color-text-muted);
   font-size: 13px;
   font-weight: 500;
@@ -499,7 +454,6 @@
   font-size: 13px;
 }
 .cms-inspector-fields h3 {
-  font: 700 19px/24px var(--mt-font-body);
   margin: 0;
 }
 .cms-inspector-fields hr,
@@ -604,11 +558,6 @@
 }
 .cms-studio-dialog::backdrop {
   background: color-mix(in srgb, var(--mt-color-bg-overlay) 45%, transparent);
-}
-.cms-studio-dialog h2 {
-  font: 700 21px/28px var(--mt-font-body);
-  color: var(--mt-color-brand-primary);
-  margin: 0;
 }
 .cms-studio-dialog p {
   font: 500 14px/21px var(--mt-font-body);

@@ -13,7 +13,7 @@ import {
 } from '@sarwa/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, Ellipsis } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { slugInputSchema, type CmsApi } from '@/api/client';
 import {
   formatRelativeTime,
@@ -231,6 +231,46 @@ function CreatePageDialog({
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugError, setSlugError] = useState<string | undefined>();
+  const dialog = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const closeDialog = useRef(onClose);
+  closeDialog.current = onClose;
+
+  useEffect(() => {
+    if (!open) return;
+    previousFocus.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const element = dialog.current;
+    const first = element?.querySelector<HTMLElement>('input, select, textarea, button');
+    first?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeDialog.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const controls = element?.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!controls?.length) return;
+      const firstControl = controls[0];
+      const lastControl = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === firstControl) {
+        event.preventDefault();
+        lastControl?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastControl) {
+        event.preventDefault();
+        firstControl?.focus();
+      }
+    };
+    element?.addEventListener('keydown', onKeyDown);
+    return () => {
+      element?.removeEventListener('keydown', onKeyDown);
+      previousFocus.current?.focus();
+    };
+  }, [open]);
+
   if (!open) return null;
   const submit = () => {
     const result = slugInputSchema.safeParse(slug);
@@ -250,6 +290,7 @@ function CreatePageDialog({
   return (
     <div className="cms-modal-backdrop" role="presentation">
       <div
+        ref={dialog}
         className="cms-modal"
         role="dialog"
         aria-modal="true"

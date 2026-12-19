@@ -13,6 +13,7 @@ import {
   pageSummarySchema,
   pageVersionSchema,
   pageContentSchema,
+  pageReleaseIssues,
   parsePage,
   richTextSchema,
   sectionSchema,
@@ -204,6 +205,16 @@ describe('publishing a page (strict)', () => {
     expect(dataSourceSchema.safeParse({ source: 'http', params: { url: 'x' } }).success).toBe(
       false,
     );
+  });
+
+  it('allows navigation to published system pages without a database slug', () => {
+    const content = pageWith({
+      ...hero,
+      actions: {
+        onCtaPress: { type: 'navigate', route: { name: 'page', params: { slug: 'home' } } },
+      },
+    });
+    expect(pageReleaseIssues(content as PageContent, [], [])).toEqual([]);
   });
 });
 

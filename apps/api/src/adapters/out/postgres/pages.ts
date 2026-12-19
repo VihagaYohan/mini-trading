@@ -136,38 +136,40 @@ export class PostgresPages implements PageStore {
     now: number,
     expectedRevision?: CmsPageRevision,
   ) {
-    const [row] = await this.db
-      .update(cmsPage)
-      .set({
-        kind: content.kind,
-        titleEn: content.title.en,
-        titleAr: content.title.ar,
-        draftContent: content,
-        draftUpdatedAt: now,
-        draftUpdatedBy: actor,
-        draftVersion: sql`${cmsPage.draftVersion} + 1`,
-      })
-      .where(
-        and(
-          eq(cmsPage.slug, slug),
-          expectedRevision ? eq(cmsPage.draftVersion, expectedRevision.draftVersion) : undefined,
-          expectedRevision
-            ? expectedRevision.publishedVersion === null
-              ? isNull(cmsPage.publishedVersion)
-              : eq(cmsPage.publishedVersion, expectedRevision.publishedVersion)
-            : undefined,
-        ),
-      )
-      .returning();
-    if (!row) {
-      const [existing] = await this.db
-        .select({ id: cmsPage.id })
-        .from(cmsPage)
-        .where(eq(cmsPage.slug, slug));
-      if (existing) throw new PageConflictError('Another editor changed this draft');
-      throw new PageNotFoundError();
-    }
-    return recordOf(this.db, row, await this.versionsFor(row.id));
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(cmsPage)
+        .set({
+          kind: content.kind,
+          titleEn: content.title.en,
+          titleAr: content.title.ar,
+          draftContent: content,
+          draftUpdatedAt: now,
+          draftUpdatedBy: actor,
+          draftVersion: sql`${cmsPage.draftVersion} + 1`,
+        })
+        .where(
+          and(
+            eq(cmsPage.slug, slug),
+            expectedRevision ? eq(cmsPage.draftVersion, expectedRevision.draftVersion) : undefined,
+            expectedRevision
+              ? expectedRevision.publishedVersion === null
+                ? isNull(cmsPage.publishedVersion)
+                : eq(cmsPage.publishedVersion, expectedRevision.publishedVersion)
+              : undefined,
+          ),
+        )
+        .returning();
+      if (!row) {
+        const [existing] = await tx
+          .select({ id: cmsPage.id })
+          .from(cmsPage)
+          .where(eq(cmsPage.slug, slug));
+        if (existing) throw new PageConflictError('Another editor changed this draft');
+        throw new PageNotFoundError();
+      }
+      return recordOf(tx, row, await this.versionsFor(row.id, tx));
+    });
   }
 
   async publish(
@@ -177,7 +179,7 @@ export class PostgresPages implements PageStore {
     now: number,
     expectedRevision?: CmsPageRevision,
   ) {
-    await this.db.transaction(async (tx) => {
+    return this.db.transaction(async (tx) => {
       const [row] = await tx.select().from(cmsPage).where(eq(cmsPage.slug, slug)).for('update');
       if (!row) throw new PageNotFoundError();
       checkRevision(row, expectedRevision);
@@ -197,7 +199,7 @@ export class PostgresPages implements PageStore {
         publishedBy: actor,
         publishedAt: now,
       });
-      await tx
+      const [updated] = await tx
         .update(cmsPage)
         .set({
           publishedVersion: version,
@@ -205,11 +207,11 @@ export class PostgresPages implements PageStore {
           draftUpdatedAt: now,
           draftUpdatedBy: actor,
         })
-        .where(eq(cmsPage.id, row.id));
+        .where(eq(cmsPage.id, row.id))
+        .returning();
+      if (!updated) throw new PageNotFoundError();
+      return recordOf(tx, updated, await this.versionsFor(updated.id, tx));
     });
-    const result = await this.get(slug);
-    if (!result) throw new PageNotFoundError();
-    return result;
   }
 
   async versions(slug: string) {
@@ -228,7 +230,7 @@ export class PostgresPages implements PageStore {
     now: number,
     expectedRevision?: CmsPageRevision,
   ) {
-    await this.db.transaction(async (tx) => {
+    return this.db.transaction(async (tx) => {
       const [page] = await tx.select().from(cmsPage).where(eq(cmsPage.slug, slug)).for('update');
       if (!page) throw new PageNotFoundError();
       checkRevision(page, expectedRevision);
@@ -253,7 +255,7 @@ export class PostgresPages implements PageStore {
         publishedBy: actor,
         publishedAt: now,
       });
-      await tx
+      const [updated] = await tx
         .update(cmsPage)
         .set({
           kind: content.kind,
@@ -265,11 +267,11 @@ export class PostgresPages implements PageStore {
           draftVersion: nextVersion,
           publishedVersion: nextVersion,
         })
-        .where(eq(cmsPage.id, page.id));
+        .where(eq(cmsPage.id, page.id))
+        .returning();
+      if (!updated) throw new PageNotFoundError();
+      return recordOf(tx, updated, await this.versionsFor(updated.id, tx));
     });
-    const result = await this.get(slug);
-    if (!result) throw new PageNotFoundError();
-    return result;
   }
 
   private async validateRelease(db: Database, content: CmsPageContent) {
@@ -288,8 +290,8 @@ export class PostgresPages implements PageStore {
       );
   }
 
-  private versionsFor(pageId: string) {
-    return this.db
+  private versionsFor(pageId: string, db: Database = this.db) {
+    return db
       .select()
       .from(cmsPageVersion)
       .where(eq(cmsPageVersion.pageId, pageId))

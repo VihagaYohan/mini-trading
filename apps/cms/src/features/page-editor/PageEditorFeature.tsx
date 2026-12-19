@@ -10,18 +10,7 @@ import {
 import { ApiError } from '@mini/core/auth';
 import { Badge, Button, Input, Text } from '@sarwa/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  CloudCheck,
-  Copy,
-  Ellipsis,
-  EyeOff,
-  GripVertical,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { ArrowLeft, CloudCheck, Ellipsis, EyeOff, GripVertical, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CmsApi } from '@/api/client';
@@ -67,8 +56,10 @@ export function PageEditorFeature(props: EditorProps) {
             props.header,
           )}
         {page.isError ? (
-          <div className="cms-editor-error">
-            <h2>Could not load page</h2>
+          <div className="cms-editor-error" role="alert">
+            <Text variant="titleMd" heading={2}>
+              Could not load page
+            </Text>
             <Text tone="danger">{page.error.message}</Text>
             <Button label="Retry" onPress={() => void page.refetch()} />
           </div>
@@ -82,6 +73,7 @@ export function PageEditorFeature(props: EditorProps) {
 
 type Modal =
   'library' | 'publish' | 'history' | 'rollback' | 'leave' | 'conflict' | 'success' | null;
+type ConflictOperation = 'save' | 'publish' | 'rollback';
 
 function Editor({
   initial,
@@ -100,6 +92,7 @@ function Editor({
   const busyRef = useRef(false);
   const [problem, setProblem] = useState('');
   const [conflict, setConflict] = useState(false);
+  const [conflictOperation, setConflictOperation] = useState<ConflictOperation>('save');
   const [note, setNote] = useState('');
   const [historyVersion, setHistoryVersion] = useState<PageVersion | null>(null);
   const [success, setSuccess] = useState('');
@@ -145,7 +138,11 @@ function Editor({
   );
 
   const perform = useCallback(
-    async (operation: () => Promise<CmsPage>, submitted?: PageContent) => {
+    async (
+      operation: () => Promise<CmsPage>,
+      submitted?: PageContent,
+      failedOperation: ConflictOperation = 'save',
+    ) => {
       if (busyRef.current) return null;
       busyRef.current = true;
       setBusy(true);
@@ -154,10 +151,12 @@ function Editor({
         const page = await operation();
         accept(page, submitted);
         setConflict(false);
+        setConflictOperation('save');
         return page;
       } catch (error) {
         if (error instanceof ApiError && error.status === 409) {
           setConflict(true);
+          setConflictOperation(failedOperation);
           setModal('conflict');
         }
         setProblem(
@@ -177,7 +176,7 @@ function Editor({
   );
 
   const save = useCallback(
-    async (overwrite = false) => {
+    async (overwrite = false, failedOperation: ConflictOperation = 'save') => {
       const snapshot = latest.current;
       const parsed = pageContentSchema.safeParse(snapshot);
       if (!parsed.success) {
@@ -188,6 +187,7 @@ function Editor({
         () =>
           api.saveDraft(slug, parsed.data, overwrite ? undefined : revisionOf(baseline.current)),
         snapshot,
+        failedOperation,
       );
     },
     [api, perform, slug],
@@ -267,26 +267,39 @@ function Editor({
     setSelectedId(next[Math.min(selectedIndex, next.length - 1)]?.id ?? null);
   }
 
-  async function publish() {
-    if (!note.trim() || !canPublish || conflict) return;
-    if (dirty && !(await save())) return;
-    const page = await perform(() => api.publish(slug, note.trim(), revisionOf(baseline.current)));
+  async function publish(overwrite = false): Promise<CmsPage | null> {
+    if (!note.trim() || !canPublish || (conflict && !overwrite)) return null;
+    if (dirty && !(await save(overwrite, 'publish'))) return null;
+    const page = await perform(
+      () => api.publish(slug, note.trim(), overwrite ? undefined : revisionOf(baseline.current)),
+      undefined,
+      'publish',
+    );
     if (page) {
       setSuccess(`Version ${page.summary.publishedVersion} published`);
       setModal('success');
       setNote('');
     }
+    return page;
   }
-  async function rollback() {
-    if (!historyVersion) return;
-    const page = await perform(() =>
-      api.rollback(slug, historyVersion.version, revisionOf(baseline.current)),
+  async function rollback(overwrite = false): Promise<CmsPage | null> {
+    if (!historyVersion) return null;
+    const page = await perform(
+      () =>
+        api.rollback(
+          slug,
+          historyVersion.version,
+          overwrite ? undefined : revisionOf(baseline.current),
+        ),
+      undefined,
+      'rollback',
     );
     if (page) {
       setHistoryVersion(null);
       setSuccess(`Version ${page.summary.publishedVersion} published`);
       setModal('success');
     }
+    return page;
   }
   function leave() {
     const proceed = pendingLeave.current;
@@ -296,6 +309,23 @@ function Editor({
   }
   async function saveAndLeave() {
     if (!dirty || (await save())) leave();
+  }
+  function overwriteConflict() {
+    if (conflictOperation === 'publish') {
+      void publish(true).then((page) => {
+        if (page) setModal(null);
+      });
+      return;
+    }
+    if (conflictOperation === 'rollback') {
+      void rollback(true).then((page) => {
+        if (page) setModal(null);
+      });
+      return;
+    }
+    void save(true).then((page) => {
+      if (page) setModal(null);
+    });
   }
   const validationIssues = valid.success
     ? releaseIssues
@@ -312,7 +342,9 @@ function Editor({
                 <ArrowLeft size={18} aria-hidden="true" /> Pages
               </button>
               <span aria-hidden="true">/</span>
-              <h1>{draft.kind === 'home' ? 'Home' : draft.title.en}</h1>
+              <Text variant="titleMd" heading={1}>
+                {draft.kind === 'home' ? 'Home' : draft.title.en}
+              </Text>
               <Badge tone={status === 'Published' ? 'success' : 'warning'} label={status} />
             </div>
             <div className="cms-editor-release-controls">
@@ -348,7 +380,9 @@ function Editor({
       <div className="cms-editor__layout">
         <aside className="cms-editor-outline" aria-label="Sections">
           <div className="cms-editor-panel-title">
-            <h2>Sections</h2>
+            <Text variant="titleMd" heading={2}>
+              Sections
+            </Text>
             <span className="cms-editor-count">{draft.sections.length}</span>
           </div>
           <div className="cms-editor-section-list" role="group" aria-label="Page sections">
@@ -391,26 +425,26 @@ function Editor({
           <div className="cms-editor-outline-footer">
             <EditorIconButton
               label="Move section up"
-              icon={ArrowUp}
+              icon="arrowUp"
               disabled={selectedIndex <= 0}
               onClick={() => move(-1)}
             />
             <EditorIconButton
               label="Move section down"
-              icon={ArrowDown}
+              icon="arrowDown"
               disabled={selectedIndex < 0 || selectedIndex === draft.sections.length - 1}
               onClick={() => move(1)}
             />
             <span />
             <EditorIconButton
               label="Duplicate section"
-              icon={Copy}
+              icon="copy"
               disabled={!selected || draft.sections.length >= 50}
               onClick={duplicate}
             />
             <EditorIconButton
               label="Delete section"
-              icon={Trash2}
+              icon="trash"
               danger
               disabled={!selected}
               onClick={remove}
@@ -615,11 +649,7 @@ function Editor({
               label="Overwrite"
               variant="secondary"
               disabled={!valid.success || busy}
-              onPress={() =>
-                void save(true).then((page) => {
-                  if (page) setModal(null);
-                })
-              }
+              onPress={overwriteConflict}
             />
             <Button
               label="Reload latest"

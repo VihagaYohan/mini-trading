@@ -284,6 +284,14 @@ function CmsWorkspace({
     };
   }, [mobileNavOpen, closeNavigation]);
 
+  useEffect(() => {
+    if (!selectedSlug || !editorHeader) return;
+    const frame = requestAnimationFrame(() => {
+      editorHeader.querySelector<HTMLButtonElement>('.cms-editor-back')?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editorHeader, selectedSlug]);
+
   return (
     <>
       <div className={selectedSlug ? 'cms-shell cms-shell--editor' : 'cms-shell'}>

@@ -13,6 +13,7 @@ export function variantStyle(
     secondary: pressed ? color.borderSubtle : color.bgSurface,
     ghost: pressed ? color.borderSubtle : 'transparent',
     destructive: color.statusDanger,
+    accent: color.navSelected,
   };
   return {
     borderWidth: 1,

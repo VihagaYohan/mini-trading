@@ -11,7 +11,7 @@ The CMS page list and page detail editor were implemented inside `App.tsx` and a
 
 Keep the global CMS shell in `App.tsx` and place route-level page wrappers under `src/pages`. Place page editor behavior under `src/features/page-editor` with explicit subfolders for components, inspector, preview, model, hooks, styles and tests.
 
-Pure model modules do not import React, query clients or browser APIs. Route wrappers own route parameters and navigation callbacks. The page editor feature owns editor state and persistence coordination. The existing API client, contracts, backend, shared UI package and page payload remain unchanged.
+Pure model modules do not import React, query clients or browser APIs. Route wrappers own route parameters and navigation callbacks. The page editor feature owns editor state and persistence coordination. The page API, contracts, backend release validation and shared icon primitives remain the owning layers for their existing responsibilities. The published page payload remains unchanged.
 
 ## Alternatives considered
 
@@ -24,4 +24,4 @@ Pure model modules do not import React, query clients or browser APIs. Route wra
 - New CMS page features have a clear route and feature location.
 - The global shell is smaller and page list behavior can be tested beside its model.
 - The page editor can grow its inspector and preview modules without expanding `App.tsx` or a single flat directory.
-- This refactor preserves current behavior and does not change API or shared package contracts.
+- The refactor preserves the page payload and API behavior while keeping revision and release rules in the contract and backend layers.

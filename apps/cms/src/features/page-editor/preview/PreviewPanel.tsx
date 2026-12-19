@@ -1,24 +1,26 @@
 import type { PageContent, Section } from '@mini/contracts';
 import {
-  Avatar,
   Button,
-  ChangeBadge,
+  Card,
+  Icon,
+  IconButton,
   KeyStats,
+  MarketSummaryCard,
   PriceChart,
-  Sparkline,
+  StockRow,
   StockHeader,
   Switch,
   ThemeProvider,
-  WatchlistStar,
+  Text,
+  Stack,
 } from '@sarwa/ui';
-import { Leaf, Monitor, Moon, Smartphone, Sun, Tablet } from 'lucide-react';
 import { useState } from 'react';
 import { describeAction, sampleStocksFor, widgetLabel } from '../model';
 
 const devices = {
-  phone: { width: 390, size: 'compact', icon: Smartphone },
-  tablet: { width: 768, size: 'medium', icon: Tablet },
-  desktop: { width: 1440, size: 'expanded', icon: Monitor },
+  phone: { width: 390, size: 'compact', icon: 'smartphone' },
+  tablet: { width: 768, size: 'medium', icon: 'tablet' },
+  desktop: { width: 1440, size: 'expanded', icon: 'monitor' },
 } as const;
 type Device = keyof typeof devices;
 type Locale = 'en' | 'ar';
@@ -46,16 +48,14 @@ export function PreviewPanel({
     <section className="cms-editor-preview" aria-label="Page preview">
       <div className="cms-editor-preview-toolbar">
         <div className="cms-editor-devices" role="group" aria-label="Preview device">
-          {Object.entries(devices).map(([name, { icon: Icon }]) => (
-            <button
-              type="button"
+          {Object.entries(devices).map(([name, { icon }]) => (
+            <IconButton
               key={name}
-              aria-label={`${name} preview`}
-              aria-pressed={device === name}
-              onClick={() => setDevice(name as Device)}
-            >
-              <Icon size={19} />
-            </button>
+              icon={icon}
+              accessibilityLabel={`${name} preview`}
+              pressed={device === name}
+              onPress={() => setDevice(name as Device)}
+            />
           ))}
         </div>
         <div className="cms-editor-preview-settings">
@@ -70,16 +70,13 @@ export function PreviewPanel({
               <option value="ar">AR</option>
             </select>
           </label>
-          <button
-            type="button"
-            className="cms-editor-icon"
-            aria-label="Toggle preview theme"
-            aria-pressed={theme === 'dark'}
-            onClick={() => setTheme((value) => (value === 'light' ? 'dark' : 'light'))}
-          >
-            {theme === 'light' ? <Sun size={19} /> : <Moon size={19} />}
-          </button>
-          <span>Signed in</span>
+          <IconButton
+            icon={theme === 'light' ? 'sun' : 'moon'}
+            accessibilityLabel="Toggle preview theme"
+            pressed={theme === 'dark'}
+            onPress={() => setTheme((value) => (value === 'light' ? 'dark' : 'light'))}
+          />
+          <Text variant="label">{locale === 'ar' ? 'مسجل الدخول' : 'Signed in'}</Text>
           <Switch accessibilityLabel="Preview signed in" value={signedIn} onChange={setSignedIn} />
         </div>
       </div>
@@ -92,14 +89,14 @@ export function PreviewPanel({
             dir={locale === 'ar' ? 'rtl' : 'ltr'}
           >
             <div className="cms-preview-greeting">
-              <h2>
+              <Text variant="titleMd" heading={2}>
                 {page.kind === 'home'
                   ? locale === 'en'
                     ? 'Good morning'
                     : 'صباح الخير'
                   : page.title[locale]}
-              </h2>
-              <Leaf size={24} aria-hidden="true" />
+              </Text>
+              <Icon name="leaf" size="lg" />
             </div>
             <div className="cms-preview-sections">
               {page.sections
@@ -120,6 +117,15 @@ export function PreviewPanel({
                     data-selected={section.id === selectedId}
                     data-width={section.layout?.[size]?.width ?? 'full'}
                     onClick={() => onSelect(section.id)}
+                    role="group"
+                    tabIndex={0}
+                    aria-label={`${widgetLabel(section.widget)} section${section.id === selectedId ? ', selected' : ''}`}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onSelect(section.id);
+                      }
+                    }}
                   >
                     <PreviewWidget
                       section={section}
@@ -142,12 +148,14 @@ export function PreviewPanel({
             )}
           </div>
         </ThemeProvider>
-        <p className="cms-editor-preview-caption">{width} px · Simulated data</p>
-        {action && (
-          <p className="cms-editor-preview-caption" role="status">
-            {action}
-          </p>
-        )}
+        <p className="cms-editor-preview-caption">
+          <Text variant="caption">
+            {width} px · {locale === 'ar' ? 'بيانات محاكاة' : 'Simulated data'}
+          </Text>
+        </p>
+        <p className="cms-editor-preview-caption" role="status" aria-live="polite">
+          <Text variant="caption">{action}</Text>
+        </p>
       </div>
     </section>
   );
@@ -177,54 +185,63 @@ function PreviewWidget({
       const brand = section.widget === 'heroBanner' || section.props.tone === 'brand';
       const image = section.props.image;
       return (
-        <div className={`cms-preview-banner${brand ? ' cms-preview-banner--brand' : ''}`}>
-          {image?.url.startsWith('https://') && (
-            <img src={image.url} alt={image.alt[locale]} referrerPolicy="no-referrer" />
-          )}
-          <h3>{heading}</h3>
-          {body && <p>{body}</p>}
-          {cta && (
-            <button
-              type="button"
-              className="cms-preview-cta"
-              onClick={() => onAction('onCtaPress')}
-            >
-              {cta}
-            </button>
-          )}
-        </div>
+        <Card variant={brand ? 'brand' : 'flat'} padding={16}>
+          <Stack gap={12}>
+            {image?.url.startsWith('https://') && (
+              <img src={image.url} alt={image.alt[locale]} referrerPolicy="no-referrer" />
+            )}
+            <Text variant="titleMd" heading={3} tone={brand ? 'onBrandSurface' : 'primary'}>
+              {heading}
+            </Text>
+            {body && (
+              <Text variant="bodyMd" tone={brand ? 'onBrandSurface' : 'secondary'}>
+                {body}
+              </Text>
+            )}
+            {cta && (
+              <Button
+                label={cta}
+                size="sm"
+                variant={brand ? 'accent' : 'primary'}
+                onPress={() => onAction('onCtaPress')}
+              />
+            )}
+          </Stack>
+        </Card>
       );
     }
     case 'sectionHeader':
       return (
         <div className="cms-preview-heading">
-          <h3>{heading}</h3>
+          <Text variant="titleMd" heading={3}>
+            {heading}
+          </Text>
           {cta && (
             <Button label={cta} variant="ghost" size="sm" onPress={() => onAction('onCtaPress')} />
           )}
         </div>
       );
     case 'richText':
-      return <p className="cms-preview-rich-text">{section.props.markdown[locale]}</p>;
+      return (
+        <div className="cms-preview-rich-text">
+          <Text variant="bodyMd">{section.props.markdown[locale]}</Text>
+        </div>
+      );
     case 'divider':
       return <hr />;
     case 'spacer':
       return <div className={`cms-preview-spacer--${section.props.size}`} />;
     case 'marketSummary':
       return (
-        <div className="cms-preview-market">
-          <div className="cms-preview-heading">
-            <h3>{heading}</h3>
-            <span>Mini 500</span>
-          </div>
-          <div className="cms-preview-market-card">
-            <div>
-              <strong dir="ltr">5,842.47</strong>
-              <ChangeBadge direction="up" text="+0.81%" />
-            </div>
-            <Sparkline prices={prices} direction="up" size="lg" />
-          </div>
-        </div>
+        <MarketSummaryCard
+          title={heading}
+          subtitle={locale === 'ar' ? 'Mini 500 · مؤشر محاكاة' : 'Mini 500 · Simulated index'}
+          valueText="5,842.47"
+          direction="up"
+          changeText="+0.81%"
+          changeLabel={locale === 'ar' ? 'ارتفاع 0.81% اليوم' : 'Up 0.81% today'}
+          prices={prices}
+        />
       );
     case 'stockCarousel':
     case 'marketMovers':
@@ -232,49 +249,46 @@ function PreviewWidget({
       return (
         <div className="cms-preview-stock-list">
           <div className="cms-preview-heading">
-            <h3>{heading}</h3>
-            <span>
+            <Text variant="titleMd" heading={3}>
+              {heading}
+            </Text>
+            <Text variant="caption" tone="muted">
               {locale === 'ar'
                 ? 'عرض الكل'
                 : section.widget === 'marketMovers'
                   ? 'All stocks'
                   : 'See all'}
-            </span>
+            </Text>
           </div>
           {!stockData.length ? (
             <div className="cms-preview-widget-error" role="status">
-              {locale === 'ar' ? 'لا توجد بيانات محاكاة' : 'No simulated data'}
+              <Text variant="bodyMd" tone="danger">
+                {locale === 'ar' ? 'لا توجد بيانات محاكاة' : 'No simulated data'}
+              </Text>
             </div>
           ) : (
             <div className="cms-preview-stock-grid" data-columns={columns ?? 1}>
               {stockData.map((item) => (
-                <div className="cms-preview-stock" key={item.symbol}>
-                  {section.widget !== 'marketMovers' && <Avatar name={item.symbol} />}
-                  <button
-                    type="button"
-                    className="cms-preview-stock-symbol"
-                    onClick={() => onAction('onItemPress', item.symbol)}
-                  >
-                    {item.symbol}
-                  </button>
-                  <button
-                    type="button"
-                    className="cms-preview-stock-price"
-                    onClick={() => onAction('onPricePress', item.symbol)}
-                    dir="ltr"
-                  >{`$${item.price.toFixed(2)}`}</button>
-                  <ChangeBadge
-                    direction={item.change > 0 ? 'up' : 'down'}
-                    text={`${item.change > 0 ? '+' : ''}${item.change.toFixed(2)}%`}
-                  />
-                  {section.widget === 'watchlistSummary' && (
-                    <WatchlistStar
-                      saved={item.saved}
-                      accessibilityLabel={`${item.symbol} watchlist`}
-                      onToggle={() => onAction('onItemPress', item.symbol)}
-                    />
-                  )}
-                </div>
+                <StockRow
+                  key={item.symbol}
+                  symbol={item.symbol}
+                  name={item.name}
+                  price={item.price}
+                  priceText={`$${item.price.toFixed(2)}`}
+                  direction={item.change > 0 ? 'up' : 'down'}
+                  changeText={`${item.change > 0 ? '+' : ''}${item.change.toFixed(2)}%`}
+                  accessibilityLabel={`${item.symbol}, ${item.name}, $${item.price.toFixed(2)}, ${item.change > 0 ? 'up' : 'down'} ${Math.abs(item.change).toFixed(2)}%`}
+                  onPress={() => onAction('onItemPress', item.symbol)}
+                  star={
+                    section.widget === 'watchlistSummary'
+                      ? {
+                          saved: item.saved,
+                          accessibilityLabel: `${item.symbol} watchlist`,
+                          onToggle: () => onAction('onItemPress', item.symbol),
+                        }
+                      : undefined
+                  }
+                />
               ))}
             </div>
           )}
@@ -293,7 +307,7 @@ function PreviewWidget({
           periodLabel={locale === 'ar' ? 'اليوم' : 'Today'}
         />
       ) : (
-        <Unavailable />
+        <Unavailable locale={locale} />
       );
     case 'keyStats':
       return stock ? (
@@ -304,7 +318,7 @@ function PreviewWidget({
           ]}
         />
       ) : (
-        <Unavailable />
+        <Unavailable locale={locale} />
       );
     case 'priceChart':
       return stock ? (
@@ -313,27 +327,31 @@ function PreviewWidget({
             time: Date.UTC(2026, 11, 17, 9, index),
             price: stock.price + (price - prices[0]!) / 10,
           }))}
-          accessibilityLabel={`${stock.symbol} simulated chart`}
+          accessibilityLabel={`${stock.symbol} ${locale === 'ar' ? 'مخطط محاكاة' : 'simulated chart'}`}
           formatPrice={(price) => `$${price.toFixed(2)}`}
           formatTime={(time) => new Date(time).toISOString().slice(11, 16)}
           texts={{
-            loading: 'Loading',
-            errorTitle: 'Chart unavailable',
-            retry: 'Retry',
-            emptyTitle: 'No data',
+            loading: locale === 'ar' ? 'جار التحميل' : 'Loading',
+            errorTitle: locale === 'ar' ? 'المخطط غير متاح' : 'Chart unavailable',
+            retry: locale === 'ar' ? 'إعادة المحاولة' : 'Retry',
+            emptyTitle: locale === 'ar' ? 'لا توجد بيانات' : 'No data',
           }}
           onRetry={() => undefined}
         />
       ) : (
-        <Unavailable />
+        <Unavailable locale={locale} />
       );
   }
 }
 
-function Unavailable() {
+function Unavailable({ locale }: { locale: Locale }) {
   return (
     <div className="cms-preview-widget-error" role="status">
-      Widget unavailable · No simulated data
+      <Text variant="bodyMd" tone="danger">
+        {locale === 'ar'
+          ? 'الأداة غير متاحة · لا توجد بيانات محاكاة'
+          : 'Widget unavailable · No simulated data'}
+      </Text>
     </div>
   );
 }

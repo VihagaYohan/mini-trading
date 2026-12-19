@@ -101,7 +101,9 @@ export function InspectorPanel({
   if (!section)
     return (
       <aside className="cms-editor-inspector">
-        <h2>Inspector</h2>
+        <Text variant="titleMd" heading={2}>
+          Inspector
+        </Text>
         <Text tone="muted">Select a section to edit its configuration.</Text>
       </aside>
     );
@@ -110,7 +112,9 @@ export function InspectorPanel({
     <aside className="cms-editor-inspector" aria-label="Section inspector">
       <div className="cms-editor-panel-title">
         <Icon size={20} aria-hidden="true" />
-        <h2>{widgetLabel(section.widget)}</h2>
+        <Text variant="titleMd" heading={2}>
+          {widgetLabel(section.widget)}
+        </Text>
       </div>
       <div
         className="cms-editor-tabs"
@@ -367,7 +371,9 @@ function Data({ section, onChange }: SectionEditorProps) {
         </Field>
       )}
       <hr />
-      <h3>Sample response</h3>
+      <Text variant="titleMd" heading={3}>
+        Sample response
+      </Text>
       {data.source === 'marketSummary' ? (
         <Text>Mini 500 · 5,842.47 · +0.81%</Text>
       ) : sampleStocksFor(data).length ? (
@@ -545,7 +551,9 @@ function LayoutFields({ section, onChange }: SectionEditorProps) {
           onChange({ ...section, layout: { ...layout, [size]: { ...current, ...value } } });
         return (
           <div className="cms-editor-layout-group" key={size}>
-            <h3>{size[0]?.toUpperCase() + size.slice(1)}</h3>
+            <Text variant="titleMd" heading={3}>
+              {size[0]?.toUpperCase() + size.slice(1)}
+            </Text>
             <div className="cms-localized-fields">
               <Field
                 label={`${size} columns`}

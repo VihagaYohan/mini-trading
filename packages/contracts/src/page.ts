@@ -111,6 +111,7 @@ export function pageReleaseIssues(
   const issues: { path: Path; message: string }[] = [];
   const domains = new Set(allowedDomains.map((domain) => domain.toLowerCase()));
   const slugs = new Set(publishedSlugs);
+  for (const slug of Object.values(SYSTEM_PAGE_SLUGS)) slugs.add(slug);
   if (content.kind === 'custom') slugs.add(content.slug);
   function checkUrl(url: string, path: Path) {
     // The HTTPS schema rejects credentials and backslashes. Match only a literal DNS name,

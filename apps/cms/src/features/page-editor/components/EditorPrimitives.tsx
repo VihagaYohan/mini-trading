@@ -1,7 +1,6 @@
 import { widgetSchemas, type WidgetName } from '@mini/contracts';
-import { Button, Input, Skeleton } from '@sarwa/ui';
+import { Button, IconButton, Input, Skeleton, Text, type IconName } from '@sarwa/ui';
 import { useQuery } from '@tanstack/react-query';
-import type { LucideIcon } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { CmsApi } from '@/api/client';
 import { widgetLabel } from '../model';
@@ -44,28 +43,25 @@ export function EditorLoading() {
 
 export function EditorIconButton({
   label,
-  icon: Icon,
+  icon,
   onClick,
   disabled,
   danger,
 }: {
   label: string;
-  icon: LucideIcon;
+  icon: IconName;
   onClick: () => void;
   disabled?: boolean;
   danger?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      className={`cms-editor-icon${danger ? ' cms-editor-icon--danger' : ''}`}
-      aria-label={label}
-      title={label}
+    <IconButton
+      icon={icon}
+      accessibilityLabel={label}
+      variant={danger ? 'destructive' : 'ghost'}
       disabled={disabled}
-      onClick={onClick}
-    >
-      <Icon size={17} aria-hidden="true" />
-    </button>
+      onPress={onClick}
+    />
   );
 }
 
@@ -99,7 +95,9 @@ export function StudioDialog({
         if (!busy) onClose();
       }}
     >
-      <h2 id={id}>{title}</h2>
+      <Text variant="titleMd" heading={2} id={id}>
+        {title}
+      </Text>
       {children}
     </dialog>
   );
