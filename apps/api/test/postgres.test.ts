@@ -2,6 +2,7 @@ import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import {
   MAX_WATCHLIST_ITEMS,
+  cmsTranslationsResponseSchema,
   pageSchema,
   pageVersionsResponseSchema,
   sessionResponseSchema,
@@ -550,6 +551,23 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         })
       ).statusCode,
     ).toBe(200);
+    const changedTranslations = cmsTranslationsResponseSchema.parse(
+      (
+        await app.inject({ method: 'GET', url: '/cms/translations', headers: authorization(admin) })
+      ).json(),
+    );
+    expect(changedTranslations.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'page.home.title',
+          pageSlug: 'home',
+          sectionId: null,
+          fieldPath: 'title',
+          en: 'Markets',
+          status: 'changed',
+        }),
+      ]),
+    );
     expect(
       (
         await app.inject({
@@ -569,6 +587,24 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         })
       ).json().published.version,
     ).toBe(2);
+
+    const draftTranslations = cmsTranslationsResponseSchema.parse(
+      (
+        await app.inject({ method: 'GET', url: '/cms/translations', headers: authorization(admin) })
+      ).json(),
+    );
+    expect(draftTranslations.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'page.home.title',
+          pageSlug: 'home',
+          sectionId: null,
+          fieldPath: 'title',
+          en: 'Markets',
+          status: 'translated',
+        }),
+      ]),
+    );
 
     const versions = await app.inject({
       method: 'GET',
@@ -593,11 +629,24 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
       (await app.inject({ method: 'GET', url: '/cms/widgets', headers: authorization(admin) }))
         .statusCode,
     ).toBe(200);
-    expect(
+    const translations = cmsTranslationsResponseSchema.parse(
       (
         await app.inject({ method: 'GET', url: '/cms/translations', headers: authorization(admin) })
       ).json(),
-    ).toMatchObject({ locale: 'en' });
+    );
+    expect(translations.locale).toBe('en');
+    expect(translations.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'page.home.title',
+          pageSlug: 'home',
+          sectionId: null,
+          fieldPath: 'title',
+          en: 'Home',
+          status: 'translated',
+        }),
+      ]),
+    );
     expect(
       (
         await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(admin) })

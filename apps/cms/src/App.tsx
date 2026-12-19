@@ -41,6 +41,7 @@ import { createCmsAuth, loadGoogleIdentity } from '@/auth';
 import { cmsConfig } from '@/config';
 import { PageEditorPage } from '@/pages/page-editor';
 import { PageListPage } from '@/pages/page-list';
+import { TranslationsPage } from '@/pages/translations';
 
 const queryClient = new QueryClient();
 const auth = createCmsAuth();
@@ -443,7 +444,18 @@ function CmsWorkspace({
               ) : (
                 <PageListPage api={api} onOpen={setSelectedSlug} onSignOut={signOut} />
               ))}
-            {screen === 'translations' && <TranslationsScreen />}
+            {screen === 'translations' && (
+              <TranslationsPage
+                api={api}
+                onOpenPage={(slug) => {
+                  setScreen('pages');
+                  setSelectedSlug(slug);
+                  closeNavigation();
+                }}
+                onOpenActivity={() => navigate('activity')}
+                onOpenPages={() => navigate('pages')}
+              />
+            )}
             {screen === 'navigation' && <NavigationScreen />}
             {screen === 'activity' && <ActivityScreen />}
             {screen === 'settings' && <SettingsScreen />}
@@ -476,82 +488,6 @@ function NavButton({
       <Glyph size={20} aria-hidden="true" />
       <span>{label}</span>
     </button>
-  );
-}
-
-function TranslationsScreen() {
-  const { api } = useCms();
-  const translations = useQuery({ queryKey: ['cms-translations'], queryFn: api.translations });
-  const [filter, setFilter] = useState<'all' | 'translated' | 'missing' | 'changed'>('all');
-  if (translations.isPending) return <PageLoading />;
-  if (translations.error)
-    return <CmsError error={translations.error} retry={() => void translations.refetch()} />;
-  const entries = translations.data.entries.filter(
-    (entry) => filter === 'all' || entry.status === filter,
-  );
-  return (
-    <div className="cms-page-frame">
-      <div className="cms-heading">
-        <Stack gap={8}>
-          <Text variant="titleLg" heading={2}>
-            Translations
-          </Text>
-          <Text tone="secondary">Review English and Arabic content before a page release.</Text>
-        </Stack>
-        <Badge label={`${entries.length} entries`} tone="neutral" />
-      </div>
-      <Card padding={0}>
-        <div className="cms-toolbar">
-          <Text variant="caption" tone="muted">
-            Translation catalogue · {translations.data.locale.toUpperCase()}
-          </Text>
-          <select
-            className="cms-select cms-select--compact"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value as typeof filter)}
-          >
-            <option value="all">All statuses</option>
-            <option value="translated">Translated</option>
-            <option value="missing">Missing Arabic</option>
-            <option value="changed">Changed</option>
-          </select>
-        </div>
-        {entries.length ? (
-          <div className="cms-table cms-table--translations" role="table" aria-label="Translations">
-            <div className="cms-table__row cms-table__row--header" role="row">
-              <span>Key</span>
-              <span>English</span>
-              <span>العربية</span>
-              <span>Status</span>
-            </div>
-            {entries.map((entry) => (
-              <div className="cms-table__row" role="row" key={entry.key}>
-                <span>
-                  <Text weight="semibold">{entry.key}</Text>
-                  <Text variant="caption" tone="muted">
-                    {entry.namespace}
-                  </Text>
-                </span>
-                <Text>{entry.en}</Text>
-                <span dir="rtl">
-                  <Text>{entry.ar}</Text>
-                </span>
-                <Badge
-                  label={entry.status}
-                  tone={entry.status === 'translated' ? 'success' : 'warning'}
-                />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon="language"
-            title="No translations match"
-            body="Try another status filter."
-          />
-        )}
-      </Card>
-    </div>
   );
 }
 
