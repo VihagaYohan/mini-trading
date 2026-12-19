@@ -16,6 +16,7 @@ interface StaticCard extends CardBase {
   onPress?: never;
   href?: never;
   accessibilityLabel?: never;
+  labelCoversContent?: never;
 }
 
 /** The whole card is one button or link, so put no other control in it. */
@@ -24,6 +25,11 @@ interface PressableCard extends CardBase {
   /** Web: makes it a link. */
   href?: string;
   accessibilityLabel: string;
+  /**
+   * The label already says everything the card shows (a stock card: symbol, price, change), so
+   * screen readers on the web skip the content and read the card once. Native always reads the label.
+   */
+  labelCoversContent?: boolean;
 }
 
 export type CardProps = StaticCard | PressableCard;

@@ -33,3 +33,9 @@ it('reads errors aloud, without the buttons', () => {
   expect(screen.getByRole('alert').textContent).toBe('Not loadedTry again.');
   expect(screen.getByRole('button', { name: 'Retry' }).getAttribute('aria-busy')).toBe('true');
 });
+
+it('stays quiet when the page already says what failed', () => {
+  render(<ErrorState title="Prices could not be loaded" announce={false} />);
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Prices could not be loaded' })).toBeTruthy();
+});

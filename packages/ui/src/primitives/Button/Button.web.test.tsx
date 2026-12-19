@@ -81,3 +81,10 @@ describe('Button with an address', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 });
+
+it('draws a link as text with no padding at the sides, so it lines up with what is below', () => {
+  render(<Button variant="link" label="See all" onPress={() => {}} />);
+  const button = screen.getByRole('button', { name: 'See all' });
+  expect(button.className).toContain('ui:p-0');
+  expect(button.className).not.toContain('ui:px-3');
+});

@@ -16,6 +16,8 @@ export const buttonVariants = cva(
         destructive:
           'ui:border-transparent ui:bg-status-danger ui:hover:opacity-90 ui:active:opacity-90',
         accent: 'ui:border-transparent ui:bg-nav-selected ui:hover:opacity-90 ui:active:opacity-90',
+        // No size classes go with it (see `Button`): the text lines up with the edge of what is below.
+        link: 'ui:border-transparent ui:bg-transparent ui:p-0 ui:hover:underline ui:after:absolute ui:after:inset-x-0 ui:after:-inset-y-3',
       },
       size: {
         sm: 'ui:min-h-9 ui:px-3 ui:py-1 ui:after:absolute ui:after:inset-x-0 ui:after:-inset-y-1.5',
@@ -36,5 +38,6 @@ export const variantClasses: Record<ButtonVariant, string> = {
   ghost: buttonVariants({ variant: 'ghost' }),
   destructive: buttonVariants({ variant: 'destructive' }),
   accent: buttonVariants({ variant: 'accent' }),
+  link: buttonVariants({ variant: 'link', size: null }),
 };
 export const DISABLED = 'ui:border-transparent ui:bg-border-subtle';

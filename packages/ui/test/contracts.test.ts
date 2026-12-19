@@ -1,10 +1,19 @@
-import type { Candle, Locale, Range, Stock, StockListItem, User } from '@mini/contracts';
+import type {
+  Candle,
+  Locale,
+  Range,
+  RichTextBlock,
+  Stock,
+  StockListItem,
+  User,
+} from '@mini/contracts';
 import { expectTypeOf, it } from 'vitest';
 import type {
   AccountUser,
   ChartPoint,
   ChartRange,
   LanguageSwitcherProps,
+  RichTextProps,
   StockHeaderProps,
   StockRowProps,
 } from '../src';
@@ -21,4 +30,5 @@ it('takes what the API sends', () => {
   expectTypeOf<Range>().toEqualTypeOf<ChartRange>();
   expectTypeOf<Locale>().toEqualTypeOf<LanguageSwitcherProps['value']>();
   expectTypeOf<User>().toExtend<AccountUser>();
+  expectTypeOf<RichTextBlock[]>().toExtend<RichTextProps['blocks']>();
 });

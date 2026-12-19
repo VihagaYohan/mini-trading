@@ -8,7 +8,7 @@ export interface IconButtonProps {
   onPress?: () => void;
   href?: string;
   /** Default: `ghost`. */
-  variant?: ButtonVariant;
+  variant?: Exclude<ButtonVariant, 'link'>;
   /** Makes it a toggle that is on or off. The label stays the same in both states. */
   pressed?: boolean;
   disabled?: boolean;
