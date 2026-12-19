@@ -1,4 +1,5 @@
 import {
+  CMS_CONNECTED_SERVICES,
   CMS_WIDGETS,
   cmsActivityResponseSchema,
   cmsNavigationResponseSchema,
@@ -95,18 +96,20 @@ export function registerCmsMetadataRoutes(
 
   app.get('/cms/settings', async (request) => {
     await admin(request);
+    const destinations: Record<(typeof CMS_CONNECTED_SERVICES)[number], string | undefined> = {
+      PostHog: config.CMS_POSTHOG_URL,
+      'Web preview': config.CMS_WEB_PREVIEW_URL,
+      'Mobile preview': config.CMS_MOBILE_PREVIEW_URL,
+    };
     return cmsSettingsSchema.parse({
       environment: config.NODE_ENV,
       adminEmails,
       allowedExternalDomains: config.ALLOWED_EXTERNAL_DOMAINS,
-      connectedServices: [
-        {
-          name: 'Google OAuth',
-          status: config.GOOGLE_CLIENT_IDS ? 'configured' : 'not_configured',
-          href: null,
-        },
-        { name: 'Preview builds', status: 'configured', href: null },
-      ],
+      connectedServices: CMS_CONNECTED_SERVICES.map((name) => ({
+        name,
+        status: destinations[name] ? 'configured' : 'not_configured',
+        href: destinations[name] ?? null,
+      })),
     });
   });
 

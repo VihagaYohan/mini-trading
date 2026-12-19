@@ -115,6 +115,11 @@ routes require a valid bearer access token issued by the API and an email in tha
 - GET `/cms/activity` returns recent draft, publish, and rollback activity.
 - GET `/cms/settings` returns read-only environment, admin, domain, and service configuration.
 
+Configure optional Settings destinations in `apps/api/.env` using `CMS_POSTHOG_URL` (dashboard),
+`CMS_WEB_PREVIEW_URL` (web build), and `CMS_MOBILE_PREVIEW_URL` (mobile build). Use shareable
+HTTP(S) links without credentials or secret tokens; production requires HTTPS. Links that are
+not supplied appear as unconfigured in Content Studio.
+
 All page bodies use the shared schemas in [page.ts](../../packages/contracts/src/page.ts). The API
 validates the complete widget/action shape before storing drafts, so web, mobile, and the CMS use
 the same contract. CMS metadata routes are admin-protected and never change the public published

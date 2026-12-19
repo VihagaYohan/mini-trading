@@ -1,4 +1,4 @@
-import { ApiError, useSession } from '@mini/core/auth';
+import { useSession } from '@mini/core/auth';
 import {
   ChevronDown,
   CircleHelp,
@@ -24,7 +24,7 @@ import {
   Stack,
   Text,
 } from '@sarwa/ui';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   createContext,
   useCallback,
@@ -43,6 +43,7 @@ import { PageListPage } from '@/pages/page-list';
 import { TranslationsPage } from '@/pages/translations';
 import { NavigationPage } from '@/pages/navigation';
 import { ActivityPage } from '@/pages/activity';
+import { SettingsPage } from '@/pages/settings';
 
 const queryClient = new QueryClient();
 const auth = createCmsAuth();
@@ -459,7 +460,7 @@ function CmsWorkspace({
             )}
             {screen === 'navigation' && <NavigationPage api={api} />}
             {screen === 'activity' && <ActivityPage api={api} />}
-            {screen === 'settings' && <SettingsScreen />}
+            {screen === 'settings' && <SettingsPage api={api} onSignOut={signOut} />}
           </main>
         </div>
       </div>
@@ -489,101 +490,5 @@ function NavButton({
       <Glyph size={20} aria-hidden="true" />
       <span>{label}</span>
     </button>
-  );
-}
-
-function SettingsScreen() {
-  const { api } = useCms();
-  const settings = useQuery({ queryKey: ['cms-settings'], queryFn: api.settings });
-  if (settings.isPending) return <PageLoading />;
-  if (settings.error)
-    return <CmsError error={settings.error} retry={() => void settings.refetch()} />;
-  return (
-    <div className="cms-page-frame">
-      <div className="cms-heading">
-        <Stack gap={8}>
-          <Text variant="titleLg" heading={2}>
-            Settings
-          </Text>
-          <Text tone="secondary">Read-only environment configuration for this CMS instance.</Text>
-        </Stack>
-        <Badge label="Read only" tone="neutral" />
-      </div>
-      <div className="cms-settings-grid">
-        <Card padding={24}>
-          <Stack gap={16}>
-            <Text variant="titleMd" heading={3}>
-              Admin allowlist
-            </Text>
-            {settings.data.adminEmails.map((email) => (
-              <Text key={email} ltr>
-                {email}
-              </Text>
-            ))}
-          </Stack>
-        </Card>
-        <Card padding={24}>
-          <Stack gap={16}>
-            <Text variant="titleMd" heading={3}>
-              Allowed domains
-            </Text>
-            {settings.data.allowedExternalDomains.map((domain) => (
-              <Text key={domain} ltr>
-                {domain}
-              </Text>
-            ))}
-          </Stack>
-        </Card>
-        <Card padding={24}>
-          <Stack gap={16}>
-            <Text variant="titleMd" heading={3}>
-              Connected services
-            </Text>
-            {settings.data.connectedServices.map((service) => (
-              <div className="cms-setting-row" key={service.name}>
-                <Text>{service.name}</Text>
-                <Badge
-                  label={service.status.replace('_', ' ')}
-                  tone={service.status === 'configured' ? 'success' : 'warning'}
-                />
-              </div>
-            ))}
-          </Stack>
-        </Card>
-      </div>
-    </div>
-  );
-}
-function PageLoading() {
-  return (
-    <div className="cms-page-frame">
-      <Stack gap={16}>
-        <Skeleton width="35%" height={32} />
-        <Skeleton height={60} />
-        <Skeleton height={260} />
-      </Stack>
-    </div>
-  );
-}
-function CmsError({ error, retry }: { error: unknown; retry: () => void }) {
-  const denied = error instanceof ApiError && error.status === 403;
-  return (
-    <div className="cms-page-frame">
-      <ErrorState
-        layout="page"
-        title={denied ? "You don't have access" : 'Could not load CMS data'}
-        body={
-          denied
-            ? 'Your Google account is not on the CMS admin allowlist.'
-            : error instanceof Error
-              ? error.message
-              : 'Try again in a moment.'
-        }
-        action={{ label: 'Retry', onPress: retry }}
-        secondaryAction={
-          denied ? { label: 'Sign out', onPress: () => void auth.signOut() } : undefined
-        }
-      />
-    </div>
   );
 }

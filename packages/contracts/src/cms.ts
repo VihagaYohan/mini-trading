@@ -52,6 +52,13 @@ export type CmsActivityEvent = z.infer<typeof cmsActivityEventSchema>;
 
 export const cmsActivityResponseSchema = z.array(cmsActivityEventSchema);
 
+export const CMS_CONNECTED_SERVICES = ['PostHog', 'Web preview', 'Mobile preview'] as const;
+
+/** Links are opened by Studio; these destinations must be ordinary HTTP(S) URLs without credentials. */
+export const cmsServiceLinkSchema = z
+  .url({ protocol: /^https?$/ })
+  .regex(/^https?:\/\/[^\s\\/?#@]+(?:[/?#][^\s\\]*)?$/i, 'Expected a plain HTTP(S) URL');
+
 export const cmsSettingsSchema = z.object({
   environment: z.enum(['development', 'test', 'production']),
   adminEmails: z.array(z.string().email()),

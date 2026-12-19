@@ -16,6 +16,39 @@ describe('config', () => {
     expect(config).toMatchObject({ PORT: 4000, CORS_ORIGINS: ['https://a.com', 'https://b.com'] });
   });
 
+  it('accepts optional dashboard and preview links without deriving them from auth or CORS settings', () => {
+    expect(
+      loadConfig({
+        CMS_POSTHOG_URL: 'https://analytics.example.test/project/1',
+        CMS_WEB_PREVIEW_URL: 'http://localhost:5174',
+        CMS_MOBILE_PREVIEW_URL: '',
+      }),
+    ).toMatchObject({
+      CMS_POSTHOG_URL: 'https://analytics.example.test/project/1',
+      CMS_WEB_PREVIEW_URL: 'http://localhost:5174',
+    });
+    expect(loadConfig({}).CMS_MOBILE_PREVIEW_URL).toBeUndefined();
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'ftp://example.test',
+    'https://user:password@example.test',
+    'https://example.test\\@other.test',
+  ])('rejects unsafe preview destinations (%s)', (url) => {
+    expect(() => loadConfig({ CMS_WEB_PREVIEW_URL: url })).toThrow(/CMS_WEB_PREVIEW_URL/);
+  });
+
+  it('requires HTTPS for configured service links in production', () => {
+    expect(() =>
+      loadConfig({ NODE_ENV: 'production', CMS_WEB_PREVIEW_URL: 'http://localhost:5174' }),
+    ).toThrow(/CMS_WEB_PREVIEW_URL[^]*HTTPS/);
+    expect(
+      loadConfig({ NODE_ENV: 'production', CMS_WEB_PREVIEW_URL: 'https://web.example.test' })
+        .CMS_WEB_PREVIEW_URL,
+    ).toBe('https://web.example.test');
+  });
+
   it('accepts a development local admin only when it is allowlisted', () => {
     expect(
       loadConfig({

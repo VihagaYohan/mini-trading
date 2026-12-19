@@ -222,3 +222,47 @@ describe('Content Studio Activity', () => {
     expect(screen.getByText('Stock detail · v4')).toBeTruthy();
   });
 });
+
+describe('Content Studio Settings', () => {
+  it('shows environment values and opens only configured, safe service destinations', async () => {
+    const user = userEvent.setup();
+    const settings = {
+      environment: 'development',
+      adminEmails: ['maya@example.test'],
+      allowedExternalDomains: ['example.com', 'help.example.com'],
+      connectedServices: [
+        { name: 'PostHog', status: 'configured', href: 'https://analytics.example.test/project/1' },
+        { name: 'Web preview', status: 'configured', href: 'http://localhost:5174' },
+        { name: 'Mobile preview', status: 'configured', href: 'javascript:alert(1)' },
+        { name: 'Google OAuth', status: 'configured', href: null },
+      ],
+    };
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async (url) =>
+        new Response(JSON.stringify(String(url).endsWith('/cms/settings') ? settings : []), {
+          status: 200,
+        }),
+    );
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    const admins = await screen.findByRole('region', { name: 'Admin allowlist' });
+    expect(within(admins).getByText('maya@example.test')).toBeTruthy();
+    expect(within(admins).getByText('Read only · Environment configuration')).toBeTruthy();
+    expect(
+      within(screen.getByRole('region', { name: 'Allowed domains' })).getByText('help.example.com'),
+    ).toBeTruthy();
+    const services = screen.getByRole('region', { name: 'Connected services' });
+    const posthog = within(services).getByRole('link', { name: /PostHog/ });
+    expect(posthog.getAttribute('href')).toBe('https://analytics.example.test/project/1');
+    expect(posthog.getAttribute('target')).toBe('_blank');
+    expect(posthog.getAttribute('rel')).toContain('noopener');
+    expect(
+      within(services)
+        .getByRole('link', { name: /Web preview/ })
+        .getAttribute('href'),
+    ).toBe('http://localhost:5174');
+    expect(within(services).queryByRole('link', { name: /Mobile preview/ })).toBeNull();
+    expect(within(services).getByText('Not configured')).toBeTruthy();
+    expect(within(services).queryByText('Google OAuth')).toBeNull();
+  });
+});
