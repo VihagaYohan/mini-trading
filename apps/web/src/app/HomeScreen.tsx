@@ -1,18 +1,37 @@
 import { quoteChangeOf, useStocks } from '@mini/core/market';
 import { formatPercentChange, formatPrice, formatPriceChange } from '@mini/core/i18n';
 import { Button, Card, MarketSummaryCard, Stack, Text } from '@sarwa/ui';
-import { useNavigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useFlag } from '@mini/core/flags';
 
-import { CmsHomeScreen } from './CmsHomeScreen';
 import { useAnalytics } from '@/providers/analytics';
 import { useAppI18n } from '@/providers/i18n';
 import { useMarketClient } from '@/providers/market';
 
+// CMS pages, their bindings and widget views load in their own chunk, off the first load.
+const CmsPageScreen = lazy(() =>
+  import('@/cms/CmsPageScreen').then((module) => ({ default: module.CmsPageScreen })),
+);
+
 export function HomeScreen() {
   const cmsHome = useFlag('cms-home');
-  if (cmsHome) return <CmsHomeScreen fallback={<CodeBuiltHomeScreen />} />;
-  return <CodeBuiltHomeScreen />;
+  if (!cmsHome) return <CodeBuiltHomeScreen />;
+  return (
+    <Suspense fallback={null}>
+      <CmsPageScreen slug="home" fallback={<CodeBuiltHomeScreen />} />
+    </Suspense>
+  );
+}
+
+/** `/page/:slug`: a CMS page that a section's action opens. */
+export function CmsPageRoute() {
+  const { slug = 'home' } = useParams();
+  return (
+    <Suspense fallback={null}>
+      <CmsPageScreen key={slug} slug={slug} />
+    </Suspense>
+  );
 }
 
 export function CodeBuiltHomeScreen() {
