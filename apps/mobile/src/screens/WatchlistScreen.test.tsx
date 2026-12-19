@@ -8,7 +8,10 @@ const useStocks = (jest.requireMock('@mini/core/market') as { useStocks: jest.Mo
 const useWatchlist = (jest.requireMock('@/providers/watchlist') as { useWatchlist: jest.Mock })
   .useWatchlist;
 const refetch = jest.fn();
-const mockMutate = jest.fn();
+const mockMutate = jest.fn((_input: unknown, options?: { onSuccess?: () => void }) =>
+  options?.onSuccess?.(),
+);
+const mockUndo = jest.fn();
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
 
@@ -22,7 +25,7 @@ jest.mock('@mini/core/market', () => ({
 }));
 jest.mock('@mini/core/size', () => ({ useSizeClass: () => 'compact' }));
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, navigate: mockNavigate }),
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate, replace: jest.fn() }),
 }));
 jest.mock('@/providers/session', () => ({ useSession: () => ({ status: 'guest', user: null }) }));
 jest.mock('@/providers/analytics', () => ({ useAnalytics: () => ({ track: jest.fn() }) }));
@@ -42,7 +45,7 @@ jest.mock('@/providers/socket', () => ({
 jest.mock('@/providers/watchlist', () => ({
   useWatchlist: jest.fn(),
   useWatchlistClient: () => ({}),
-  useWatchlistToggle: () => ({ mutate: mockMutate, isPending: false }),
+  useWatchlistToggle: () => ({ mutate: mockMutate, undo: mockUndo, isPending: false }),
 }));
 
 const stock = {
@@ -74,7 +77,8 @@ const loaded = { data: { items: [stock] }, isPending: false, isError: false, ref
 
 beforeEach(() => {
   refetch.mockReset();
-  mockMutate.mockReset();
+  mockMutate.mockClear();
+  mockUndo.mockReset();
   mockPush.mockReset();
   mockNavigate.mockReset();
   useStocks.mockReturnValue(loaded);
@@ -93,13 +97,13 @@ it('lists saved stocks in saved order and tells guests where the list lives', as
   expect(mockPush).toHaveBeenCalledWith('/sign-in');
 });
 
-it('removes a stock and puts it back with Undo', async () => {
+it('confirms a removal with a toast whose Undo reverts it', async () => {
   await renderScreen();
   await fireEvent.press(screen.getByLabelText('watchlist.starLabel AAPL'));
-  expect(mockMutate).toHaveBeenLastCalledWith({ symbol: 'AAPL', enabled: false });
+  expect(mockMutate.mock.calls[0]?.[0]).toEqual({ symbol: 'AAPL', enabled: false });
   expect(screen.getByText('watchlist.removed Apple Inc.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'common.undo' }));
-  expect(mockMutate).toHaveBeenLastCalledWith({ symbol: 'AAPL', enabled: true });
+  expect(mockUndo).toHaveBeenCalledTimes(1);
 });
 
 it('leads an empty list to Markets', async () => {

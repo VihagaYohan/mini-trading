@@ -85,7 +85,7 @@ export function MarketsScreen() {
               <IconButton
                 icon="sort"
                 variant="ghost"
-                accessibilityLabel={`${t('markets.sort.title')}: ${sortLabel}`}
+                accessibilityLabel={t('markets.sort.current', { sort: sortLabel })}
                 onPress={() => setSortOpen(true)}
                 testID="markets-sort"
               />

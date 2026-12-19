@@ -56,15 +56,18 @@ export function WatchlistScreen() {
   const remove = useCallback(
     (item: MarketItem) => {
       const { symbol, name } = item.stock;
-      toggle.mutate({ symbol, enabled: false });
-      showToast({
-        message: t('watchlist.removed', { name }),
-        tone: 'info',
-        action: {
-          label: t('common.undo'),
-          onPress: () => toggle.mutate({ symbol, enabled: true }),
+      // The toast waits for the removal: a failed one is rolled back, with nothing to undo.
+      toggle.mutate(
+        { symbol, enabled: false },
+        {
+          onSuccess: () =>
+            showToast({
+              message: t('watchlist.removed', { name }),
+              tone: 'info',
+              action: { label: t('common.undo'), onPress: () => void toggle.undo() },
+            }),
         },
-      });
+      );
     },
     [showToast, t, toggle],
   );
@@ -72,7 +75,8 @@ export function WatchlistScreen() {
   const openStock = useCallback(
     (symbol: string) => {
       const route = { pathname: '/markets/[symbol]', params: { symbol } } as const;
-      if (sizeClass === 'expanded') router.navigate(route);
+      // As on Markets: on a tablet the detail pane changes in place, with no history to go back through.
+      if (sizeClass === 'expanded') router.replace(route);
       else router.push(route);
     },
     [router, sizeClass],

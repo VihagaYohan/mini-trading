@@ -8,6 +8,7 @@ export default {
   'markets.search.results_one': '{{count}} stock found',
   'markets.search.results_other': '{{count}} stocks found',
   'markets.sort.title': 'Sort by',
+  'markets.sort.current': 'Sort by: {{sort}}',
   'markets.sort.name': 'Name',
   'markets.sort.price': 'Price',
   'markets.sort.percentChange': '% change',
