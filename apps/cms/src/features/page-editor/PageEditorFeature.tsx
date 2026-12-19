@@ -134,6 +134,7 @@ function Editor({
       void queryClient.invalidateQueries({ queryKey: ['cms-pages'] });
       void queryClient.invalidateQueries({ queryKey: ['cms-versions', slug] });
       void queryClient.invalidateQueries({ queryKey: ['cms-navigation'] });
+      void queryClient.invalidateQueries({ queryKey: ['cms-activity'] });
     },
     [queryClient, slug],
   );

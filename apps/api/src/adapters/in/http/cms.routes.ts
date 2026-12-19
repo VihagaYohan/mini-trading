@@ -90,33 +90,7 @@ export function registerCmsMetadataRoutes(
 
   app.get('/cms/activity', async (request) => {
     await admin(request);
-    const summaries = await pages.list();
-    const activity = [];
-    for (const summary of summaries) {
-      const page = await pages.get(summary.slug);
-      if (!page) continue;
-      activity.push({
-        id: `${summary.slug}:draft:${summary.draftUpdatedAt}`,
-        type: 'draft_saved' as const,
-        pageSlug: summary.slug,
-        actor: null,
-        at: summary.draftUpdatedAt,
-        summary: `Draft saved for ${summary.title.en}`,
-      });
-      for (const version of page.versions) {
-        activity.push({
-          id: `${summary.slug}:published:${version.version}`,
-          type: version.note?.startsWith('Rollback')
-            ? ('rolled_back' as const)
-            : ('published' as const),
-          pageSlug: summary.slug,
-          actor: null,
-          at: version.publishedAt,
-          summary: version.note ?? `Published version ${version.version}`,
-        });
-      }
-    }
-    return cmsActivityResponseSchema.parse(activity.sort((a, b) => b.at - a.at).slice(0, 100));
+    return cmsActivityResponseSchema.parse(await pages.listActivity());
   });
 
   app.get('/cms/settings', async (request) => {

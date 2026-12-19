@@ -46,9 +46,24 @@ export interface CmsPageDraft {
   publishedVersion: number | null;
 }
 
+export interface CmsPageActivity {
+  id: string;
+  type: 'created' | 'draft_saved' | 'published' | 'rolled_back';
+  pageSlug: string;
+  pageTitle: string;
+  actorId: string;
+  actor: string | null;
+  actorName: string | null;
+  at: number;
+  version: number;
+  releaseNote: string | null;
+  summary: string;
+}
+
 export interface PageStore {
   list(): Promise<readonly CmsPageSummary[]>;
   listDrafts(): Promise<readonly CmsPageDraft[]>;
+  listActivity(limit: number): Promise<readonly CmsPageActivity[]>;
   get(slug: string): Promise<CmsPageRecord | null>;
   create(content: CmsPageContent, actor: string, now: number): Promise<CmsPageRecord>;
   saveDraft(

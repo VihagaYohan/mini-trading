@@ -146,3 +146,77 @@ describe('Content Studio Navigation', () => {
     expect(screen.getByText('Draft')).toBeTruthy();
   });
 });
+
+describe('Content Studio Activity', () => {
+  it('shows release history and combines page, author and action filters', async () => {
+    const user = userEvent.setup();
+    const actorId = '00000000-0000-4000-8000-000000000001';
+    const otherId = '00000000-0000-4000-8000-000000000002';
+    const events = [
+      {
+        id: 'home:6',
+        type: 'published',
+        pageSlug: 'home',
+        pageTitle: 'Home',
+        actorId,
+        actor: 'maya@example.test',
+        actorName: 'Maya Ali',
+        at: 3,
+        summary: 'Updated market summary',
+        version: 6,
+        releaseNote: 'Updated market summary',
+      },
+      {
+        id: 'stock:4',
+        type: 'rolled_back',
+        pageSlug: 'stock-detail',
+        pageTitle: 'Stock detail',
+        actorId: otherId,
+        actor: 'omar@example.test',
+        actorName: 'Omar Rahim',
+        at: 2,
+        summary: 'Restored chart position',
+        version: 4,
+        releaseNote: 'Restored chart position',
+      },
+      {
+        id: 'home:5',
+        type: 'published',
+        pageSlug: 'home',
+        pageTitle: 'Home',
+        actorId: otherId,
+        actor: 'omar@example.test',
+        actorName: 'Omar Rahim',
+        at: 1,
+        summary: 'Added featured stocks',
+        version: 5,
+        releaseNote: 'Added featured stocks',
+      },
+    ];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async (url) =>
+        new Response(JSON.stringify(String(url).endsWith('/cms/activity') ? events : []), {
+          status: 200,
+        }),
+    );
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Activity' }));
+    const table = await screen.findByRole('table', { name: 'Activity history' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Time', 'Author', 'Action', 'Target', 'Release note']);
+    expect(within(table).getByText('Home · v6')).toBeTruthy();
+    expect(within(table).getByText('Rolled back')).toBeTruthy();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Page' }), 'home');
+    expect(within(table).queryByText('Stock detail · v4')).toBeNull();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Author' }), otherId);
+    expect(within(table).getByText('Home · v5')).toBeTruthy();
+    expect(within(table).queryByText('Home · v6')).toBeNull();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Action type' }), 'rolled_back');
+    expect(screen.getByText('No activity matches')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByText('Stock detail · v4')).toBeTruthy();
+  });
+});

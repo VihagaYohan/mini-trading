@@ -41,6 +41,12 @@ export const cmsActivityEventSchema = z.object({
   actor: z.string().email().nullable(),
   at: timeSchema,
   summary: z.string().min(1),
+  // Optional for older API deployments that only expose the legacy summary.
+  actorId: z.uuid().optional(),
+  actorName: z.string().min(1).nullable().optional(),
+  pageTitle: z.string().min(1).optional(),
+  version: z.int().positive().optional(),
+  releaseNote: z.string().nullable().optional(),
 });
 export type CmsActivityEvent = z.infer<typeof cmsActivityEventSchema>;
 

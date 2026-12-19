@@ -2,6 +2,7 @@ import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import {
   MAX_WATCHLIST_ITEMS,
+  cmsActivityResponseSchema,
   cmsTranslationsResponseSchema,
   pageSchema,
   pageVersionsResponseSchema,
@@ -476,6 +477,12 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
     const admin = await login('admin');
     const user = await login('user');
     const authorization = (accessToken: string) => ({ authorization: `Bearer ${accessToken}` });
+    const activity = async () =>
+      cmsActivityResponseSchema.parse(
+        (
+          await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(admin) })
+        ).json(),
+      );
     const firstDraft = {
       schemaVersion: 1,
       slug: 'home',
@@ -505,6 +512,17 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
     expect(created.json()).toMatchObject({
       summary: { slug: 'home', publishedVersion: null, draftVersion: 1, lastEditedBy: 'admin' },
     });
+    expect(await activity()).toEqual([
+      expect.objectContaining({
+        type: 'created',
+        pageSlug: 'home',
+        pageTitle: 'Home',
+        version: 1,
+        actor: 'admin@example.org',
+        actorName: 'admin',
+        releaseNote: null,
+      }),
+    ]);
     expect(
       (
         await app.inject({
@@ -568,6 +586,20 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         }),
       ]),
     );
+    expect(await activity()).toEqual([
+      expect.objectContaining({
+        type: 'draft_saved',
+        pageTitle: 'Markets',
+        version: 2,
+        releaseNote: null,
+      }),
+      expect.objectContaining({
+        type: 'published',
+        pageTitle: 'Home',
+        version: 1,
+        releaseNote: null,
+      }),
+    ]);
     expect(
       (
         await app.inject({
@@ -664,10 +696,29 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         }),
       ]),
     );
-    expect(
-      (await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(admin) }))
-        .statusCode,
-    ).toBe(200);
+    expect(await activity()).toEqual([
+      expect.objectContaining({
+        type: 'rolled_back',
+        pageTitle: 'Home',
+        version: 3,
+        actor: 'admin@example.org',
+        releaseNote: 'Rollback to version 1',
+      }),
+      expect.objectContaining({
+        type: 'published',
+        pageTitle: 'Markets',
+        version: 2,
+        actorName: 'admin',
+        releaseNote: 'Update title',
+      }),
+      expect.objectContaining({
+        type: 'published',
+        pageTitle: 'Home',
+        version: 1,
+        releaseNote: null,
+      }),
+    ]);
+    expect((await app.inject({ method: 'GET', url: '/cms/activity' })).statusCode).toBe(401);
     expect(
       (
         await app.inject({ method: 'GET', url: '/cms/settings', headers: authorization(admin) })

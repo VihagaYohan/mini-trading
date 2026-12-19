@@ -17,7 +17,6 @@ import {
   Badge,
   Button,
   Card,
-  EmptyState,
   ErrorState,
   GoogleSignInButton,
   Icon,
@@ -43,6 +42,7 @@ import { PageEditorPage } from '@/pages/page-editor';
 import { PageListPage } from '@/pages/page-list';
 import { TranslationsPage } from '@/pages/translations';
 import { NavigationPage } from '@/pages/navigation';
+import { ActivityPage } from '@/pages/activity';
 
 const queryClient = new QueryClient();
 const auth = createCmsAuth();
@@ -458,7 +458,7 @@ function CmsWorkspace({
               />
             )}
             {screen === 'navigation' && <NavigationPage api={api} />}
-            {screen === 'activity' && <ActivityScreen />}
+            {screen === 'activity' && <ActivityPage api={api} />}
             {screen === 'settings' && <SettingsScreen />}
           </main>
         </div>
@@ -489,54 +489,6 @@ function NavButton({
       <Glyph size={20} aria-hidden="true" />
       <span>{label}</span>
     </button>
-  );
-}
-
-function ActivityScreen() {
-  const { api } = useCms();
-  const activity = useQuery({ queryKey: ['cms-activity'], queryFn: api.activity });
-  if (activity.isPending) return <PageLoading />;
-  if (activity.error)
-    return <CmsError error={activity.error} retry={() => void activity.refetch()} />;
-  return (
-    <div className="cms-page-frame">
-      <div className="cms-heading">
-        <Stack gap={8}>
-          <Text variant="titleLg" heading={2}>
-            Activity
-          </Text>
-          <Text tone="secondary">Read-only release and draft history for Content Studio.</Text>
-        </Stack>
-        <Badge label="Read only" tone="neutral" />
-      </div>
-      <Card padding={0}>
-        {activity.data.length ? (
-          activity.data.map((event) => (
-            <div className="cms-activity-row" key={event.id}>
-              <div className="cms-activity-row__icon">
-                <Icon name={event.type === 'published' ? 'check' : 'clock'} size="sm" />
-              </div>
-              <Stack gap={4}>
-                <Text weight="semibold">{event.summary}</Text>
-                <Text variant="caption" tone="muted">
-                  {event.pageSlug} · {new Date(event.at).toLocaleString()}
-                </Text>
-              </Stack>
-              <Badge
-                label={event.type.replace('_', ' ')}
-                tone={event.type === 'published' ? 'success' : 'neutral'}
-              />
-            </div>
-          ))
-        ) : (
-          <EmptyState
-            icon="clock"
-            title="No activity yet"
-            body="Page changes will appear here after the first edit."
-          />
-        )}
-      </Card>
-    </div>
   );
 }
 

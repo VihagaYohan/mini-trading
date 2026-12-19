@@ -46,14 +46,14 @@ export function NavigationPage({ api }: { api: CmsApi }) {
 
   return (
     <div className="cms-page-frame cms-navigation">
-      <div className="cms-heading cms-navigation-heading">
+      <div className="cms-heading cms-readonly-heading">
         <Stack gap={8}>
           <Text variant="titleLg" heading={2}>
             Navigation
           </Text>
           <Text tone="secondary">Read-only route registry shared by web and mobile.</Text>
         </Stack>
-        <span className="cms-navigation-badge">
+        <span className="cms-readonly-badge">
           <Badge label="Read only" tone="neutral" />
         </span>
       </div>
