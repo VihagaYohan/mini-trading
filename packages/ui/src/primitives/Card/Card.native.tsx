@@ -1,12 +1,24 @@
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { alpha } from '../../internal/alpha';
 
-/** A pressed brand card dims, the way the system's filled controls do. */
-const PRESSED_OPACITY = 0.85;
 import { InsideRow } from '../../internal/InsideRow';
 import { raisedShadow } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider.native';
 import type { CardProps } from './Card.types';
+
+/** A pressed brand card dims, the way the system's filled controls do. */
+const PRESSED_OPACITY = 0.85;
+
+/**
+ * How a pressed card looks. The green of a brand card stays green in both themes, where a lighter
+ * outline would hardly show, so it dims; any other card gets a stronger outline.
+ */
+export function pressedCardStyle(
+  variant: NonNullable<CardProps['variant']>,
+  color: { borderStrong: string },
+): ViewStyle {
+  return variant === 'brand' ? { opacity: PRESSED_OPACITY } : { borderColor: color.borderStrong };
+}
 
 export function Card({
   children,
@@ -38,14 +50,7 @@ export function Card({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [
-        style,
-        pressed &&
-          // The green stays green in both themes; a lighter outline would hardly show on it.
-          (variant === 'brand'
-            ? { opacity: PRESSED_OPACITY }
-            : { borderColor: theme.color.borderStrong }),
-      ]}
+      style={({ pressed }) => [style, pressed && pressedCardStyle(variant, theme.color)]}
     >
       <InsideRow value={false}>{children}</InsideRow>
     </Pressable>

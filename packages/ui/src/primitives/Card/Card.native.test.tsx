@@ -1,7 +1,7 @@
 import { lightTheme } from '@sarwa/tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from '../Text/Text.native';
-import { Card } from './Card.native';
+import { Card, pressedCardStyle } from './Card.native';
 
 it('only groups its content by default', async () => {
   await render(
@@ -26,4 +26,11 @@ it('fills itself with the brand colour', async () => {
     backgroundColor: lightTheme.color.brandSurface,
     borderColor: 'transparent',
   });
+});
+
+it.each([
+  ['dims a brand card', 'brand', { opacity: 0.85 }],
+  ['outlines any other card', 'flat', { borderColor: lightTheme.color.borderStrong }],
+] as const)('%s while it is pressed', (_, variant, style) => {
+  expect(pressedCardStyle(variant, lightTheme.color)).toEqual(style);
 });
