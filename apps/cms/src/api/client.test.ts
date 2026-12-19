@@ -9,6 +9,8 @@ const page = {
   title: { en: 'Home', ar: 'الرئيسية' },
   draftUpdatedAt: 1766059200000,
   publishedVersion: 3,
+  draftVersion: 3,
+  lastEditedBy: 'Maya Ali',
 };
 
 function apiFor(response: Response) {

@@ -36,6 +36,13 @@
       "when": 1797606318618,
       "tag": "0004_lumpy_deadpool",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797686400000,
+      "tag": "0005_cms_draft_version",
+      "breakpoints": true
     }
   ]
 }

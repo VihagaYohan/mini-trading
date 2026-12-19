@@ -112,6 +112,7 @@ export const cmsPage = pgTable('page', {
   draftUpdatedBy: uuid('draft_updated_by')
     .notNull()
     .references(() => appUser.id),
+  draftVersion: integer('draft_version').notNull().default(1),
   publishedVersion: integer('published_version'),
 });
 

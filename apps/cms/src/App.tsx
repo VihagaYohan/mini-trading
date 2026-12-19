@@ -10,6 +10,20 @@ import {
 } from '@mini/contracts';
 import { ApiError, useSession } from '@mini/core/auth';
 import {
+  ChevronDown,
+  CircleHelp,
+  Ellipsis,
+  Files,
+  History,
+  Languages,
+  Leaf,
+  Menu,
+  Settings2,
+  Waypoints,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import {
   ThemeProvider,
   Badge,
   Button,
@@ -36,12 +50,20 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
 import { createCmsApi, slugInputSchema } from '@/api/client';
 import { createCmsAuth, loadGoogleIdentity } from '@/auth';
 import { cmsConfig } from '@/config';
+import {
+  formatRelativeTime,
+  isPagePublished,
+  pageUsageLabel,
+  pageVersion,
+  sortPagesForStudio,
+} from '@/pages';
 
 const queryClient = new QueryClient();
 const auth = createCmsAuth();
@@ -239,34 +261,86 @@ function CmsWorkspace({
   >('pages');
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const navigationToggle = useRef<HTMLButtonElement>(null);
+  const navigationClose = useRef<HTMLButtonElement>(null);
+  const navigationDrawer = useRef<HTMLElement>(null);
   const signOut = () => void auth.signOut();
+
+  const closeNavigation = useCallback(() => {
+    setMobileNavOpen(false);
+    if (mobileNavOpen) requestAnimationFrame(() => navigationToggle.current?.focus());
+  }, [mobileNavOpen]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    navigationClose.current?.focus();
+    const compactViewport = window.matchMedia('(max-width: 1100px)');
+    const onViewportChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) setMobileNavOpen(false);
+    };
+    const onDrawerKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeNavigation();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const controls =
+        navigationDrawer.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    compactViewport.addEventListener('change', onViewportChange);
+    window.addEventListener('keydown', onDrawerKey);
+    return () => {
+      compactViewport.removeEventListener('change', onViewportChange);
+      window.removeEventListener('keydown', onDrawerKey);
+    };
+  }, [mobileNavOpen, closeNavigation]);
 
   return (
     <>
-      <div className="cms-desktop-guard">
-        <Card variant="raised" padding={24}>
-          <Stack gap={12} align="center">
-            <Icon name="info" tone="warning" size="lg" />
-            <Text variant="titleMd" heading={2} align="center">
-              Use a larger screen
-            </Text>
-            <Text tone="secondary" align="center">
-              Content Studio needs a screen at least 768 px wide.
-            </Text>
-          </Stack>
-        </Card>
-      </div>
       <div className={selectedSlug ? 'cms-shell cms-shell--editor' : 'cms-shell'}>
+        {mobileNavOpen && (
+          <button
+            type="button"
+            className="cms-drawer-backdrop"
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={closeNavigation}
+          />
+        )}
         <aside
+          id="cms-navigation"
+          ref={navigationDrawer}
+          role={mobileNavOpen ? 'dialog' : undefined}
+          aria-modal={mobileNavOpen || undefined}
+          aria-label={mobileNavOpen ? 'Content Studio navigation' : undefined}
           className={`${mobileNavOpen ? 'cms-sidebar cms-sidebar--open' : 'cms-sidebar'}${selectedSlug ? ' cms-sidebar--editor' : ''}`}
         >
           <div className="cms-sidebar__brand">
             <div className="cms-brand-mark cms-brand-mark--small">
-              <Icon name="leaf" size="md" tone="onBrand" />
+              <Leaf size={28} aria-hidden="true" />
             </div>
             <Text variant="titleMd" weight="semibold" tone="onBrand">
               Mini Trade
             </Text>
+            <button
+              type="button"
+              ref={navigationClose}
+              className="cms-drawer-close"
+              aria-label="Close navigation drawer"
+              onClick={closeNavigation}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
           </div>
           <div className="cms-sidebar__eyebrow">
             <Text variant="caption" weight="bold" tone="onBrand">
@@ -276,75 +350,75 @@ function CmsWorkspace({
           <nav aria-label="CMS sections" className="cms-nav">
             <NavButton
               active={screen === 'pages'}
-              icon="home"
+              icon={Files}
               label="Pages"
               onPress={() => {
                 setScreen('pages');
                 setSelectedSlug(null);
-                setMobileNavOpen(false);
+                closeNavigation();
               }}
             />
             <NavButton
               active={screen === 'translations'}
-              icon="language"
+              icon={Languages}
               label="Translations"
               onPress={() => {
                 setScreen('translations');
                 setSelectedSlug(null);
-                setMobileNavOpen(false);
+                closeNavigation();
               }}
             />
             <NavButton
               active={screen === 'navigation'}
-              icon="forward"
+              icon={Waypoints}
               label="Navigation"
               onPress={() => {
                 setScreen('navigation');
                 setSelectedSlug(null);
-                setMobileNavOpen(false);
+                closeNavigation();
               }}
             />
             <NavButton
               active={screen === 'activity'}
-              icon="clock"
+              icon={History}
               label="Activity"
               onPress={() => {
                 setScreen('activity');
                 setSelectedSlug(null);
-                setMobileNavOpen(false);
+                closeNavigation();
               }}
             />
             <NavButton
               active={screen === 'settings'}
-              icon="settings"
+              icon={Settings2}
               label="Settings"
               onPress={() => {
                 setScreen('settings');
                 setSelectedSlug(null);
-                setMobileNavOpen(false);
+                closeNavigation();
               }}
             />
           </nav>
           <div className="cms-sidebar__footer">
-            <Button label="Help centre" variant="ghost" icon="info" onPress={() => undefined} />
-            <div className="cms-account">
-              <Text variant="caption" tone="onBrand">
-                Signed in as
-              </Text>
-              <Text variant="caption" tone="onBrand" lines={1}>
-                {user.email}
-              </Text>
-              <Button label="Sign out" variant="ghost" icon="signOut" onPress={signOut} />
+            <div className="cms-sidebar__help">
+              <CircleHelp size={20} aria-hidden="true" />
+              <span>Help centre</span>
             </div>
           </div>
         </aside>
-        <div className="cms-main">
+        <div className="cms-main" inert={mobileNavOpen}>
           <header className="cms-topbar">
-            <Button
-              label="Open navigation"
-              variant="ghost"
-              onPress={() => setMobileNavOpen((open) => !open)}
-            />
+            <button
+              type="button"
+              ref={navigationToggle}
+              className="cms-drawer-toggle"
+              aria-label="Open navigation"
+              aria-expanded={mobileNavOpen}
+              aria-controls="cms-navigation"
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
+              <Menu size={22} aria-hidden="true" />
+            </button>
             {selectedSlug ? (
               <div className="cms-breadcrumb">
                 <Button
@@ -364,22 +438,30 @@ function CmsWorkspace({
               </Text>
             )}
             <span className="cms-topbar__spacer" />
-            <Badge label="Preview" tone="info" />
-            <button
-              type="button"
-              className="cms-avatar"
-              aria-label={`Sign out ${user.name}`}
-              onClick={signOut}
-            >
-              {user.name
-                .split(/\s+/)
-                .filter(Boolean)
-                .map((part) => part[0])
-                .join('')
-                .slice(0, 2)
-                .toUpperCase()}
-            </button>
-            <span className="cms-avatar-chevron" aria-hidden="true" />
+            <span className="cms-preview-badge">
+              <Badge label="Preview" tone="info" />
+            </span>
+            <details className="cms-user-menu">
+              <summary aria-label={`Account menu for ${user.name}`}>
+                <span className="cms-avatar" aria-hidden="true">
+                  {user.name
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .map((part) => part[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </summary>
+              <div className="cms-user-menu__popover">
+                <Text weight="semibold">{user.name}</Text>
+                <Text variant="caption" tone="muted">
+                  {user.email}
+                </Text>
+                <Button label="Sign out" variant="ghost" icon="signOut" onPress={signOut} />
+              </div>
+            </details>
           </header>
           <main className="cms-content">
             {screen === 'pages' &&
@@ -401,12 +483,12 @@ function CmsWorkspace({
 
 function NavButton({
   active,
-  icon,
+  icon: Glyph,
   label,
   onPress,
 }: {
   active: boolean;
-  icon: 'home' | 'language' | 'forward' | 'clock' | 'settings';
+  icon: LucideIcon;
   label: string;
   onPress: () => void;
 }) {
@@ -414,9 +496,11 @@ function NavButton({
     <button
       type="button"
       className={active ? 'cms-nav__item cms-nav__item--active' : 'cms-nav__item'}
+      aria-current={active ? 'page' : undefined}
+      aria-label={label}
       onClick={onPress}
     >
-      <Icon name={icon} size="sm" />
+      <Glyph size={20} aria-hidden="true" />
       <span>{label}</span>
     </button>
   );
@@ -443,10 +527,11 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
       .toLowerCase()
       .includes(search.toLowerCase());
     const matchesStatus =
-      status === 'all' ||
-      (status === 'published' ? page.publishedVersion !== null : page.publishedVersion === null);
-    return matchesSearch && matchesStatus && app !== 'mobile';
+      status === 'all' || (status === 'published' ? isPagePublished(page) : !isPagePublished(page));
+    // The current page contract is shared by both trading clients.
+    return matchesSearch && matchesStatus;
   });
+  const orderedPages = sortPagesForStudio(filtered);
   const systemCount = filtered.filter((page) => page.kind !== 'custom').length;
   const customCount = filtered.filter((page) => page.kind === 'custom').length;
 
@@ -454,7 +539,7 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
   if (pages.error) return <CmsError error={pages.error} retry={() => void pages.refetch()} />;
 
   return (
-    <div className="cms-page-frame">
+    <div className="cms-page-frame cms-pages">
       <div className="cms-heading">
         <Stack gap={8}>
           <Text variant="titleLg" heading={2}>
@@ -462,7 +547,7 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
           </Text>
           <Text tone="secondary">Manage layouts and content across web and mobile.</Text>
         </Stack>
-        <Button label="Create page" icon="plus" onPress={() => setCreateOpen(true)} />
+        <Button label="Create page" onPress={() => setCreateOpen(true)} />
       </div>
       <div className="cms-toolbar cms-pages-toolbar">
         <Input
@@ -471,44 +556,50 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
           value={search}
           onChange={setSearch}
           type="search"
-          placeholder="Search by name or slug"
+          placeholder="Search pages"
           clearLabel="Clear search"
         />
-        <span className="cms-toolbar__spacer" />
-        <select
-          className="cms-select cms-select--compact"
-          value={status}
-          onChange={(event) => setStatus(event.target.value as typeof status)}
-          aria-label="Page status"
-        >
-          <option value="all">All statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft changes</option>
-        </select>
-        <select
-          className="cms-select cms-select--compact"
-          value={app}
-          onChange={(event) => setApp(event.target.value as typeof app)}
-          aria-label="Application"
-        >
-          <option value="all">All apps</option>
-          <option value="web">Web</option>
-          <option value="mobile">Mobile</option>
-        </select>
+        <div className="cms-pages-filters">
+          <label className="cms-pages-filter">
+            <ChevronDown size={16} aria-hidden="true" />
+            <select
+              value={status}
+              onChange={(event) => setStatus(event.target.value as typeof status)}
+              aria-label="Page status"
+            >
+              <option value="all">All statuses</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft changes</option>
+            </select>
+          </label>
+          <label className="cms-pages-filter">
+            <ChevronDown size={16} aria-hidden="true" />
+            <select
+              value={app}
+              onChange={(event) => setApp(event.target.value as typeof app)}
+              aria-label="Application"
+            >
+              <option value="all">All apps</option>
+              <option value="web">Web</option>
+              <option value="mobile">Mobile</option>
+            </select>
+          </label>
+        </div>
       </div>
       <div className="cms-pages-table-card">
         <Card padding={0}>
           {filtered.length ? (
-            <div className="cms-table" role="table" aria-label="Pages">
+            <div className="cms-table cms-table--pages" role="table" aria-label="Pages">
               <div className="cms-table__row cms-table__row--header" role="row">
-                <span>Page</span>
-                <span>Type</span>
-                <span>Status</span>
-                <span>Last updated</span>
-                <span>Used in</span>
-                <span>Action</span>
+                <span role="columnheader">Page</span>
+                <span role="columnheader">Slug</span>
+                <span role="columnheader">Status</span>
+                <span role="columnheader">Version</span>
+                <span role="columnheader">Last edited</span>
+                <span role="columnheader">Used in</span>
+                <span role="columnheader" aria-label="Actions" />
               </div>
-              {filtered.map((page) => (
+              {orderedPages.map((page) => (
                 <PageRow key={page.id} page={page} onOpen={onOpen} />
               ))}
             </div>
@@ -542,39 +633,57 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
 }
 
 function PageRow({ page, onOpen }: { page: PageSummary; onOpen: (slug: string) => void }) {
-  const status = page.publishedVersion === null ? 'Draft changes' : 'Published';
+  const status = isPagePublished(page) ? 'Published' : 'Draft changes';
+  const version = pageVersion(page);
   return (
-    <button
-      type="button"
-      className="cms-table__row cms-table__row--button"
-      onClick={() => onOpen(page.slug)}
-    >
-      <span>
-        <Text weight="semibold">{page.title.en}</Text>
+    <div className="cms-table__row" role="row">
+      <span role="cell" className="cms-page-name">
+        <button type="button" className="cms-page-link" onClick={() => onOpen(page.slug)}>
+          <Text weight="bold">{page.title.en}</Text>
+        </button>
+      </span>
+      <span role="cell" data-label="Slug" className="cms-page-slug">
         <Text variant="caption" tone="muted" ltr>
-          {page.slug} · {page.kind}
+          {page.slug}
         </Text>
       </span>
-      <span>
-        <Badge label={page.kind === 'custom' ? 'Custom page' : 'System page'} tone="neutral" />
+      <span
+        role="cell"
+        data-label="Status"
+        className={
+          isPagePublished(page)
+            ? 'cms-page-status cms-page-status--published'
+            : 'cms-page-status cms-page-status--draft'
+        }
+      >
+        <Badge label={status} tone={isPagePublished(page) ? 'success' : 'warning'} />
       </span>
-      <span>
-        <Badge label={status} tone={page.publishedVersion === null ? 'warning' : 'success'} />
-      </span>
-      <span>
+      <span role="cell" data-label="Version">
         <Text variant="caption" tone="muted">
-          {new Date(page.draftUpdatedAt).toLocaleDateString()}
+          v{version}
         </Text>
       </span>
-      <span>
+      <span role="cell" data-label="Last edited">
         <Text variant="caption" tone="muted">
-          Web · Mobile
+          {page.lastEditedBy ?? 'Mini Trade'} · {formatRelativeTime(page.draftUpdatedAt)}
         </Text>
       </span>
-      <span>
-        <Icon name="forward" tone="muted" accessibilityLabel={`Open ${page.title.en}`} />
+      <span role="cell" data-label="Used in">
+        <Text variant="caption" tone="muted">
+          {pageUsageLabel(page.kind)}
+        </Text>
       </span>
-    </button>
+      <span role="cell" className="cms-page-actions">
+        <button
+          type="button"
+          className="cms-page-action"
+          aria-label={`Open editor for ${page.title.en}`}
+          onClick={() => onOpen(page.slug)}
+        >
+          <Ellipsis size={16} aria-hidden="true" />
+        </button>
+      </span>
+    </div>
   );
 }
 

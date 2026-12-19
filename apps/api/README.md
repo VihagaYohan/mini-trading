@@ -74,8 +74,9 @@ exact trusted web origins in deployment. Use HTTPS and credentialed browser
 requests. Prefer same-site hosting to avoid third-party cookie blocking.
 
 To populate the local CMS with published demo pages without overwriting existing pages, run
-`pnpm --filter @mini/api db:seed-cms` after migrations. The seed adds Home, Stock Detail, and an
-Investing Basics page; it is idempotent and skips any slug that already exists.
+`pnpm --filter @mini/api db:seed-cms` after migrations. The seed adds Home, Stock Detail,
+Investing Basics, Market Outlook, and About Us; it is idempotent and skips any slug that
+already exists, preserving its draft, release history, and editor attribution.
 
 Use the [auth contracts](../../packages/contracts/src/auth.ts) for JSON bodies.
 

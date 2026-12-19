@@ -10,6 +10,7 @@ import {
   linksOf,
   matchPath,
   pageSchema,
+  pageSummarySchema,
   pageVersionSchema,
   pageContentSchema,
   parsePage,
@@ -203,6 +204,23 @@ describe('publishing a page (strict)', () => {
     expect(dataSourceSchema.safeParse({ source: 'http', params: { url: 'x' } }).success).toBe(
       false,
     );
+  });
+});
+
+describe('CMS page summaries', () => {
+  it('accepts optional editor metadata used by the Content Studio list', () => {
+    expect(
+      pageSummarySchema.parse({
+        id: '00000000-0000-4000-8000-000000000001',
+        slug: 'home',
+        kind: 'home',
+        title: { en: 'Home', ar: 'الرئيسية' },
+        draftUpdatedAt: 1,
+        publishedVersion: 5,
+        draftVersion: 6,
+        lastEditedBy: 'Maya Ali',
+      }),
+    ).toMatchObject({ draftVersion: 6, lastEditedBy: 'Maya Ali' });
   });
 });
 

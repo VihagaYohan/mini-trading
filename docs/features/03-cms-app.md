@@ -71,6 +71,6 @@ Three-column layout on desktop:
 
 ## 9. Non-functional
 
-- Desktop-first; usable at 1280; not designed for phones (shows "Use a larger screen" below 768).
+- Desktop-first at the 1440 and 1280 design widths. At compact widths, navigation becomes a drawer, the Pages list presents labeled cards, and editor panels stack vertically. The CMS remains accessible down to 320 px.
 - Keyboard: ⌘S save draft, ⌘Enter publish dialog, ↑/↓ move between sections.
 - All writes go through the API with validation; the CMS never calls data sources directly beyond preview endpoints.
