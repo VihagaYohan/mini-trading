@@ -2,7 +2,6 @@ import { ThemeProvider, ToastProvider } from '@sarwa/ui';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider as ReduxProvider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useColorScheme } from 'react-native';
 import type { PropsWithChildren } from 'react';
 import { quotesReducer } from '@mini/core/market';
 
@@ -14,17 +13,18 @@ import { PageProvider } from './page';
 import { QueryProvider } from './query';
 import { SessionProvider } from './session';
 import { SocketProvider } from './socket';
+import { AppThemeProvider, useAppTheme } from './theme';
 import { WindowSizeProvider } from './window-size';
 import { WatchlistProvider } from './watchlist';
 
 const store = configureStore({ reducer: { quotes: quotesReducer } });
 
 function DesignSystemProvider({ children }: PropsWithChildren) {
-  const scheme = useColorScheme();
+  const { theme } = useAppTheme();
   const { locale, t } = useAppI18n();
 
   return (
-    <ThemeProvider theme={scheme === 'dark' ? 'dark' : 'light'} language={locale}>
+    <ThemeProvider theme={theme} language={locale}>
       <ToastProvider closeLabel={t('common.close')}>{children}</ToastProvider>
     </ThemeProvider>
   );
@@ -39,17 +39,19 @@ export function AppProviders({ children }: PropsWithChildren) {
             <AnalyticsProvider>
               <I18nProvider>
                 <FontsProvider>
-                  <DesignSystemProvider>
-                    <MarketProvider>
-                      <PageProvider>
-                        <WatchlistProvider>
-                          <SessionProvider>
-                            <SocketProvider>{children}</SocketProvider>
-                          </SessionProvider>
-                        </WatchlistProvider>
-                      </PageProvider>
-                    </MarketProvider>
-                  </DesignSystemProvider>
+                  <AppThemeProvider>
+                    <DesignSystemProvider>
+                      <MarketProvider>
+                        <PageProvider>
+                          <WatchlistProvider>
+                            <SessionProvider>
+                              <SocketProvider>{children}</SocketProvider>
+                            </SessionProvider>
+                          </WatchlistProvider>
+                        </PageProvider>
+                      </MarketProvider>
+                    </DesignSystemProvider>
+                  </AppThemeProvider>
                 </FontsProvider>
               </I18nProvider>
             </AnalyticsProvider>
