@@ -29,6 +29,8 @@ export interface CmsPageSummary {
   title: { en: string; ar: string };
   draftUpdatedAt: number;
   publishedVersion: number | null;
+  draftVersion?: number;
+  lastEditedBy?: string;
 }
 
 export interface CmsPageRecord {

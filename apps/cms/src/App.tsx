@@ -42,6 +42,7 @@ import {
 import { createCmsApi, slugInputSchema } from '@/api/client';
 import { createCmsAuth, loadGoogleIdentity } from '@/auth';
 import { cmsConfig } from '@/config';
+import { formatRelativeTime, isPagePublished, pageUsageLabel, pageVersion } from '@/pages';
 
 const queryClient = new QueryClient();
 const auth = createCmsAuth();
@@ -443,9 +444,9 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
       .toLowerCase()
       .includes(search.toLowerCase());
     const matchesStatus =
-      status === 'all' ||
-      (status === 'published' ? page.publishedVersion !== null : page.publishedVersion === null);
-    return matchesSearch && matchesStatus && app !== 'mobile';
+      status === 'all' || (status === 'published' ? isPagePublished(page) : !isPagePublished(page));
+    const matchesApp = app === 'all' || app === 'web' || app === 'mobile';
+    return matchesSearch && matchesStatus && matchesApp;
   });
   const systemCount = filtered.filter((page) => page.kind !== 'custom').length;
   const customCount = filtered.filter((page) => page.kind === 'custom').length;
@@ -471,7 +472,7 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
           value={search}
           onChange={setSearch}
           type="search"
-          placeholder="Search by name or slug"
+          placeholder="Search pages"
           clearLabel="Clear search"
         />
         <span className="cms-toolbar__spacer" />
@@ -502,11 +503,12 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
             <div className="cms-table" role="table" aria-label="Pages">
               <div className="cms-table__row cms-table__row--header" role="row">
                 <span>Page</span>
-                <span>Type</span>
+                <span>Slug</span>
                 <span>Status</span>
-                <span>Last updated</span>
+                <span>Version</span>
+                <span>Last edited</span>
                 <span>Used in</span>
-                <span>Action</span>
+                <span aria-hidden="true" />
               </div>
               {filtered.map((page) => (
                 <PageRow key={page.id} page={page} onOpen={onOpen} />
@@ -542,39 +544,49 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
 }
 
 function PageRow({ page, onOpen }: { page: PageSummary; onOpen: (slug: string) => void }) {
-  const status = page.publishedVersion === null ? 'Draft changes' : 'Published';
+  const status = isPagePublished(page) ? 'Published' : 'Draft changes';
+  const version = pageVersion(page);
   return (
-    <button
-      type="button"
-      className="cms-table__row cms-table__row--button"
-      onClick={() => onOpen(page.slug)}
-    >
+    <div className="cms-table__row" role="row">
       <span>
-        <Text weight="semibold">{page.title.en}</Text>
+        <button type="button" className="cms-page-link" onClick={() => onOpen(page.slug)}>
+          <Text weight="semibold">{page.title.en}</Text>
+        </button>
+      </span>
+      <span>
         <Text variant="caption" tone="muted" ltr>
-          {page.slug} · {page.kind}
+          {page.slug}
         </Text>
       </span>
       <span>
-        <Badge label={page.kind === 'custom' ? 'Custom page' : 'System page'} tone="neutral" />
-      </span>
-      <span>
-        <Badge label={status} tone={page.publishedVersion === null ? 'warning' : 'success'} />
+        <Badge label={status} tone={isPagePublished(page) ? 'success' : 'warning'} />
       </span>
       <span>
         <Text variant="caption" tone="muted">
-          {new Date(page.draftUpdatedAt).toLocaleDateString()}
+          v{version}
         </Text>
       </span>
       <span>
         <Text variant="caption" tone="muted">
-          Web · Mobile
+          {page.lastEditedBy ?? 'Mini Trade'} · {formatRelativeTime(page.draftUpdatedAt)}
         </Text>
       </span>
       <span>
-        <Icon name="forward" tone="muted" accessibilityLabel={`Open ${page.title.en}`} />
+        <Text variant="caption" tone="muted">
+          {pageUsageLabel(page.kind)}
+        </Text>
       </span>
-    </button>
+      <span>
+        <button
+          type="button"
+          className="cms-page-action"
+          aria-label={`Open actions for ${page.title.en}`}
+          onClick={() => onOpen(page.slug)}
+        >
+          <span aria-hidden="true">…</span>
+        </button>
+      </span>
+    </div>
   );
 }
 

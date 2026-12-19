@@ -410,7 +410,9 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
       payload: firstDraft,
     });
     expect(created.statusCode).toBe(201);
-    expect(created.json()).toMatchObject({ summary: { slug: 'home', publishedVersion: null } });
+    expect(created.json()).toMatchObject({
+      summary: { slug: 'home', publishedVersion: null, draftVersion: 1, lastEditedBy: 'admin' },
+    });
     expect(
       (
         await app.inject({
@@ -457,6 +459,15 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         })
       ).statusCode,
     ).toBe(200);
+    expect(
+      (
+        await app.inject({
+          method: 'GET',
+          url: '/cms/pages',
+          headers: authorization(admin),
+        })
+      ).json(),
+    ).toEqual(expect.arrayContaining([expect.objectContaining({ slug: 'home', draftVersion: 2 })]));
     expect(
       (
         await app.inject({

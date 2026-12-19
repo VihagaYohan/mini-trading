@@ -143,6 +143,10 @@ export const pageSummarySchema = z.object({
   title: localizedTextSchema,
   draftUpdatedAt: timeSchema,
   publishedVersion: z.int().positive().nullable(),
+  /** The current draft revision, including unpublished edits. */
+  draftVersion: z.int().positive().optional(),
+  /** Display name of the editor who last changed the draft. */
+  lastEditedBy: z.string().trim().min(1).optional(),
 });
 export type PageSummary = z.infer<typeof pageSummarySchema>;
 

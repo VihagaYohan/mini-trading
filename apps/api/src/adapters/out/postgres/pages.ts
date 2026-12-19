@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { pageContentSchema, pageSchema, pageVersionSchema } from '@mini/contracts';
 import { PageConflictError, PageNotFoundError } from '../../../application/errors';
@@ -10,7 +10,7 @@ import type {
   PageStore,
   PublishedCmsPage,
 } from '../../../application/ports/pages';
-import { cmsPage, cmsPageVersion } from './schema';
+import { appUser, cmsPage, cmsPageVersion } from './schema';
 
 type Database = PostgresJsDatabase;
 
@@ -33,7 +33,10 @@ function versionOf(row: typeof cmsPageVersion.$inferSelect): CmsPageVersion {
   }) as CmsPageVersion;
 }
 
-function summaryOf(row: typeof cmsPage.$inferSelect): CmsPageSummary {
+function summaryOf(
+  row: typeof cmsPage.$inferSelect,
+  lastEditedBy: string | null | undefined,
+): CmsPageSummary {
   return {
     id: row.id,
     slug: row.slug,
@@ -41,18 +44,25 @@ function summaryOf(row: typeof cmsPage.$inferSelect): CmsPageSummary {
     title: { en: row.titleEn, ar: row.titleAr },
     draftUpdatedAt: row.draftUpdatedAt,
     publishedVersion: row.publishedVersion,
+    draftVersion: row.draftVersion,
+    ...(lastEditedBy ? { lastEditedBy } : {}),
   };
 }
 
-function recordOf(
+async function recordOf(
+  db: Database,
   row: typeof cmsPage.$inferSelect,
   versions: readonly CmsPageVersion[],
-): CmsPageRecord {
+): Promise<CmsPageRecord> {
   const publishedVersion = row.publishedVersion
     ? versions.find(({ version }) => version === row.publishedVersion)
     : undefined;
+  const [editor] = await db
+    .select({ name: appUser.name })
+    .from(appUser)
+    .where(eq(appUser.id, row.draftUpdatedBy));
   return {
-    summary: summaryOf(row),
+    summary: summaryOf(row, editor?.name),
     draft: contentOf(row.draftContent),
     published: publishedVersion
       ? publishedOf(
@@ -69,14 +79,18 @@ export class PostgresPages implements PageStore {
   constructor(private readonly db: Database) {}
 
   async list() {
-    const rows = await this.db.select().from(cmsPage).orderBy(asc(cmsPage.slug));
-    return rows.map(summaryOf);
+    const rows = await this.db
+      .select({ page: cmsPage, editorName: appUser.name })
+      .from(cmsPage)
+      .leftJoin(appUser, eq(cmsPage.draftUpdatedBy, appUser.id))
+      .orderBy(asc(cmsPage.slug));
+    return rows.map(({ page, editorName }) => summaryOf(page, editorName));
   }
 
   async get(slug: string) {
     const [row] = await this.db.select().from(cmsPage).where(eq(cmsPage.slug, slug));
     if (!row) return null;
-    return recordOf(row, await this.versionsFor(row.id));
+    return recordOf(this.db, row, await this.versionsFor(row.id));
   }
 
   async create(content: CmsPageContent, actor: string, now: number) {
@@ -91,10 +105,11 @@ export class PostgresPages implements PageStore {
           draftContent: content,
           draftUpdatedAt: now,
           draftUpdatedBy: actor,
+          draftVersion: 1,
         })
         .returning();
       if (!row) throw new Error('Page insert returned no row');
-      return recordOf(row, []);
+      return recordOf(this.db, row, []);
     } catch (error) {
       if (isUniqueViolation(error)) throw new PageConflictError('Page slug already exists');
       throw error;
@@ -111,11 +126,12 @@ export class PostgresPages implements PageStore {
         draftContent: content,
         draftUpdatedAt: now,
         draftUpdatedBy: actor,
+        draftVersion: sql`${cmsPage.draftVersion} + 1`,
       })
       .where(eq(cmsPage.slug, slug))
       .returning();
     if (!row) throw new PageNotFoundError();
-    return recordOf(row, await this.versionsFor(row.id));
+    return recordOf(this.db, row, await this.versionsFor(row.id));
   }
 
   async publish(slug: string, note: string | undefined, actor: string, now: number) {
@@ -123,7 +139,7 @@ export class PostgresPages implements PageStore {
       const [row] = await tx.select().from(cmsPage).where(eq(cmsPage.slug, slug)).for('update');
       if (!row) throw new PageNotFoundError();
       const content = contentOf(row.draftContent);
-      const version = (row.publishedVersion ?? 0) + 1;
+      const version = Math.max(row.draftVersion, (row.publishedVersion ?? 0) + 1);
       await tx
         .update(cmsPageVersion)
         .set({ status: 'archived' })
@@ -137,7 +153,15 @@ export class PostgresPages implements PageStore {
         publishedBy: actor,
         publishedAt: now,
       });
-      await tx.update(cmsPage).set({ publishedVersion: version }).where(eq(cmsPage.id, row.id));
+      await tx
+        .update(cmsPage)
+        .set({
+          publishedVersion: version,
+          draftVersion: version,
+          draftUpdatedAt: now,
+          draftUpdatedBy: actor,
+        })
+        .where(eq(cmsPage.id, row.id));
     });
     const result = await this.get(slug);
     if (!result) throw new PageNotFoundError();
@@ -163,7 +187,7 @@ export class PostgresPages implements PageStore {
         .where(and(eq(cmsPageVersion.pageId, page.id), eq(cmsPageVersion.version, version)));
       if (!target) throw new PageNotFoundError();
       const content = contentOf(target.content);
-      const nextVersion = (page.publishedVersion ?? 0) + 1;
+      const nextVersion = Math.max(page.draftVersion, (page.publishedVersion ?? 0) + 1);
       await tx
         .update(cmsPageVersion)
         .set({ status: 'archived' })
@@ -186,6 +210,7 @@ export class PostgresPages implements PageStore {
           draftContent: content,
           draftUpdatedAt: now,
           draftUpdatedBy: actor,
+          draftVersion: nextVersion,
           publishedVersion: nextVersion,
         })
         .where(eq(cmsPage.id, page.id));

@@ -13,4 +13,23 @@ describe('CMS demo seed', () => {
       expect(pageContentSchema.parse(content)).toEqual(content);
     }
   });
+
+  it('seeds the five Pages rows shown in the Content Studio design', () => {
+    expect(CMS_SEED_PAGES.map(({ content }) => content.slug)).toEqual([
+      'home',
+      'stock-detail',
+      'investing-basics',
+      'market-outlook',
+      'about-us',
+    ]);
+    expect(
+      CMS_SEED_PAGES.map(({ draftVersion, publishedVersion }) => [draftVersion, publishedVersion]),
+    ).toEqual([
+      [6, 5],
+      [4, 4],
+      [3, 3],
+      [2, 1],
+      [1, 1],
+    ]);
+  });
 });
