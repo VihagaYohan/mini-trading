@@ -29,7 +29,10 @@ export function Button({
       disabled={disabled}
       busy={loading}
       submit={submit}
-      className={cn(buttonVariants({ variant, size, disabled }))}
+      className={cn(
+        buttonVariants({ variant, size: variant === 'link' ? null : size, disabled }),
+        variant === 'link' && disabled && 'ui:bg-transparent',
+      )}
     >
       <span
         className={cn(
@@ -39,8 +42,8 @@ export function Button({
       >
         {icon && <Icon name={icon} tone={tone} />}
         <Text
-          variant={size === 'lg' ? 'bodyMd' : 'label'}
-          weight="semibold"
+          variant={size === 'lg' && variant !== 'link' ? 'bodyMd' : 'label'}
+          weight={variant === 'link' ? 'bold' : 'semibold'}
           tone={tone}
           align="center"
         >

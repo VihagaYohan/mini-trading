@@ -19,6 +19,10 @@ const EXCEPTIONS: Record<string, string[]> = {
   // A row is one sentence for screen readers ("AAPL, Apple Inc., $189.20, up 1.20%"). It starts
   // with the symbol, so voice control finds it, but axe wants every text of the row in it as shown.
   'widgets-stockrow--in-a-list': ['label-content-name-mismatch'],
+  // The same rows, in the CMS lists.
+  'cms-stocklist--default': ['label-content-name-mismatch'],
+  'cms-stocklist--stale': ['label-content-name-mismatch'],
+  'cms-marketmovers--default': ['label-content-name-mismatch'],
 };
 
 for (const theme of ['light', 'dark'] as const) {

@@ -1,7 +1,8 @@
 import type { Tone } from '../../theme/tones.types';
 import type { IconName } from '../Icon';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'accent';
+/** `link`: bold brand text with no box, as "See all" in `Home · 390`. Its hit area is still 44 high. */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'accent' | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
@@ -31,4 +32,5 @@ export const buttonTones: Record<ButtonVariant, Tone> = {
   ghost: 'brand',
   destructive: 'inverse',
   accent: 'brand',
+  link: 'brand',
 };

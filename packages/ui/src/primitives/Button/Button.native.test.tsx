@@ -38,3 +38,10 @@ describe('Button on native', () => {
     });
   });
 });
+
+it('keeps a 44 pt target for a link as high as its text', async () => {
+  await render(<Button variant="link" label="See all" onPress={() => {}} />);
+  const link = screen.getByRole('button', { name: 'See all' });
+  expect(link.props.hitSlop).toBeGreaterThan(0);
+  expect(link).toHaveStyle({ paddingHorizontal: 0 });
+});

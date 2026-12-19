@@ -30,6 +30,11 @@ export interface EmptyStateProps {
 export interface ErrorStateProps extends Omit<EmptyStateProps, 'icon'> {
   /** Default: `error`. */
   icon?: IconName;
+  /**
+   * Default: true, read aloud when it appears. False when something else already says it, such as
+   * the offline banner above a page whose sections all failed for the same reason.
+   */
+  announce?: boolean;
 }
 
 function Message({
@@ -42,8 +47,10 @@ function Message({
   heading = 2,
   testID,
   failed,
-}: EmptyStateProps & { failed?: boolean }) {
-  useAnnounce(failed ? [title, body].filter(Boolean).join('. ') : undefined);
+  announce = true,
+}: EmptyStateProps & { failed?: boolean; announce?: boolean }) {
+  const alert = failed && announce;
+  useAnnounce(alert ? [title, body].filter(Boolean).join('. ') : undefined);
   const page = layout === 'page';
   const align = page ? 'center' : 'start';
   const content = (
@@ -54,7 +61,7 @@ function Message({
       testID={page ? testID : undefined}
     >
       <Icon name={icon} size="lg" tone={failed ? 'danger' : 'brand'} />
-      <Stack gap={8} role={failed ? 'alert' : undefined}>
+      <Stack gap={8} role={alert ? 'alert' : undefined}>
         <Text variant="titleMd" heading={heading} align={align}>
           {title}
         </Text>

@@ -68,3 +68,18 @@ it('does nothing while disabled', async () => {
   await userEvent.click(screen.getByText('1W'));
   expect(onChange).not.toHaveBeenCalled();
 });
+
+it('draws tabs as words with no box, and they are still radio buttons', () => {
+  render(
+    <SegmentedControl
+      accessibilityLabel="Top movers"
+      options={options}
+      value="1d"
+      onChange={() => {}}
+      variant="tabs"
+      testID="tabs"
+    />,
+  );
+  expect(screen.getByTestId('tabs').className).not.toContain('ui:border');
+  expect(screen.getByRole('radio', { name: '1 day' })).toHaveProperty('checked', true);
+});

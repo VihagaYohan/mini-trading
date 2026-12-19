@@ -19,6 +19,7 @@ export const Variants: Story = {
       <Button variant="secondary" label="Not now · ليس الآن" />
       <Button variant="ghost" label="Cancel · إلغاء" />
       <Button variant="destructive" label="Discard · تجاهل" />
+      <Button variant="link" label="See all · عرض الكل" />
     </Stack>
   ),
 };

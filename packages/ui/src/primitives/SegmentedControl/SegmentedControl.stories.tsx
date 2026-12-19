@@ -36,3 +36,16 @@ export const TwoOptions: Story = {
   },
 };
 export const Disabled: Story = { args: { disabled: true } };
+
+/** Words with no box, as "Gainers / Losers" on Home. */
+export const Tabs: Story = {
+  args: {
+    accessibilityLabel: 'Top movers',
+    value: 'gainers',
+    variant: 'tabs',
+    options: [
+      { value: 'gainers', label: 'Gainers · الرابحون' },
+      { value: 'losers', label: 'Losers · الخاسرون' },
+    ],
+  },
+};

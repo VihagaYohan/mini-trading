@@ -22,6 +22,7 @@ export function Card({
   onPress,
   href,
   accessibilityLabel,
+  labelCoversContent,
   testID,
 }: CardProps) {
   return (
@@ -40,7 +41,7 @@ export function Card({
         boxShadow: variant === 'raised' ? SHADOW : undefined,
       }}
     >
-      {children}
+      {labelCoversContent ? <div aria-hidden>{children}</div> : children}
       {/* On top of the content, not around it: headings stay headings for screen readers. */}
       {onPress && (
         <Press

@@ -1,3 +1,5 @@
+import type { Tone } from '../../theme/tones.types';
+
 export interface SegmentedOption<Value extends string> {
   value: Value;
   /** Translated and short: "1D". */
@@ -16,5 +18,17 @@ export interface SegmentedControlProps<Value extends string> {
   value: Value;
   onChange: (value: Value) => void;
   disabled?: boolean;
+  /**
+   * Default: `segmented`, a bordered box with a filled choice. `tabs` is a row of words, the chosen
+   * one bold in the brand colour, as "Gainers / Losers" in `Home · 390`. Both keep 44 high targets.
+   */
+  variant?: 'segmented' | 'tabs';
   testID?: string;
+}
+
+/** The text colour of one option. */
+export function segmentTone(tabs: boolean, selected: boolean, disabled = false): Tone {
+  if (disabled) return 'muted';
+  if (tabs) return selected ? 'brand' : 'muted';
+  return selected ? 'onBrand' : 'secondary';
 }
