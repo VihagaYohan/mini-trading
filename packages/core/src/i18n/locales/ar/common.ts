@@ -1,6 +1,7 @@
 export default {
   'common.appName': 'Mini Trade',
   'common.comingSoon': 'ستتوفر في النسخة القادمة من تطبيق الهاتف.',
+  'common.loading': 'جارٍ التحميل',
   'common.retry': 'إعادة المحاولة',
   'common.cancel': 'إلغاء',
   'common.close': 'إغلاق',

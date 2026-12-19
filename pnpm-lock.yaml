@@ -211,6 +211,12 @@ importers:
       '@mini/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@react-native-async-storage/async-storage':
+        specifier: 2.2.0
+        version: 2.2.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))
+      '@react-native-community/netinfo':
+        specifier: 12.0.1
+        version: 12.0.1(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       '@reduxjs/toolkit':
         specifier: ^2.16.0
         version: 2.16.0(@types/react@19.3.4)(react-redux@9.3.1(@types/react@19.3.4)(react@19.3.0)(redux@5.0.1))(react@19.3.0)
@@ -220,9 +226,15 @@ importers:
       '@sarwa/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@tanstack/query-async-storage-persister':
+        specifier: ^5.108.9
+        version: 5.108.9
       '@tanstack/react-query':
         specifier: ^5.108.7
         version: 5.108.7(@types/react@19.3.4)(react@19.3.0)
+      '@tanstack/react-query-persist-client':
+        specifier: ^5.108.9
+        version: 5.108.9(@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.0))(@types/react@19.3.4)(react@19.3.0)
       expo:
         specifier: ~58.1.4
         version: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -279,7 +291,7 @@ importers:
         version: 58.1.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))
       posthog-react-native:
         specifier: ^5.4.0
-        version: 5.4.5(expo-application@58.1.2(expo@58.1.4))(expo-device@58.0.5(expo@58.1.4))(expo-file-system@58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0)))(expo-localization@58.0.5(expo@58.1.4)(react@19.3.0))(expo-updates@58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(metro@0.88.2)(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-svg@15.16.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+        version: 5.4.5(e1e93dd76953bd0cd51c23581424eeff)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -3134,6 +3146,17 @@ packages:
       react-dom:
         optional: true
 
+  '@react-native-async-storage/async-storage@2.2.0':
+    resolution: {integrity: sha512-gvRvjR5JAaUZF8tv2Kcq/Gbt3JHwbKFYfmb445rhOj6NUMx3qPLixmDx5pZAyb9at1bYvJ4/eTUipU5aki45xw==}
+    peerDependencies:
+      react-native: ^0.0.0-0 || >=0.65 <1.0
+
+  '@react-native-community/netinfo@12.0.1':
+    resolution: {integrity: sha512-P/3caXIvfYSJG8AWJVefukg+ZGRPs+M4Lp3pNJtgcTYoJxCjWrKQGNnCkj/Cz//zWa/avGed0i/wzm0T8vV2IQ==}
+    peerDependencies:
+      react: '*'
+      react-native: '>=0.59'
+
   '@react-native/asset-utils@0.88.2':
     resolution: {integrity: sha512-pgCxATgFs5rR7f61ZluwEIW4WDc3qH9HlFqY9NxBO02SgoO9pfhMG/RmDu3TlVLprsfXGLb5hStbd2VEnnARCg==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
@@ -3707,8 +3730,27 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
+  '@tanstack/query-async-storage-persister@5.108.9':
+    resolution: {integrity: sha512-inZ8QURl+Q1FzHegJt5yZioaRD+sycEcswEutyPkGZRsHzUnunHFhJPdh7qBwZc23J6S/kdkMSlu7ZdhY1jO4g==}
+
   '@tanstack/query-core@5.108.7':
     resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
+
+  '@tanstack/query-core@5.108.9':
+    resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
+
+  '@tanstack/query-persist-client-core@5.108.9':
+    resolution: {integrity: sha512-Jisf2JSieMTdghHZzDa1oopvp64GQxbEQWZG3t0x3yQsl0SjcdtwaUVl/LL0Dqqf7styLDrHjur4g6++F3Ma4g==}
+
+  '@tanstack/react-query-persist-client@5.108.9':
+    resolution: {integrity: sha512-rwemiMTfwpojkgYEzWct8ApzdR6asla+L+t8Ui/ZBARWPk5Yf5Mvkfqsp7FBC2lqGsBUrmRufAMTSe2YyoATbg==}
+    peerDependencies:
+      '@tanstack/react-query': ^5.108.9
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@tanstack/react-query@5.108.7':
     resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
@@ -6428,6 +6470,10 @@ packages:
     resolution: {integrity: sha512-lJJV/5dYS+RcL8uQdBDW9c9uWFLLBNRyFhnAKXw5tVqLlKZ4RMGZKv+YQ/IA3OhD+RpbJa1LLFM1FQPGyIXvOA==}
     engines: {node: '>=12'}
 
+  is-plain-obj@2.1.0:
+    resolution: {integrity: sha512-YWnfyRwxL/+SsrWYfOpUtz5b3YD+nyfkHvjbcanzk8zgyO4ASD67uVMRt8k5bM4lLMDnXfriRhOpemw+NfT1eA==}
+    engines: {node: '>=8'}
+
   is-plain-obj@4.1.0:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
     engines: {node: '>=12'}
@@ -7147,6 +7193,10 @@ packages:
   meow@12.1.1:
     resolution: {integrity: sha512-BhXM0Au22RwUneMPwSCnyhTOizdWoIEPU9sp0Aqa1PnDMR5Wv2FGXYDjuzJEIX+Eo2Rb8xuYe5jrnm5QowQFkw==}
     engines: {node: '>=16.10'}
+
+  merge-options@3.0.4:
+    resolution: {integrity: sha512-2Sug1+knBjkaMsMgf1ctR1Ujx+Ayku4EdJN4Z+C2+JzoeF7A3OZ9KM2GY0CpQS51NR61LTurMJrRKPhSs3ZRTQ==}
+    engines: {node: '>=10'}
 
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
@@ -12087,6 +12137,16 @@ snapshots:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
+  '@react-native-async-storage/async-storage@2.2.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))':
+    dependencies:
+      merge-options: 3.0.4
+      react-native: 0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0)
+
+  '@react-native-community/netinfo@12.0.1(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0)
+
   '@react-native/asset-utils@0.88.2': {}
 
   '@react-native/babel-plugin-codegen@0.88.2(@babel/core@7.29.20)':
@@ -12673,7 +12733,26 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
+  '@tanstack/query-async-storage-persister@5.108.9':
+    dependencies:
+      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-persist-client-core': 5.108.9
+
   '@tanstack/query-core@5.108.7': {}
+
+  '@tanstack/query-core@5.108.9': {}
+
+  '@tanstack/query-persist-client-core@5.108.9':
+    dependencies:
+      '@tanstack/query-core': 5.108.9
+
+  '@tanstack/react-query-persist-client@5.108.9(@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.0))(@types/react@19.3.4)(react@19.3.0)':
+    dependencies:
+      '@tanstack/query-persist-client-core': 5.108.9
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.4)(react@19.3.0)
+      react: 19.3.0
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   '@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.0)':
     dependencies:
@@ -15693,6 +15772,8 @@ snapshots:
 
   is-path-inside@4.0.0: {}
 
+  is-plain-obj@2.1.0: {}
+
   is-plain-obj@4.1.0: {}
 
   is-potential-custom-element-name@1.0.1: {}
@@ -16712,6 +16793,10 @@ snapshots:
 
   meow@12.1.1: {}
 
+  merge-options@3.0.4:
+    dependencies:
+      is-plain-obj: 2.1.0
+
   merge-stream@2.0.0: {}
 
   merge2@1.4.1: {}
@@ -17639,7 +17724,7 @@ snapshots:
 
   postgres@3.4.11: {}
 
-  posthog-react-native@5.4.5(expo-application@58.1.2(expo@58.1.4))(expo-device@58.0.5(expo@58.1.4))(expo-file-system@58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0)))(expo-localization@58.0.5(expo@58.1.4)(react@19.3.0))(expo-updates@58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(metro@0.88.2)(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-svg@15.16.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
+  posthog-react-native@5.4.5(e1e93dd76953bd0cd51c23581424eeff):
     dependencies:
       '@babel/runtime': 7.29.20
       '@posthog/core': 1.73.8
@@ -17647,6 +17732,7 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0)
     optionalDependencies:
+      '@react-native-async-storage/async-storage': 2.2.0(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))
       expo-application: 58.1.2(expo@58.1.4)
       expo-device: 58.0.5(expo@58.1.4)
       expo-file-system: 58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@react-native/metro-config@0.88.2(@babel/core@7.29.20))(@types/react@19.3.4)(react@19.3.0))

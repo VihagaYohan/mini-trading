@@ -126,6 +126,11 @@ export function pageRetryDelay(count: number, random: () => number = Math.random
   return Math.min(1000 * 2 ** count, 15_000) * (0.5 + random() / 2);
 }
 
+/** The page is not published (404): say so, and do not offer a retry that cannot work. */
+export function isPageMissing(error: unknown): boolean {
+  return error instanceof ApiError && error.kind === 'http' && error.status === 404;
+}
+
 export const pageQueryKey = (slug: string) => ['page', slug] as const;
 
 /** How long a persisted page may serve as the offline fallback. Persisters use it as `maxAge`. */

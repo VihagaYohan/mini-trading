@@ -1,6 +1,7 @@
 export default {
   'common.appName': 'Mini Trade',
   'common.comingSoon': 'Coming in the next mobile delivery.',
+  'common.loading': 'Loading',
   'common.retry': 'Retry',
   'common.cancel': 'Cancel',
   'common.close': 'Close',
