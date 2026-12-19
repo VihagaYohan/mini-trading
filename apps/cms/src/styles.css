@@ -553,25 +553,102 @@ button {
   color: var(--mt-color-text-primary);
   padding: 8px 12px;
 }
-.cms-route-row {
-  display: flex;
+.cms-navigation-heading {
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px solid var(--mt-color-border-subtle);
-  padding: 14px 16px;
 }
-.cms-route-row:last-child {
-  border-bottom: 0;
+.cms-navigation-badge {
+  flex: none;
 }
-.cms-route-list {
-  overflow: hidden;
+.cms-navigation-badge > span {
+  min-height: 26px;
+  padding-inline: 10px;
+  border: 0;
+  background: var(--cms-color-read-only);
 }
-.cms-route-row {
-  justify-content: flex-start;
+.cms-navigation-badge > span > span {
+  color: var(--mt-color-text-secondary);
+  font-size: 11px;
+  font-weight: 700 !important;
+  line-height: 14px !important;
 }
-.cms-route-row span:nth-child(2) {
-  flex: 1;
+.cms-navigation-toolbar .cms-pages-filter {
+  min-width: 120px;
+}
+.cms-table--navigation .cms-table__row {
+  grid-template-columns: minmax(0, 189fr) minmax(0, 130fr) minmax(0, 226fr) minmax(0, 150fr) minmax(
+      0,
+      251fr
+    );
+  min-height: 77px;
+  padding-block: 16px;
+}
+.cms-table--navigation .cms-table__row--header {
+  min-height: 52px;
+  padding-block: 0;
+}
+.cms-table--navigation .cms-table__row > [role='cell'],
+.cms-table--navigation .cms-table__row > [role='columnheader'] {
+  min-width: 0;
+  padding-inline: 0 9px;
+  overflow-wrap: anywhere;
+}
+.cms-table--navigation .cms-table__row > [role='cell'] > span {
+  color: var(--mt-color-text-primary);
+  font-size: 13px;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+}
+.cms-table--navigation .cms-table__row > .cms-navigation-path > span {
+  font-weight: 700 !important;
+}
+.cms-navigation-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+  color: var(--mt-color-text-muted);
+}
+.cms-navigation-custom__item {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cms-navigation-custom__item summary,
+.cms-navigation-usage summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  list-style: none;
+  cursor: pointer;
+}
+.cms-navigation-custom__item summary::-webkit-details-marker,
+.cms-navigation-usage summary::-webkit-details-marker {
+  display: none;
+}
+.cms-navigation-custom__item[open] summary > svg,
+.cms-navigation-usage[open] summary > svg {
+  transform: rotate(180deg);
+}
+.cms-navigation-usage summary > span:first-child,
+.cms-navigation-usage li > span {
+  color: var(--mt-color-text-primary);
+  font-size: 13px;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+}
+.cms-navigation-usage ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-inline-start: 16px;
+}
+.cms-navigation-custom__details {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 8px;
+  max-width: 320px;
 }
 .cms-table--translations .cms-table__row {
   grid-template-columns:
@@ -774,6 +851,36 @@ button {
   }
 }
 @media (max-width: 850px) {
+  .cms-table--navigation .cms-table__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px 16px;
+    padding: 16px;
+  }
+  .cms-table--navigation .cms-table__row--header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cms-table--navigation .cms-table__row > [role='cell'],
+  .cms-table--navigation .cms-table__row > [role='columnheader'] {
+    padding: 0;
+  }
+  .cms-table--navigation [data-label]::before {
+    display: block;
+    margin-block-end: 4px;
+    color: var(--mt-color-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    content: attr(data-label);
+  }
+  .cms-table--navigation .cms-navigation-path {
+    grid-column: 1 / -1;
+  }
   .cms-table--pages .cms-table__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -872,7 +979,6 @@ button {
   .cms-settings-grid {
     grid-template-columns: 1fr;
   }
-  .cms-route-row,
   .cms-activity-row,
   .cms-setting-row {
     flex-wrap: wrap;
@@ -880,6 +986,9 @@ button {
   }
 }
 @media (max-width: 480px) {
+  .cms-table--navigation .cms-table__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .cms-topbar h1 {
     font-size: 16px;
     flex: 1 1 auto;

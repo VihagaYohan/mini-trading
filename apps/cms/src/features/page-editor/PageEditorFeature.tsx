@@ -133,6 +133,7 @@ function Editor({
       queryClient.setQueryData(['cms-page', slug], page);
       void queryClient.invalidateQueries({ queryKey: ['cms-pages'] });
       void queryClient.invalidateQueries({ queryKey: ['cms-versions', slug] });
+      void queryClient.invalidateQueries({ queryKey: ['cms-navigation'] });
     },
     [queryClient, slug],
   );

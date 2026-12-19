@@ -652,7 +652,17 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(admin) })
       ).json(),
     ).toEqual(
-      expect.arrayContaining([{ name: 'home', path: '/', source: 'system', status: 'published' }]),
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'home',
+          path: '/',
+          source: 'system',
+          status: 'published',
+          parameters: [],
+          minimumVersion: '1.0.0',
+          whereUsed: ['Main navigation'],
+        }),
+      ]),
     );
     expect(
       (await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(admin) }))

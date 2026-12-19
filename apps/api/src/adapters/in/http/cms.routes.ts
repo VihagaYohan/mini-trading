@@ -1,6 +1,5 @@
 import {
   CMS_WIDGETS,
-  ROUTE_PATHS,
   cmsActivityResponseSchema,
   cmsNavigationResponseSchema,
   cmsPreviewResponseSchema,
@@ -14,6 +13,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Clock } from '../../../application/ports/clock';
 import type { AdminSessionVerifier } from '../../../application/ports/watchlist';
 import type { Pages } from '../../../application/pages';
+import { buildNavigationCatalogue } from './cms-navigation';
 import type { Config } from '../../../config';
 import {
   ForbiddenError,
@@ -86,21 +86,10 @@ export function registerCmsMetadataRoutes(
   app.get('/cms/navigation', async (request) => {
     await admin(request);
     const summaries = await pages.list();
-    const system = Object.entries(ROUTE_PATHS).map(([name, path]) => ({
-      name,
-      path,
-      source: 'system' as const,
-      status: 'published' as const,
-    }));
-    const custom = summaries
-      .filter(({ kind }) => kind === 'custom')
-      .map(({ slug, publishedVersion }) => ({
-        name: slug,
-        path: `/page/${slug}`,
-        source: 'custom' as const,
-        status: publishedVersion ? ('published' as const) : ('draft' as const),
-      }));
-    return cmsNavigationResponseSchema.parse([...system, ...custom]);
+    const records = await Promise.all(summaries.map(({ slug }) => pages.get(slug)));
+    return cmsNavigationResponseSchema.parse(
+      buildNavigationCatalogue(records.flatMap((page) => (page ? [page] : []))),
+    );
   });
 
   app.get('/cms/activity', async (request) => {

@@ -79,3 +79,67 @@ describe('Content Studio Pages', () => {
     expect(screen.queryByRole('dialog', { name: 'Content Studio navigation' })).toBeNull();
   });
 });
+
+describe('Content Studio Navigation', () => {
+  it('searches the route registry, filters compatibility versions, and exposes custom page usage', async () => {
+    const user = userEvent.setup();
+    const routes = [
+      {
+        name: 'stock',
+        path: '/markets/:symbol',
+        source: 'system',
+        status: 'published',
+        parameters: ['symbol'],
+        description: 'Stock details',
+        minimumVersion: '1.0.0',
+        whereUsed: ['Home · Top movers', 'Stock lists', 'Home · Featured stocks'],
+      },
+      {
+        name: 'page',
+        path: '/page/:slug',
+        source: 'system',
+        status: 'published',
+        parameters: ['slug'],
+        description: 'Custom CMS page',
+        minimumVersion: '1.1.0',
+        whereUsed: ['Home · Learn'],
+      },
+      {
+        name: 'basics',
+        path: '/page/basics',
+        source: 'custom',
+        status: 'draft',
+        parameters: [],
+        description: 'Investing basics',
+        minimumVersion: '1.1.0',
+        whereUsed: ['Home · Learn'],
+      },
+    ];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async (url) =>
+        new Response(JSON.stringify(String(url).endsWith('/cms/navigation') ? routes : []), {
+          status: 200,
+        }),
+    );
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Navigation' }));
+    const table = await screen.findByRole('table', { name: 'Route registry' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Route', 'Parameters', 'Description', 'Minimum version', 'Where used']);
+    expect(within(table).getByText('/markets/:symbol')).toBeTruthy();
+    await user.click(within(table).getByText('+2 more'));
+    expect(within(table).getByText('Home · Featured stocks')).toBeTruthy();
+    await user.type(screen.getByRole('searchbox', { name: 'Search routes' }), 'Top movers');
+    expect(within(table).queryByText('/page/:slug')).toBeNull();
+    await user.clear(screen.getByRole('searchbox', { name: 'Search routes' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Minimum version' }), '1.1.0');
+    expect(within(table).queryByText('/markets/:symbol')).toBeNull();
+    expect(within(table).getByText('/page/:slug')).toBeTruthy();
+    await user.click(screen.getByText('/page/basics'));
+    expect(screen.getByText('Where used · Home · Learn')).toBeTruthy();
+    expect(screen.getByText('Draft')).toBeTruthy();
+  });
+});

@@ -42,6 +42,7 @@ export function PageListPage({
     mutationFn: api.createPage,
     onSuccess: (page) => {
       void queryClient.invalidateQueries({ queryKey: ['cms-pages'] });
+      void queryClient.invalidateQueries({ queryKey: ['cms-navigation'] });
       setCreateOpen(false);
       onOpen(page.summary.slug);
     },

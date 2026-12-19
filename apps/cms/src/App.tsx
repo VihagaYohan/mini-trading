@@ -42,6 +42,7 @@ import { cmsConfig } from '@/config';
 import { PageEditorPage } from '@/pages/page-editor';
 import { PageListPage } from '@/pages/page-list';
 import { TranslationsPage } from '@/pages/translations';
+import { NavigationPage } from '@/pages/navigation';
 
 const queryClient = new QueryClient();
 const auth = createCmsAuth();
@@ -456,7 +457,7 @@ function CmsWorkspace({
                 onOpenPages={() => navigate('pages')}
               />
             )}
-            {screen === 'navigation' && <NavigationScreen />}
+            {screen === 'navigation' && <NavigationPage api={api} />}
             {screen === 'activity' && <ActivityScreen />}
             {screen === 'settings' && <SettingsScreen />}
           </main>
@@ -488,42 +489,6 @@ function NavButton({
       <Glyph size={20} aria-hidden="true" />
       <span>{label}</span>
     </button>
-  );
-}
-
-function NavigationScreen() {
-  const { api } = useCms();
-  const navigation = useQuery({ queryKey: ['cms-navigation'], queryFn: api.navigation });
-  if (navigation.isPending) return <PageLoading />;
-  if (navigation.error)
-    return <CmsError error={navigation.error} retry={() => void navigation.refetch()} />;
-  return (
-    <div className="cms-page-frame">
-      <Stack gap={8}>
-        <Text variant="titleLg" heading={2}>
-          Navigation
-        </Text>
-        <Text tone="secondary">
-          Routes available to widget actions across the web and mobile clients.
-        </Text>
-      </Stack>
-      <Card padding={0}>
-        <div className="cms-route-list">
-          {navigation.data.map((route) => (
-            <div className="cms-route-row" key={`${route.source}:${route.path}`}>
-              <Text weight="semibold">{route.name}</Text>
-              <Text variant="caption" tone="muted" ltr>
-                {route.path}
-              </Text>
-              <Badge
-                label={route.source === 'custom' ? 'Custom page' : 'Shared route'}
-                tone={route.source === 'custom' ? 'info' : 'neutral'}
-              />
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
   );
 }
 

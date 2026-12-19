@@ -65,6 +65,10 @@ export const cmsNavigationItemSchema = z.object({
   path: z.string().min(1),
   source: z.enum(['system', 'custom']),
   status: z.enum(['published', 'draft']),
+  parameters: z.array(z.string().min(1)),
+  description: z.string().min(1),
+  minimumVersion: z.string().regex(/^\d+\.\d+\.\d+$/),
+  whereUsed: z.array(z.string().min(1)),
 });
 export type CmsNavigationItem = z.infer<typeof cmsNavigationItemSchema>;
 
