@@ -31,6 +31,7 @@ import { useAppI18n } from '@/providers/i18n';
 import { useLiveQuote, useQuoteSubscription, useSocketStatus } from '@/providers/socket';
 import { useMarketClient } from '@/providers/market';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
+import { SCREEN_EDGES } from '@/shell/edges';
 
 const SORTS: readonly MarketSort[] = ['name', 'price', 'percentChange', 'watchlistFirst'];
 
@@ -78,7 +79,7 @@ export function MarketsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Stack gap={16}>
           <Stack gap={4}>

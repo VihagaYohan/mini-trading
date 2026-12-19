@@ -37,7 +37,12 @@ export function AdaptiveShell({ children }: PropsWithChildren) {
           variant={surface === 'sidebar' ? 'full' : 'rail'}
         />
       )}
-      <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
+      <View
+        testID="adaptive-content"
+        style={{ flex: 1, minWidth: 0, paddingBottom: surface === 'tabs' ? 0 : insets.bottom }}
+      >
+        {children}
+      </View>
       {surface === 'tabs' && (
         <TabBar
           accessibilityLabel={t('nav.main')}

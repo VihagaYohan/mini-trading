@@ -28,6 +28,7 @@ import { useAppI18n } from '@/providers/i18n';
 import { useMarketClient } from '@/providers/market';
 import { useLiveQuote, useQuoteSubscription, useSocketStatus } from '@/providers/socket';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
+import { SCREEN_EDGES } from '@/shell/edges';
 
 type ChartRange = '1D' | '1W' | '1M' | '1Y' | '5Y';
 
@@ -230,7 +231,7 @@ function DetailFrame({
 }) {
   const { t } = useAppI18n();
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Stack gap={16}>
           {showBack && (

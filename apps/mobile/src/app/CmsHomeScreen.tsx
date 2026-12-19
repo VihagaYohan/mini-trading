@@ -35,6 +35,7 @@ import { usePageClient } from '@/providers/page';
 import { useQuoteSubscription } from '@/providers/socket';
 import { useSession } from '@/providers/session';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
+import { SCREEN_EDGES } from '@/shell/edges';
 
 type View = ReactElement;
 
@@ -89,7 +90,7 @@ export function CmsHomeScreen({ fallback }: { fallback: ReactElement }) {
   if (page.isError || !rendered || rendered.status !== 'ok') return fallback;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
       <ScrollView contentContainerStyle={styles.content} testID="cms-home">
         <Stack gap={24}>
           <Stack gap={4}>
@@ -119,7 +120,7 @@ export function CmsHomeScreen({ fallback }: { fallback: ReactElement }) {
 
 function CmsHomeLoading() {
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
       <ScrollView contentContainerStyle={styles.content} testID="cms-home-loading">
         <Stack gap={16}>
           <Skeleton width="35%" height={32} />

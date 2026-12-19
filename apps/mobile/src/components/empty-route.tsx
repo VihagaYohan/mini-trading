@@ -1,10 +1,19 @@
 import { Text } from '@sarwa/ui';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edges } from 'react-native-safe-area-context';
 
-export function EmptyRoute({ title, body }: { title: string; body?: string }) {
+export function EmptyRoute({
+  title,
+  body,
+  edges,
+}: {
+  title: string;
+  body?: string;
+  /** Inside the app's shell: `SCREEN_EDGES`, as the shell owns the bottom inset. Default: all. */
+  edges?: Edges;
+}) {
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={edges}>
       <View style={styles.content}>
         <Text variant="titleMd" heading={1} align="center">
           {title}
