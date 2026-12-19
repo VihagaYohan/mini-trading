@@ -4,6 +4,7 @@ import {
   type PageActionEvent,
   type PageWidgetContext,
 } from '@mini/core/page';
+import { usePage } from '@mini/core/page-client';
 import { buildPath } from '@mini/contracts';
 import { quoteChangeOf, useStocks } from '@mini/core/market';
 import { formatPercentChange, formatPrice, formatPriceChange } from '@mini/core/i18n';
@@ -21,7 +22,6 @@ import {
   StockRow,
   Text,
 } from '@sarwa/ui';
-import { useQuery } from '@tanstack/react-query';
 import { useCallback, useContext, useMemo, type ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -29,7 +29,10 @@ import { useAnalytics } from '@/providers/analytics';
 import { useAppI18n } from '@/providers/i18n';
 import { useMarketClient } from '@/providers/market';
 import { usePageClient } from '@/providers/page';
-import { useQuoteSubscription as useSocketQuoteSubscription } from '@/providers/socket';
+import {
+  useQuoteSubscription as useSocketQuoteSubscription,
+  usePageListening,
+} from '@/providers/socket';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 
 type View = ReactElement;
@@ -47,11 +50,9 @@ export function CmsHomeScreen({ fallback }: { fallback: ReactElement }) {
     () => new Set(watchlist.data?.items.map((item) => item.symbol)),
     [watchlist.data],
   );
-  const page = useQuery({
-    queryKey: ['page', 'home'],
-    queryFn: ({ signal }) => pageClient.get('home', signal),
-    staleTime: 60_000,
-  });
+  // The last good page stays on screen when the CMS cannot be reached.
+  const page = usePage(pageClient, 'home');
+  usePageListening();
 
   const onAction = useCallback(
     ({ action, event, sectionId }: PageActionEvent) => {
@@ -77,7 +78,8 @@ export function CmsHomeScreen({ fallback }: { fallback: ReactElement }) {
   }, [flags, locale, onAction, page.data, renderer]);
 
   if (page.isPending) return <CmsHomeLoading />;
-  if (page.isError || !rendered || rendered.status !== 'ok') return fallback;
+  // An unreachable CMS keeps the last good page; any other error falls back to the built-in screen.
+  if ((page.isError && !page.isFallback) || !rendered || rendered.status !== 'ok') return fallback;
 
   return (
     <div className="screen-frame screen-frame--narrow" data-testid="cms-home">

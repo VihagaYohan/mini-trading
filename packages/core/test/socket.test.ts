@@ -39,10 +39,12 @@ function setup() {
   const open = vi.fn(fakeSocket);
   const onError = vi.fn();
   const onStatus = vi.fn();
+  const onLayoutUpdated = vi.fn();
   const stream = createQuoteStream({
     open,
     dispatch,
     onError,
+    onLayoutUpdated,
     onStatus,
     random: () => 1,
     now: Date.now,
@@ -61,6 +63,7 @@ function setup() {
     socket,
     open,
     onError,
+    onLayoutUpdated,
     onStatus,
     dispatch,
     quote: (symbol: string) => selectQuote(store.getState(), symbol),
@@ -315,4 +318,31 @@ it('spreads retries over half of the delay', () => {
     stream.stop();
   }
   expect(delays).toEqual([250, 375, 500]);
+});
+
+it('passes CMS publishes on, and stays open for them while a page listens', () => {
+  const { socket, onLayoutUpdated, setSymbols, setListening, onStatus, stop } = setup();
+  socket.receive({ type: 'layout.updated', slug: 'home', version: 4 });
+  expect(onLayoutUpdated).toHaveBeenCalledWith({ slug: 'home', version: 4 });
+
+  setListening(true);
+  setSymbols([]);
+  expect(socket.close).not.toHaveBeenCalled();
+  expect(socket.sent.at(-1)).toEqual({ type: 'unsubscribe', symbols: ['A', 'B'] });
+  expect(onStatus).not.toHaveBeenLastCalledWith('idle');
+
+  setListening(false);
+  expect(socket.close).toHaveBeenCalled();
+  expect(onStatus).toHaveBeenLastCalledWith('idle');
+  stop();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('opens a socket for a listening page that shows no stocks', () => {
+  const { open, setSymbols, setListening, stop } = setup();
+  setSymbols([]);
+  const opened = open.mock.calls.length;
+  setListening(true);
+  expect(open).toHaveBeenCalledTimes(opened + 1);
+  stop();
 });

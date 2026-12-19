@@ -7,6 +7,13 @@ import { type Section, localizedTextSchema, sectionSchema, widgetSchemas } from 
 /** Version of the page shape itself. Widgets have their own `version`. */
 export const PAGE_SCHEMA_VERSION = 1;
 
+/**
+ * The validator of a published page for `ETag` / `If-None-Match`. A published version never
+ * changes; the schema version is part of it so that a contract change is never answered by 304.
+ */
+export const pageEtag = (page: { version: number; schemaVersion: number }) =>
+  `"v${page.version}.s${page.schemaVersion}"`;
+
 /** Pages that replace a built-in screen have a fixed slug. Any other slug is a custom page. */
 export const SYSTEM_PAGE_SLUGS = { home: 'home', stockDetail: 'stock-detail' } as const;
 

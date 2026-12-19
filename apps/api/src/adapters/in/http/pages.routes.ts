@@ -2,6 +2,7 @@ import {
   cmsPageSchema,
   createPageRequestSchema,
   draftRevisionHeaderSchema,
+  pageEtag,
   pageSchema,
   pageSlugParamsSchema,
   pageSummariesResponseSchema,
@@ -40,10 +41,14 @@ export function registerPageRoutes(
     return id;
   }
 
-  app.get('/pages/:slug', async (request) => {
+  app.get('/pages/:slug', async (request, reply) => {
     const { slug } = parseInput(pageSlugParamsSchema, request.params);
     const page = await pages.get(slug);
     if (!page?.published) throw new PageNotFoundError();
+    // Apps send the tag back and get an empty 304 on a slow network instead of the page again.
+    const etag = pageEtag(page.published);
+    reply.header('etag', etag).header('cache-control', 'no-cache');
+    if (matchesEtag(request.headers['if-none-match'], etag)) return reply.code(304).send();
     return pageSchema.parse(page.published);
   });
 
@@ -99,4 +104,13 @@ export function registerPageRoutes(
     const revision = parseInput(draftRevisionHeaderSchema, request.headers['if-match']);
     return cmsPageSchema.parse(await pages.rollback(slug, version, actor, clock.now(), revision));
   });
+}
+
+/** `If-None-Match` may list several tags, or `*`. Weak tags compare equal to strong ones here. */
+function matchesEtag(header: string | undefined, etag: string): boolean {
+  if (!header) return false;
+  return header
+    .split(',')
+    .map((tag) => tag.trim().replace(/^W\//, ''))
+    .some((tag) => tag === '*' || tag === etag);
 }

@@ -8,13 +8,23 @@ const PageContext = createContext<PageClient | null>(null);
 
 function createMobilePageClient(): PageClient {
   const baseUrl = appConfig.apiUrl?.replace(/\/$/, '');
-  return createPageClient(async (path, signal) => {
-    if (!baseUrl) throw new ApiError('network');
-    const response = await fetch(`${baseUrl}${path}`, {
-      signal: signal as AbortSignal | undefined,
-    });
-    return { status: response.status, text: () => response.text() };
-  });
+  return createPageClient(
+    async (path, { signal, headers }) => {
+      if (!baseUrl) throw new ApiError('network');
+      const response = await fetch(`${baseUrl}${path}`, {
+        signal: signal as AbortSignal | undefined,
+        headers,
+      });
+      return { status: response.status, text: () => response.text() };
+    },
+    {
+      abortController: () => new AbortController(),
+      after: (ms, run) => {
+        const timer = setTimeout(run, ms);
+        return () => clearTimeout(timer);
+      },
+    },
+  );
 }
 
 export function PageProvider({ children }: PropsWithChildren) {

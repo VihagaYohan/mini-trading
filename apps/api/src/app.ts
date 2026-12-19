@@ -11,6 +11,7 @@ import { GoogleIdTokens } from './adapters/out/google';
 import { PostgresSessions } from './adapters/out/postgres/sessions';
 import { PostgresWatchlist } from './adapters/out/postgres/watchlist';
 import { PostgresPages } from './adapters/out/postgres/pages';
+import { InProcessPageEvents } from './adapters/out/in-process-page-events';
 import { Watchlist } from './application/watchlist';
 import { Pages } from './application/pages';
 import { Auth } from './application/auth';
@@ -56,11 +57,17 @@ export async function buildApp(
   app.addHook('onReady', async () => feed.start(config.TICK_INTERVAL_MS));
   app.addHook('onClose', async () => feed.stop());
 
+  const pageEvents = new InProcessPageEvents((error) =>
+    app.log.error(error, 'A page event listener failed'),
+  );
+
   registerErrorHandling(app);
   await app.register(cors, {
     origin: config.CORS_ORIGINS,
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+    // `If-None-Match` on page reads needs a preflight: cache it rather than pay it on each read.
+    maxAge: 600,
   });
   if (config.DATABASE_URL && (config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED)) {
     await app.register(cookie);
@@ -82,7 +89,7 @@ export async function buildApp(
       () => randomBytes(32).toString('base64url'),
     );
     const watchlist = new Watchlist(new PostgresWatchlist(db), clock, MAX_WATCHLIST_ITEMS);
-    const pages = new Pages(new PostgresPages(db, config.ALLOWED_EXTERNAL_DOMAINS));
+    const pages = new Pages(new PostgresPages(db, config.ALLOWED_EXTERNAL_DOMAINS), pageEvents);
     await app.register(async (scope) => {
       registerDeadline(scope, ACCOUNT_DEADLINE_MS);
       if (config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED) {
@@ -113,6 +120,6 @@ export async function buildApp(
     getStock: new GetStock(catalog, feed),
     getCandles: new GetCandles(catalog, history, clock),
   });
-  await registerQuotesSocket(app, new StreamQuotes(feed), config.MAX_SOCKETS);
+  await registerQuotesSocket(app, new StreamQuotes(feed), config.MAX_SOCKETS, pageEvents);
   return app;
 }

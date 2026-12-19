@@ -26,6 +26,8 @@ export interface QuoteDependencies {
   after(ms: number, run: () => void): Cancel;
   dispatch(action: ReturnType<typeof quoteActions.snapshot | typeof quoteActions.ticks>): void;
   onError?(error: Extract<ServerMessage, { type: 'error' }>): void;
+  /** The CMS published a page. See `createPageSync` in `@mini/core/page-client`. */
+  onLayoutUpdated?(event: Omit<Extract<ServerMessage, { type: 'layout.updated' }>, 'type'>): void;
   /** Called on every change. Feeds the connection banner. */
   onStatus?(status: QuoteStreamStatus): void;
   /** From 0 to 1. Spreads retries, so that clients do not all return at once after a deploy. */
@@ -42,11 +44,14 @@ export function createQuoteStream({
   after,
   dispatch,
   onError,
+  onLayoutUpdated,
   onStatus,
   random = Math.random,
 }: QuoteDependencies) {
   let status: QuoteStreamStatus = 'idle';
   let wanted = new Set<string>();
+  /** A CMS page is on screen: keep the socket open for `layout.updated`, even with no symbols. */
+  let listening = false;
   let socket: MarketSocket | undefined;
   let ready = false;
   let delay = 500;
@@ -192,8 +197,29 @@ export function createQuoteStream({
         case 'error':
           onError?.(message);
           break;
+        case 'layout.updated':
+          onLayoutUpdated?.({ slug: message.slug, version: message.version });
+          break;
       }
     };
+  }
+
+  /** Opens or closes the socket for the current needs. True when it is ready to send. */
+  function ensure(): boolean {
+    if (!wanted.size && !listening) {
+      retry?.();
+      retry = undefined;
+      delay = 500;
+      disconnect();
+      report('idle');
+      return false;
+    }
+    if (!socket && !retry) {
+      report('connecting');
+      connect();
+      return false;
+    }
+    return ready;
   }
 
   function setSymbols(symbols: readonly string[]) {
@@ -201,21 +227,18 @@ export function createQuoteStream({
     const removed = [...wanted].filter((s) => !next.has(s));
     const added = [...next].filter((s) => !wanted.has(s));
     wanted = next;
-    if (!wanted.size) {
-      retry?.();
-      retry = undefined;
-      delay = 500;
-      disconnect();
-      report('idle');
-    } else if (!socket && !retry) {
-      report('connecting');
-      connect();
-    } else if (ready) {
+    if (ensure()) {
       for (const s of removed) synced.delete(s);
       pending = pending.filter((t) => wanted.has(t.symbol));
       change('unsubscribe', removed);
       change('subscribe', added);
     }
+  }
+
+  /** On while a CMS page is visible, so that a publish reaches it without polling. */
+  function setListening(on: boolean) {
+    listening = on;
+    ensure();
   }
 
   /**
@@ -229,5 +252,13 @@ export function createQuoteStream({
       connect();
     } else probe?.();
   }
-  return { setSymbols, wake, stop: () => setSymbols([]) };
+  return {
+    setSymbols,
+    setListening,
+    wake,
+    stop: () => {
+      listening = false;
+      setSymbols([]);
+    },
+  };
 }

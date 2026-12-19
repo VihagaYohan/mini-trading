@@ -15,6 +15,8 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPageSync } from '@mini/core/page-client';
+import { useQueryClient } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { appConfig } from '@/config';
@@ -25,11 +27,14 @@ type Subscription = readonly string[];
 type SocketContextValue = {
   status: SocketStatus;
   subscribe: (key: string, symbols: Subscription) => () => void;
+  /** Keeps the socket open for CMS publishes while a page is on screen. Returns the release. */
+  listen: () => () => void;
 };
 
 const SocketContext = createContext<SocketContextValue>({
   status: 'disconnected',
   subscribe: () => () => {},
+  listen: () => () => {},
 });
 
 function statusOf(status: QuoteStreamStatus): SocketStatus {
@@ -44,9 +49,13 @@ function browserSocket(url: string): MarketSocket {
 
 export function SocketProvider({ children }: { children: React.ReactNode }) {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
+  // CMS publishes arrive on the quotes socket and refetch the affected page.
+  const pageSync = useMemo(() => createPageSync(queryClient), [queryClient]);
   const [status, setStatus] = useState<SocketStatus>('disconnected');
   const stream = useRef<ReturnType<typeof createQuoteStream> | null>(null);
   const subscriptions = useRef(new Map<string, Subscription>());
+  const listeners = useRef(0);
 
   const syncSubscriptions = useCallback(() => {
     const symbols = new Set<string>();
@@ -65,16 +74,21 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         return () => window.clearTimeout(timer);
       },
       dispatch,
-      onStatus: (next) => setStatus(statusOf(next)),
+      onLayoutUpdated: pageSync.onLayoutUpdated,
+      onStatus: (next) => {
+        pageSync.onStatus(next);
+        setStatus(statusOf(next));
+      },
     });
     stream.current = quoteStream;
+    quoteStream.setListening(listeners.current > 0);
     syncSubscriptions();
     return () => {
       quoteStream.stop();
       stream.current = null;
       setStatus('disconnected');
     };
-  }, [dispatch, syncSubscriptions]);
+  }, [dispatch, pageSync, syncSubscriptions]);
 
   const subscribe = useCallback(
     (key: string, symbols: Subscription) => {
@@ -88,8 +102,23 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     [syncSubscriptions],
   );
 
-  const value = useMemo(() => ({ status, subscribe }), [status, subscribe]);
+  const listen = useCallback(() => {
+    listeners.current += 1;
+    stream.current?.setListening(true);
+    return () => {
+      listeners.current -= 1;
+      stream.current?.setListening(listeners.current > 0);
+    };
+  }, []);
+
+  const value = useMemo(() => ({ status, subscribe, listen }), [status, subscribe, listen]);
   return <SocketContext value={value}>{children}</SocketContext>;
+}
+
+/** For a CMS page: while mounted, a publish reaches it even when it shows no stocks. */
+export function usePageListening() {
+  const { listen } = useContext(SocketContext);
+  useEffect(listen, [listen]);
 }
 
 export function useSocketStatus() {
