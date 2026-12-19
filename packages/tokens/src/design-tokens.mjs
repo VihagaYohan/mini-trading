@@ -54,8 +54,17 @@ export function toTokenTree(design, mode) {
 
   /** @type {Record<string, any>} */
   const tree = {};
+  /** Token path → design name, so that `nav/selected` and `nav.selected` cannot both exist. */
+  const seen = new Map();
   for (const [name, values] of Object.entries(design.variables)) {
     const path = tokenPath(name);
+    const key = path.join('.');
+    if (seen.has(key)) {
+      throw new Error(
+        `Design variables "${seen.get(key)}" and "${name}" are the same token. Rename one.`,
+      );
+    }
+    seen.set(key, name);
     const value = values[mode];
     const expected = path[0] === 'color' ? 'string' : 'number';
     if (typeof value !== expected) {

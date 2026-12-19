@@ -80,6 +80,17 @@ describe('design problems stop the build', () => {
     ['a missing theme', withVariable('bg.canvas', { Light: '#ffffff' }), /bg\.canvas.*Dark/],
     ['a wrong type', withVariable('space.4', { Light: '4', Dark: 4 }), /space\.4.*number/],
     ['a font with no role', { ...design, fontFamilies: ['Papyrus'] }, /Papyrus/],
+    [
+      'two names for one token',
+      {
+        ...design,
+        variables: {
+          'nav.selected': { Light: '#ffffff', Dark: '#000000' },
+          'nav/selected': { Light: '#ffffff', Dark: '#000000' },
+        },
+      },
+      /nav\.selected.*nav\/selected/,
+    ],
   ])('%s', (_case, broken, message) => {
     expect(() => MODES.map((mode) => toTokenTree(broken, mode))).toThrow(message);
   });
