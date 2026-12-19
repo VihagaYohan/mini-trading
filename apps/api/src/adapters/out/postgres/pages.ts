@@ -100,6 +100,17 @@ export class PostgresPages implements PageStore {
     return rows.map(({ page, editorName }) => summaryOf(page, editorName));
   }
 
+  async listDrafts() {
+    const rows = await this.db
+      .select({ content: cmsPage.draftContent, publishedVersion: cmsPage.publishedVersion })
+      .from(cmsPage)
+      .orderBy(asc(cmsPage.slug));
+    return rows.map(({ content, publishedVersion }) => ({
+      draft: contentOf(content),
+      publishedVersion,
+    }));
+  }
+
   async get(slug: string) {
     const [row] = await this.db.select().from(cmsPage).where(eq(cmsPage.slug, slug));
     if (!row) return null;

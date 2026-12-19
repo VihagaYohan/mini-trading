@@ -41,8 +41,14 @@ export interface CmsPageRecord {
   versions: readonly CmsPageVersion[];
 }
 
+export interface CmsPageDraft {
+  draft: CmsPageContent;
+  publishedVersion: number | null;
+}
+
 export interface PageStore {
   list(): Promise<readonly CmsPageSummary[]>;
+  listDrafts(): Promise<readonly CmsPageDraft[]>;
   get(slug: string): Promise<CmsPageRecord | null>;
   create(content: CmsPageContent, actor: string, now: number): Promise<CmsPageRecord>;
   saveDraft(

@@ -1,22 +1,10 @@
 import { cmsNavigationResponseSchema, ROUTE_PATHS, type PageContent } from '@mini/contracts';
 import { describe, expect, it } from 'vitest';
 import { buildNavigationCatalogue } from '../src/adapters/in/http/cms-navigation';
-import type { CmsPageRecord } from '../src/application/ports/pages';
+import type { CmsPageDraft } from '../src/application/ports/pages';
 
-function record(draft: PageContent, publishedVersion: number | null = null): CmsPageRecord {
-  return {
-    summary: {
-      id: draft.slug,
-      slug: draft.slug,
-      kind: draft.kind,
-      title: draft.title,
-      draftUpdatedAt: 1,
-      publishedVersion,
-    },
-    draft,
-    published: null,
-    versions: [],
-  };
+function record(draft: PageContent, publishedVersion: number | null = null): CmsPageDraft {
+  return { draft, publishedVersion };
 }
 
 describe('CMS navigation catalogue', () => {
@@ -85,5 +73,36 @@ describe('CMS navigation catalogue', () => {
     const routes = buildNavigationCatalogue([]);
     expect(routes).toHaveLength(Object.keys(ROUTE_PATHS).length);
     expect(routes.find((route) => route.name === 'alerts')?.whereUsed).toEqual([]);
+  });
+
+  it('distinguishes sections with the same title and deduplicates repeated events within a section', () => {
+    const section = {
+      id: 'one',
+      version: 1 as const,
+      widget: 'promoCard' as const,
+      props: {
+        title: { en: 'Explore', ar: 'استكشف' },
+        ctaLabel: { en: 'Open', ar: 'فتح' },
+        tone: 'brand' as const,
+      },
+      data: null,
+      actions: {
+        onPress: { type: 'navigate' as const, route: { name: 'markets' as const } },
+        onCtaPress: { type: 'navigate' as const, route: { name: 'markets' as const } },
+      },
+    };
+    const home = record({
+      schemaVersion: 1,
+      slug: 'home',
+      kind: 'home',
+      title: { en: 'Home', ar: 'الرئيسية' },
+      sections: [section, { ...section, id: 'two' }],
+    });
+    const routes = buildNavigationCatalogue([home]);
+    expect(routes.find((route) => route.name === 'markets')?.whereUsed).toEqual([
+      'Main navigation',
+      'Home · Explore (home/one)',
+      'Home · Explore (home/two)',
+    ]);
   });
 });

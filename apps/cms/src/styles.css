@@ -851,6 +851,10 @@ button {
   }
 }
 @media (max-width: 850px) {
+  .cms-navigation-custom__item summary,
+  .cms-navigation-usage summary {
+    min-height: 44px;
+  }
   .cms-table--navigation .cms-table__row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;

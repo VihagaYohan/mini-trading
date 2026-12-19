@@ -114,6 +114,7 @@ describe('Content Studio Navigation', () => {
         minimumVersion: '1.1.0',
         whereUsed: ['Home · Learn'],
       },
+      { name: 'watchlist', path: '/watchlist', source: 'system', status: 'published' },
     ];
     vi.spyOn(globalThis, 'fetch').mockImplementation(
       async (url) =>
@@ -130,6 +131,8 @@ describe('Content Studio Navigation', () => {
         .map((header) => header.textContent),
     ).toEqual(['Route', 'Parameters', 'Description', 'Minimum version', 'Where used']);
     expect(within(table).getByText('/markets/:symbol')).toBeTruthy();
+    const legacyRow = within(table).getByRole('row', { name: /\/watchlist/ });
+    expect(within(legacyRow).getAllByText('Unavailable')).toHaveLength(4);
     await user.click(within(table).getByText('+2 more'));
     expect(within(table).getByText('Home · Featured stocks')).toBeTruthy();
     await user.type(screen.getByRole('searchbox', { name: 'Search routes' }), 'Top movers');

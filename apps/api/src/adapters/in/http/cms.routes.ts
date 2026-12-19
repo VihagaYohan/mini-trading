@@ -85,11 +85,7 @@ export function registerCmsMetadataRoutes(
 
   app.get('/cms/navigation', async (request) => {
     await admin(request);
-    const summaries = await pages.list();
-    const records = await Promise.all(summaries.map(({ slug }) => pages.get(slug)));
-    return cmsNavigationResponseSchema.parse(
-      buildNavigationCatalogue(records.flatMap((page) => (page ? [page] : []))),
-    );
+    return cmsNavigationResponseSchema.parse(buildNavigationCatalogue(await pages.listDrafts()));
   });
 
   app.get('/cms/activity', async (request) => {

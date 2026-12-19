@@ -22,6 +22,8 @@ describe('CMS contracts', () => {
       locale: 'en',
     });
     expect(cmsNavigationResponseSchema.parse([])).toEqual([]);
+    const legacyRoute = { name: 'home', path: '/', source: 'system', status: 'published' };
+    expect(cmsNavigationResponseSchema.parse([legacyRoute])).toEqual([legacyRoute]);
     expect(cmsActivityResponseSchema.parse([])).toEqual([]);
     expect(
       cmsSettingsSchema.parse({

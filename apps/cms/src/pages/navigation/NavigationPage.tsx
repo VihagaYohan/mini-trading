@@ -23,15 +23,19 @@ export function NavigationPage({ api }: { api: CmsApi }) {
       </div>
     );
 
-  const versions = [...new Set(navigation.data.map((route) => route.minimumVersion))];
+  const versions = [
+    ...new Set(
+      navigation.data.flatMap((route) => (route.minimumVersion ? [route.minimumVersion] : [])),
+    ),
+  ];
   const query = search.trim().toLowerCase();
   const matching = navigation.data.filter((route) => {
     const text = [
       route.path,
       route.name,
       route.description,
-      ...route.parameters,
-      ...route.whereUsed,
+      ...(route.parameters ?? []),
+      ...(route.whereUsed ?? []),
     ]
       .join(' ')
       .toLowerCase();
@@ -122,9 +126,12 @@ export function NavigationPage({ api }: { api: CmsApi }) {
                 <ChevronDown size={14} aria-hidden="true" />
               </summary>
               <div className="cms-navigation-custom__details">
-                <Text weight="semibold">{route.description}</Text>
+                <Text weight="semibold">{route.description ?? route.name}</Text>
                 <Text variant="caption" tone="muted">
-                  Where used · {route.whereUsed.join(' · ') || 'No references'}
+                  Where used ·{' '}
+                  {route.whereUsed === undefined
+                    ? 'Unavailable'
+                    : route.whereUsed.join(' · ') || 'No references'}
                 </Text>
               </div>
             </details>
@@ -151,13 +158,15 @@ function RouteRow({ route }: { route: CmsNavigationItem }) {
         </Text>
       </span>
       <span role="cell" data-label="Parameters">
-        <Text ltr>{route.parameters.join(', ') || 'None'}</Text>
+        <Text ltr>
+          {route.parameters === undefined ? 'Unavailable' : route.parameters.join(', ') || 'None'}
+        </Text>
       </span>
       <span role="cell" data-label="Description">
-        <Text>{route.description}</Text>
+        <Text>{route.description ?? 'Unavailable'}</Text>
       </span>
       <span role="cell" data-label="Minimum version">
-        <Text ltr>{route.minimumVersion}</Text>
+        <Text ltr>{route.minimumVersion ?? 'Unavailable'}</Text>
       </span>
       <div role="cell" data-label="Where used">
         <RouteUsage references={route.whereUsed} />
@@ -166,7 +175,8 @@ function RouteRow({ route }: { route: CmsNavigationItem }) {
   );
 }
 
-function RouteUsage({ references }: { references: readonly string[] }) {
+function RouteUsage({ references }: { references?: readonly string[] }) {
+  if (!references) return <Text>Unavailable</Text>;
   if (references.length <= 2) return <Text>{references.join(' · ') || '—'}</Text>;
   return (
     <details className="cms-navigation-usage">

@@ -686,6 +686,78 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
       (await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(user) }))
         .statusCode,
     ).toBe(403);
+    expect((await app.inject({ method: 'GET', url: '/cms/navigation' })).statusCode).toBe(401);
+    expect(
+      (await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(user) }))
+        .statusCode,
+    ).toBe(403);
+
+    const custom = await app.inject({
+      method: 'POST',
+      url: '/cms/pages',
+      headers: authorization(admin),
+      payload: {
+        ...firstDraft,
+        slug: 'basics',
+        kind: 'custom',
+        title: { en: 'Basics', ar: 'الأساسيات' },
+      },
+    });
+    expect(custom.statusCode).toBe(201);
+    const updated = await app.inject({
+      method: 'PUT',
+      url: '/cms/pages/home/draft',
+      headers: authorization(admin),
+      payload: {
+        ...firstDraft,
+        sections: [
+          {
+            id: 'learn',
+            widget: 'heroBanner',
+            version: 1,
+            props: { title: { en: 'Learn', ar: 'تعلم' }, ctaLabel: { en: 'Open', ar: 'فتح' } },
+            data: null,
+            actions: {
+              onCtaPress: { type: 'navigate', route: { name: 'page', params: { slug: 'basics' } } },
+            },
+          },
+        ],
+      },
+    });
+    expect(updated.statusCode).toBe(200);
+    const navigation = async () =>
+      (
+        await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(admin) })
+      ).json();
+    expect(await navigation()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: '/page/basics',
+          status: 'draft',
+          whereUsed: ['Home · Learn'],
+        }),
+        expect.objectContaining({ path: '/page/:slug', whereUsed: ['Home · Learn'] }),
+      ]),
+    );
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/cms/pages/basics/publish',
+          headers: authorization(admin),
+          payload: {},
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(await navigation()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: '/page/basics',
+          status: 'published',
+          whereUsed: ['Home · Learn'],
+        }),
+      ]),
+    );
   } finally {
     await app.close();
     await client.end();

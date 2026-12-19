@@ -65,10 +65,14 @@ export const cmsNavigationItemSchema = z.object({
   path: z.string().min(1),
   source: z.enum(['system', 'custom']),
   status: z.enum(['published', 'draft']),
-  parameters: z.array(z.string().min(1)),
-  description: z.string().min(1),
-  minimumVersion: z.string().regex(/^\d+\.\d+\.\d+$/),
-  whereUsed: z.array(z.string().min(1)),
+  // New metadata is optional during an independent CMS/API deployment.
+  parameters: z.array(z.string().min(1)).optional(),
+  description: z.string().min(1).optional(),
+  minimumVersion: z
+    .string()
+    .regex(/^\d+\.\d+\.\d+$/)
+    .optional(),
+  whereUsed: z.array(z.string().min(1)).optional(),
 });
 export type CmsNavigationItem = z.infer<typeof cmsNavigationItemSchema>;
 
