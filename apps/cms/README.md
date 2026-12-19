@@ -26,9 +26,15 @@ The Content Studio currently includes:
 - schema-backed Content, Data, Actions, Layout, and Visibility inspector tabs;
 - English/Arabic translation review with status filtering;
 - shared navigation routes and custom-page links;
-- read-only activity and environment settings screens;
-- loading, error, validation, empty, conflict, and sub-768px desktop guard states.
+- read-only activity history with page, author and action filters;
+- read-only environment settings;
+- responsive loading, error, validation, empty and conflict states.
 
 The editor uses the same `@mini/contracts` widget and page schemas consumed by both clients. The
 metadata screens are read-only in this slice; page content mutations continue to use the existing
 validated draft and immutable release workflow.
+
+Activity shows up to 100 recent release records and current unpublished drafts. Older releases
+identify rollbacks through their stored system-generated notes. New releases record the operation
+explicitly. Apply the API migrations with `pnpm --filter @mini/api db:migrate` before starting the
+updated backend against an existing local database.

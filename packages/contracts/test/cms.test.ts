@@ -22,7 +22,18 @@ describe('CMS contracts', () => {
       locale: 'en',
     });
     expect(cmsNavigationResponseSchema.parse([])).toEqual([]);
+    const legacyRoute = { name: 'home', path: '/', source: 'system', status: 'published' };
+    expect(cmsNavigationResponseSchema.parse([legacyRoute])).toEqual([legacyRoute]);
     expect(cmsActivityResponseSchema.parse([])).toEqual([]);
+    const legacyActivity = {
+      id: 'home:published:1',
+      type: 'published',
+      pageSlug: 'home',
+      actor: null,
+      at: 1,
+      summary: 'Published version 1',
+    };
+    expect(cmsActivityResponseSchema.parse([legacyActivity])).toEqual([legacyActivity]);
     expect(
       cmsSettingsSchema.parse({
         environment: 'development',

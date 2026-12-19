@@ -2,6 +2,8 @@ import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import {
   MAX_WATCHLIST_ITEMS,
+  cmsActivityResponseSchema,
+  cmsTranslationsResponseSchema,
   pageSchema,
   pageVersionsResponseSchema,
   sessionResponseSchema,
@@ -19,7 +21,7 @@ import {
   WatchlistFullError,
 } from '../src/application/errors';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
-import { count } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
@@ -31,6 +33,8 @@ import {
   day,
   stock,
   appUser,
+  cmsPage,
+  cmsPageVersion,
   refreshToken,
   watchlistItem,
 } from '../src/adapters/out/postgres/schema';
@@ -39,6 +43,69 @@ import { seedCmsPages } from '../src/adapters/out/postgres/seed-cms';
 import { SEED_STOCKS } from '../src/adapters/out/seed-stocks';
 import { PriceModel, REFERENCE_DAY } from '../src/domain/price-model';
 import { MINUTE, HOUR, DAY, startOfDay } from '../src/domain/time';
+
+it('preserves legacy drafts, records explicit release operations and orders tied Activity rows consistently', async () => {
+  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const client = postgres(container.getConnectionUri());
+  try {
+    const db = drizzle(client);
+    await migrate(db, { migrationsFolder: './drizzle' });
+    const store = new PostgresPages(db);
+    const actor = crypto.randomUUID();
+    await db.insert(appUser).values({ id: actor, name: 'Editor', email: 'editor@example.test' });
+    const content = {
+      schemaVersion: 1,
+      slug: 'home',
+      kind: 'home' as const,
+      title: { en: 'Home', ar: 'الرئيسية' },
+      sections: [],
+    };
+    const home = await store.create(content, actor, 1);
+    await store.publish('home', 'First release', actor, 2);
+    // Simulate a pre-0005 pending edit whose revision was backfilled to its published version.
+    const legacyDraft = { ...content, title: { en: 'Legacy draft', ar: 'مسودة' } };
+    await db
+      .update(cmsPage)
+      .set({
+        draftContent: legacyDraft,
+        titleEn: legacyDraft.title.en,
+        titleAr: legacyDraft.title.ar,
+        draftUpdatedAt: 2,
+      })
+      .where(eq(cmsPage.id, home.summary.id));
+    expect(await store.listActivity(10)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'draft_saved', pageTitle: 'Legacy draft', version: 1 }),
+      ]),
+    );
+
+    await store.publish('home', 'Rollback to version 1', actor, 3);
+    expect((await store.listActivity(10))[0]).toMatchObject({
+      type: 'published',
+      releaseNote: 'Rollback to version 1',
+      version: 2,
+    });
+    await store.rollback('home', 1, actor, 4);
+    expect((await store.listActivity(10))[0]).toMatchObject({ type: 'rolled_back', version: 3 });
+
+    // Legacy rollback notes remain readable when operation metadata is absent.
+    await db
+      .update(cmsPageVersion)
+      .set({ releaseOperation: null })
+      .where(and(eq(cmsPageVersion.pageId, home.summary.id), eq(cmsPageVersion.version, 3)));
+    expect((await store.listActivity(10))[0]).toMatchObject({ type: 'rolled_back', version: 3 });
+
+    for (const slug of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      await store.create({ ...content, slug, kind: 'custom' }, actor, 5);
+      if (['a', 'c', 'e'].includes(slug)) await store.publish(slug, undefined, actor, 5);
+    }
+    const all = await store.listActivity(20);
+    expect(await store.listActivity(2)).toEqual(all.slice(0, 2));
+  } finally {
+    await client.end();
+    await container.stop();
+  }
+}, 120_000);
 
 it('preserves edited CMS drafts and published history when demo pages are reseeded', async () => {
   const container = await new PostgreSqlContainer('postgres:16-alpine').start();
@@ -475,6 +542,12 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
     const admin = await login('admin');
     const user = await login('user');
     const authorization = (accessToken: string) => ({ authorization: `Bearer ${accessToken}` });
+    const activity = async () =>
+      cmsActivityResponseSchema.parse(
+        (
+          await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(admin) })
+        ).json(),
+      );
     const firstDraft = {
       schemaVersion: 1,
       slug: 'home',
@@ -504,6 +577,17 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
     expect(created.json()).toMatchObject({
       summary: { slug: 'home', publishedVersion: null, draftVersion: 1, lastEditedBy: 'admin' },
     });
+    expect(await activity()).toEqual([
+      expect.objectContaining({
+        type: 'created',
+        pageSlug: 'home',
+        pageTitle: 'Home',
+        version: 1,
+        actor: 'admin@example.org',
+        actorName: 'admin',
+        releaseNote: null,
+      }),
+    ]);
     expect(
       (
         await app.inject({
@@ -550,6 +634,37 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         })
       ).statusCode,
     ).toBe(200);
+    const changedTranslations = cmsTranslationsResponseSchema.parse(
+      (
+        await app.inject({ method: 'GET', url: '/cms/translations', headers: authorization(admin) })
+      ).json(),
+    );
+    expect(changedTranslations.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'page.home.title',
+          pageSlug: 'home',
+          sectionId: null,
+          fieldPath: 'title',
+          en: 'Markets',
+          status: 'changed',
+        }),
+      ]),
+    );
+    expect(await activity()).toEqual([
+      expect.objectContaining({
+        type: 'draft_saved',
+        pageTitle: 'Markets',
+        version: 2,
+        releaseNote: null,
+      }),
+      expect.objectContaining({
+        type: 'published',
+        pageTitle: 'Home',
+        version: 1,
+        releaseNote: null,
+      }),
+    ]);
     expect(
       (
         await app.inject({
@@ -569,6 +684,24 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
         })
       ).json().published.version,
     ).toBe(2);
+
+    const draftTranslations = cmsTranslationsResponseSchema.parse(
+      (
+        await app.inject({ method: 'GET', url: '/cms/translations', headers: authorization(admin) })
+      ).json(),
+    );
+    expect(draftTranslations.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'page.home.title',
+          pageSlug: 'home',
+          sectionId: null,
+          fieldPath: 'title',
+          en: 'Markets',
+          status: 'translated',
+        }),
+      ]),
+    );
 
     const versions = await app.inject({
       method: 'GET',
@@ -593,22 +726,64 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
       (await app.inject({ method: 'GET', url: '/cms/widgets', headers: authorization(admin) }))
         .statusCode,
     ).toBe(200);
-    expect(
+    const translations = cmsTranslationsResponseSchema.parse(
       (
         await app.inject({ method: 'GET', url: '/cms/translations', headers: authorization(admin) })
       ).json(),
-    ).toMatchObject({ locale: 'en' });
+    );
+    expect(translations.locale).toBe('en');
+    expect(translations.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'page.home.title',
+          pageSlug: 'home',
+          sectionId: null,
+          fieldPath: 'title',
+          en: 'Home',
+          status: 'translated',
+        }),
+      ]),
+    );
     expect(
       (
         await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(admin) })
       ).json(),
     ).toEqual(
-      expect.arrayContaining([{ name: 'home', path: '/', source: 'system', status: 'published' }]),
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'home',
+          path: '/',
+          source: 'system',
+          status: 'published',
+          parameters: [],
+          minimumVersion: '1.0.0',
+          whereUsed: ['Main navigation'],
+        }),
+      ]),
     );
-    expect(
-      (await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(admin) }))
-        .statusCode,
-    ).toBe(200);
+    expect(await activity()).toEqual([
+      expect.objectContaining({
+        type: 'rolled_back',
+        pageTitle: 'Home',
+        version: 3,
+        actor: 'admin@example.org',
+        releaseNote: 'Rollback to version 1',
+      }),
+      expect.objectContaining({
+        type: 'published',
+        pageTitle: 'Markets',
+        version: 2,
+        actorName: 'admin',
+        releaseNote: 'Update title',
+      }),
+      expect.objectContaining({
+        type: 'published',
+        pageTitle: 'Home',
+        version: 1,
+        releaseNote: null,
+      }),
+    ]);
+    expect((await app.inject({ method: 'GET', url: '/cms/activity' })).statusCode).toBe(401);
     expect(
       (
         await app.inject({ method: 'GET', url: '/cms/settings', headers: authorization(admin) })
@@ -627,6 +802,78 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
       (await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(user) }))
         .statusCode,
     ).toBe(403);
+    expect((await app.inject({ method: 'GET', url: '/cms/navigation' })).statusCode).toBe(401);
+    expect(
+      (await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(user) }))
+        .statusCode,
+    ).toBe(403);
+
+    const custom = await app.inject({
+      method: 'POST',
+      url: '/cms/pages',
+      headers: authorization(admin),
+      payload: {
+        ...firstDraft,
+        slug: 'basics',
+        kind: 'custom',
+        title: { en: 'Basics', ar: 'الأساسيات' },
+      },
+    });
+    expect(custom.statusCode).toBe(201);
+    const updated = await app.inject({
+      method: 'PUT',
+      url: '/cms/pages/home/draft',
+      headers: authorization(admin),
+      payload: {
+        ...firstDraft,
+        sections: [
+          {
+            id: 'learn',
+            widget: 'heroBanner',
+            version: 1,
+            props: { title: { en: 'Learn', ar: 'تعلم' }, ctaLabel: { en: 'Open', ar: 'فتح' } },
+            data: null,
+            actions: {
+              onCtaPress: { type: 'navigate', route: { name: 'page', params: { slug: 'basics' } } },
+            },
+          },
+        ],
+      },
+    });
+    expect(updated.statusCode).toBe(200);
+    const navigation = async () =>
+      (
+        await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(admin) })
+      ).json();
+    expect(await navigation()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: '/page/basics',
+          status: 'draft',
+          whereUsed: ['Home · Learn'],
+        }),
+        expect.objectContaining({ path: '/page/:slug', whereUsed: ['Home · Learn'] }),
+      ]),
+    );
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/cms/pages/basics/publish',
+          headers: authorization(admin),
+          payload: {},
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(await navigation()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: '/page/basics',
+          status: 'published',
+          whereUsed: ['Home · Learn'],
+        }),
+      ]),
+    );
   } finally {
     await app.close();
     await client.end();

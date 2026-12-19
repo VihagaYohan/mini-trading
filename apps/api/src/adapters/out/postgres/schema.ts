@@ -126,6 +126,7 @@ export const cmsPageVersion = pgTable(
     content: jsonb().notNull(),
     status: text({ enum: ['published', 'archived'] }).notNull(),
     note: text(),
+    releaseOperation: text('release_operation', { enum: ['publish', 'rollback'] }),
     publishedBy: uuid('published_by')
       .notNull()
       .references(() => appUser.id),
@@ -134,5 +135,7 @@ export const cmsPageVersion = pgTable(
   (t) => [
     primaryKey({ columns: [t.pageId, t.version] }),
     index('page_version_page_status').on(t.pageId, t.status),
+    index('page_version_activity_order').on(t.publishedAt.desc(), t.version.desc(), t.pageId),
+    check('page_version_release_operation', sql`${t.releaseOperation} IN ('publish', 'rollback')`),
   ],
 );

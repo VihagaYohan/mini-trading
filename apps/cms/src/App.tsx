@@ -1,4 +1,4 @@
-import { ApiError, useSession } from '@mini/core/auth';
+import { useSession } from '@mini/core/auth';
 import {
   ChevronDown,
   CircleHelp,
@@ -17,7 +17,6 @@ import {
   Badge,
   Button,
   Card,
-  EmptyState,
   ErrorState,
   GoogleSignInButton,
   Icon,
@@ -25,7 +24,7 @@ import {
   Stack,
   Text,
 } from '@sarwa/ui';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   createContext,
   useCallback,
@@ -41,6 +40,10 @@ import { createCmsAuth, loadGoogleIdentity } from '@/auth';
 import { cmsConfig } from '@/config';
 import { PageEditorPage } from '@/pages/page-editor';
 import { PageListPage } from '@/pages/page-list';
+import { TranslationsPage } from '@/pages/translations';
+import { NavigationPage } from '@/pages/navigation';
+import { ActivityPage } from '@/pages/activity';
+import { SettingsPage } from '@/pages/settings';
 
 const queryClient = new QueryClient();
 const auth = createCmsAuth();
@@ -443,10 +446,21 @@ function CmsWorkspace({
               ) : (
                 <PageListPage api={api} onOpen={setSelectedSlug} onSignOut={signOut} />
               ))}
-            {screen === 'translations' && <TranslationsScreen />}
-            {screen === 'navigation' && <NavigationScreen />}
-            {screen === 'activity' && <ActivityScreen />}
-            {screen === 'settings' && <SettingsScreen />}
+            {screen === 'translations' && (
+              <TranslationsPage
+                api={api}
+                onOpenPage={(slug) => {
+                  setScreen('pages');
+                  setSelectedSlug(slug);
+                  closeNavigation();
+                }}
+                onOpenActivity={() => navigate('activity')}
+                onOpenPages={() => navigate('pages')}
+              />
+            )}
+            {screen === 'navigation' && <NavigationPage api={api} />}
+            {screen === 'activity' && <ActivityPage api={api} />}
+            {screen === 'settings' && <SettingsPage api={api} onSignOut={signOut} />}
           </main>
         </div>
       </div>
@@ -476,261 +490,5 @@ function NavButton({
       <Glyph size={20} aria-hidden="true" />
       <span>{label}</span>
     </button>
-  );
-}
-
-function TranslationsScreen() {
-  const { api } = useCms();
-  const translations = useQuery({ queryKey: ['cms-translations'], queryFn: api.translations });
-  const [filter, setFilter] = useState<'all' | 'translated' | 'missing' | 'changed'>('all');
-  if (translations.isPending) return <PageLoading />;
-  if (translations.error)
-    return <CmsError error={translations.error} retry={() => void translations.refetch()} />;
-  const entries = translations.data.entries.filter(
-    (entry) => filter === 'all' || entry.status === filter,
-  );
-  return (
-    <div className="cms-page-frame">
-      <div className="cms-heading">
-        <Stack gap={8}>
-          <Text variant="titleLg" heading={2}>
-            Translations
-          </Text>
-          <Text tone="secondary">Review English and Arabic content before a page release.</Text>
-        </Stack>
-        <Badge label={`${entries.length} entries`} tone="neutral" />
-      </div>
-      <Card padding={0}>
-        <div className="cms-toolbar">
-          <Text variant="caption" tone="muted">
-            Translation catalogue · {translations.data.locale.toUpperCase()}
-          </Text>
-          <select
-            className="cms-select cms-select--compact"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value as typeof filter)}
-          >
-            <option value="all">All statuses</option>
-            <option value="translated">Translated</option>
-            <option value="missing">Missing Arabic</option>
-            <option value="changed">Changed</option>
-          </select>
-        </div>
-        {entries.length ? (
-          <div className="cms-table cms-table--translations" role="table" aria-label="Translations">
-            <div className="cms-table__row cms-table__row--header" role="row">
-              <span>Key</span>
-              <span>English</span>
-              <span>العربية</span>
-              <span>Status</span>
-            </div>
-            {entries.map((entry) => (
-              <div className="cms-table__row" role="row" key={entry.key}>
-                <span>
-                  <Text weight="semibold">{entry.key}</Text>
-                  <Text variant="caption" tone="muted">
-                    {entry.namespace}
-                  </Text>
-                </span>
-                <Text>{entry.en}</Text>
-                <span dir="rtl">
-                  <Text>{entry.ar}</Text>
-                </span>
-                <Badge
-                  label={entry.status}
-                  tone={entry.status === 'translated' ? 'success' : 'warning'}
-                />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon="language"
-            title="No translations match"
-            body="Try another status filter."
-          />
-        )}
-      </Card>
-    </div>
-  );
-}
-
-function NavigationScreen() {
-  const { api } = useCms();
-  const navigation = useQuery({ queryKey: ['cms-navigation'], queryFn: api.navigation });
-  if (navigation.isPending) return <PageLoading />;
-  if (navigation.error)
-    return <CmsError error={navigation.error} retry={() => void navigation.refetch()} />;
-  return (
-    <div className="cms-page-frame">
-      <Stack gap={8}>
-        <Text variant="titleLg" heading={2}>
-          Navigation
-        </Text>
-        <Text tone="secondary">
-          Routes available to widget actions across the web and mobile clients.
-        </Text>
-      </Stack>
-      <Card padding={0}>
-        <div className="cms-route-list">
-          {navigation.data.map((route) => (
-            <div className="cms-route-row" key={`${route.source}:${route.path}`}>
-              <Text weight="semibold">{route.name}</Text>
-              <Text variant="caption" tone="muted" ltr>
-                {route.path}
-              </Text>
-              <Badge
-                label={route.source === 'custom' ? 'Custom page' : 'Shared route'}
-                tone={route.source === 'custom' ? 'info' : 'neutral'}
-              />
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
-  );
-}
-
-function ActivityScreen() {
-  const { api } = useCms();
-  const activity = useQuery({ queryKey: ['cms-activity'], queryFn: api.activity });
-  if (activity.isPending) return <PageLoading />;
-  if (activity.error)
-    return <CmsError error={activity.error} retry={() => void activity.refetch()} />;
-  return (
-    <div className="cms-page-frame">
-      <div className="cms-heading">
-        <Stack gap={8}>
-          <Text variant="titleLg" heading={2}>
-            Activity
-          </Text>
-          <Text tone="secondary">Read-only release and draft history for Content Studio.</Text>
-        </Stack>
-        <Badge label="Read only" tone="neutral" />
-      </div>
-      <Card padding={0}>
-        {activity.data.length ? (
-          activity.data.map((event) => (
-            <div className="cms-activity-row" key={event.id}>
-              <div className="cms-activity-row__icon">
-                <Icon name={event.type === 'published' ? 'check' : 'clock'} size="sm" />
-              </div>
-              <Stack gap={4}>
-                <Text weight="semibold">{event.summary}</Text>
-                <Text variant="caption" tone="muted">
-                  {event.pageSlug} · {new Date(event.at).toLocaleString()}
-                </Text>
-              </Stack>
-              <Badge
-                label={event.type.replace('_', ' ')}
-                tone={event.type === 'published' ? 'success' : 'neutral'}
-              />
-            </div>
-          ))
-        ) : (
-          <EmptyState
-            icon="clock"
-            title="No activity yet"
-            body="Page changes will appear here after the first edit."
-          />
-        )}
-      </Card>
-    </div>
-  );
-}
-
-function SettingsScreen() {
-  const { api } = useCms();
-  const settings = useQuery({ queryKey: ['cms-settings'], queryFn: api.settings });
-  if (settings.isPending) return <PageLoading />;
-  if (settings.error)
-    return <CmsError error={settings.error} retry={() => void settings.refetch()} />;
-  return (
-    <div className="cms-page-frame">
-      <div className="cms-heading">
-        <Stack gap={8}>
-          <Text variant="titleLg" heading={2}>
-            Settings
-          </Text>
-          <Text tone="secondary">Read-only environment configuration for this CMS instance.</Text>
-        </Stack>
-        <Badge label="Read only" tone="neutral" />
-      </div>
-      <div className="cms-settings-grid">
-        <Card padding={24}>
-          <Stack gap={16}>
-            <Text variant="titleMd" heading={3}>
-              Admin allowlist
-            </Text>
-            {settings.data.adminEmails.map((email) => (
-              <Text key={email} ltr>
-                {email}
-              </Text>
-            ))}
-          </Stack>
-        </Card>
-        <Card padding={24}>
-          <Stack gap={16}>
-            <Text variant="titleMd" heading={3}>
-              Allowed domains
-            </Text>
-            {settings.data.allowedExternalDomains.map((domain) => (
-              <Text key={domain} ltr>
-                {domain}
-              </Text>
-            ))}
-          </Stack>
-        </Card>
-        <Card padding={24}>
-          <Stack gap={16}>
-            <Text variant="titleMd" heading={3}>
-              Connected services
-            </Text>
-            {settings.data.connectedServices.map((service) => (
-              <div className="cms-setting-row" key={service.name}>
-                <Text>{service.name}</Text>
-                <Badge
-                  label={service.status.replace('_', ' ')}
-                  tone={service.status === 'configured' ? 'success' : 'warning'}
-                />
-              </div>
-            ))}
-          </Stack>
-        </Card>
-      </div>
-    </div>
-  );
-}
-function PageLoading() {
-  return (
-    <div className="cms-page-frame">
-      <Stack gap={16}>
-        <Skeleton width="35%" height={32} />
-        <Skeleton height={60} />
-        <Skeleton height={260} />
-      </Stack>
-    </div>
-  );
-}
-function CmsError({ error, retry }: { error: unknown; retry: () => void }) {
-  const denied = error instanceof ApiError && error.status === 403;
-  return (
-    <div className="cms-page-frame">
-      <ErrorState
-        layout="page"
-        title={denied ? "You don't have access" : 'Could not load CMS data'}
-        body={
-          denied
-            ? 'Your Google account is not on the CMS admin allowlist.'
-            : error instanceof Error
-              ? error.message
-              : 'Try again in a moment.'
-        }
-        action={{ label: 'Retry', onPress: retry }}
-        secondaryAction={
-          denied ? { label: 'Sign out', onPress: () => void auth.signOut() } : undefined
-        }
-      />
-    </div>
   );
 }

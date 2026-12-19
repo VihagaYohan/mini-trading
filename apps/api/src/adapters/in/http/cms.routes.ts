@@ -1,6 +1,6 @@
 import {
+  CMS_CONNECTED_SERVICES,
   CMS_WIDGETS,
-  ROUTE_PATHS,
   cmsActivityResponseSchema,
   cmsNavigationResponseSchema,
   cmsPreviewResponseSchema,
@@ -14,6 +14,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Clock } from '../../../application/ports/clock';
 import type { AdminSessionVerifier } from '../../../application/ports/watchlist';
 import type { Pages } from '../../../application/pages';
+import { buildNavigationCatalogue } from './cms-navigation';
 import type { Config } from '../../../config';
 import {
   ForbiddenError,
@@ -61,36 +62,23 @@ export function registerCmsMetadataRoutes(
     for (const summary of summaries) {
       const page = await pages.get(summary.slug);
       if (!page) continue;
-      entries.push({
-        key: `page.${summary.slug}.title`,
-        namespace: `page.${summary.slug}`,
-        en: page.draft.title.en,
-        ar: page.draft.title.ar,
-        status: 'translated' as const,
-        updatedAt: summary.draftUpdatedAt,
-        updatedBy: null,
-      });
-      for (const section of page.draft.sections) {
-        const rawSection =
-          typeof section === 'object' && section !== null
-            ? (section as { id?: unknown; props?: unknown })
-            : {};
-        const props =
-          typeof rawSection.props === 'object' && rawSection.props !== null
-            ? (rawSection.props as Record<string, unknown>)
-            : {};
-        for (const [name, value] of Object.entries(props)) {
-          if (!isLocalizedText(value)) continue;
-          entries.push({
-            key: `page.${summary.slug}.${String(rawSection.id ?? 'section')}.${name}`,
-            namespace: `page.${summary.slug}`,
-            en: value.en,
-            ar: value.ar,
-            status: 'translated' as const,
-            updatedAt: summary.draftUpdatedAt,
-            updatedBy: null,
-          });
-        }
+      const publishedFields = new Map(
+        collectLocalizedFields(page.published).map((field) => [field.identity, field.value]),
+      );
+      for (const field of collectLocalizedFields(page.draft)) {
+        const published = publishedFields.get(field.identity);
+        entries.push({
+          key: `page.${summary.slug}.${field.sectionId ? `${field.sectionId}.` : ''}${field.path}`,
+          namespace: `page.${summary.slug}`,
+          pageSlug: summary.slug,
+          sectionId: field.sectionId,
+          fieldPath: field.path,
+          en: field.value.en,
+          ar: field.value.ar,
+          status: translationStatus(field.value, published),
+          updatedAt: summary.draftUpdatedAt,
+          updatedBy: null,
+        });
       }
     }
     return cmsTranslationsResponseSchema.parse({ entries, locale: 'en' });
@@ -98,69 +86,30 @@ export function registerCmsMetadataRoutes(
 
   app.get('/cms/navigation', async (request) => {
     await admin(request);
-    const summaries = await pages.list();
-    const system = Object.entries(ROUTE_PATHS).map(([name, path]) => ({
-      name,
-      path,
-      source: 'system' as const,
-      status: 'published' as const,
-    }));
-    const custom = summaries
-      .filter(({ kind }) => kind === 'custom')
-      .map(({ slug, publishedVersion }) => ({
-        name: slug,
-        path: `/page/${slug}`,
-        source: 'custom' as const,
-        status: publishedVersion ? ('published' as const) : ('draft' as const),
-      }));
-    return cmsNavigationResponseSchema.parse([...system, ...custom]);
+    return cmsNavigationResponseSchema.parse(buildNavigationCatalogue(await pages.listDrafts()));
   });
 
   app.get('/cms/activity', async (request) => {
     await admin(request);
-    const summaries = await pages.list();
-    const activity = [];
-    for (const summary of summaries) {
-      const page = await pages.get(summary.slug);
-      if (!page) continue;
-      activity.push({
-        id: `${summary.slug}:draft:${summary.draftUpdatedAt}`,
-        type: 'draft_saved' as const,
-        pageSlug: summary.slug,
-        actor: null,
-        at: summary.draftUpdatedAt,
-        summary: `Draft saved for ${summary.title.en}`,
-      });
-      for (const version of page.versions) {
-        activity.push({
-          id: `${summary.slug}:published:${version.version}`,
-          type: version.note?.startsWith('Rollback')
-            ? ('rolled_back' as const)
-            : ('published' as const),
-          pageSlug: summary.slug,
-          actor: null,
-          at: version.publishedAt,
-          summary: version.note ?? `Published version ${version.version}`,
-        });
-      }
-    }
-    return cmsActivityResponseSchema.parse(activity.sort((a, b) => b.at - a.at).slice(0, 100));
+    return cmsActivityResponseSchema.parse(await pages.listActivity());
   });
 
   app.get('/cms/settings', async (request) => {
     await admin(request);
+    const destinations: Record<(typeof CMS_CONNECTED_SERVICES)[number], string | undefined> = {
+      PostHog: config.CMS_POSTHOG_URL,
+      'Web preview': config.CMS_WEB_PREVIEW_URL,
+      'Mobile preview': config.CMS_MOBILE_PREVIEW_URL,
+    };
     return cmsSettingsSchema.parse({
       environment: config.NODE_ENV,
       adminEmails,
       allowedExternalDomains: config.ALLOWED_EXTERNAL_DOMAINS,
-      connectedServices: [
-        {
-          name: 'Google OAuth',
-          status: config.GOOGLE_CLIENT_IDS ? 'configured' : 'not_configured',
-          href: null,
-        },
-        { name: 'Preview builds', status: 'configured', href: null },
-      ],
+      connectedServices: CMS_CONNECTED_SERVICES.map((name) => ({
+        name,
+        status: destinations[name] ? 'configured' : 'not_configured',
+        href: destinations[name] ?? null,
+      })),
     });
   });
 
@@ -184,7 +133,67 @@ export function registerCmsMetadataRoutes(
   });
 }
 
-function isLocalizedText(value: unknown): value is { en: string; ar: string } {
+type LocalizedTextValue = { en: string; ar: string };
+type LocalizedField = {
+  sectionId: string | null;
+  path: string;
+  identity: string;
+  value: LocalizedTextValue;
+};
+
+function collectLocalizedFields(content: unknown): LocalizedField[] {
+  if (!content || typeof content !== 'object') return [];
+  const record = content as Record<string, unknown>;
+  const fields: LocalizedField[] = [
+    ...(isLocalizedText(record.title)
+      ? [
+          {
+            sectionId: null,
+            path: 'title',
+            identity: 'page:title',
+            value: record.title,
+          },
+        ]
+      : []),
+  ];
+  const sections = Array.isArray(record.sections) ? record.sections : [];
+  for (const section of sections) {
+    if (!section || typeof section !== 'object') continue;
+    const sectionRecord = section as Record<string, unknown>;
+    const sectionId = typeof sectionRecord.id === 'string' ? sectionRecord.id : 'section';
+    collectNestedLocalizedFields(sectionRecord.props, []).forEach(({ path, value }) => {
+      fields.push({
+        sectionId,
+        path: path.join('.'),
+        identity: `${sectionId}:${path.join('.')}`,
+        value,
+      });
+    });
+  }
+  return fields;
+}
+
+function collectNestedLocalizedFields(
+  value: unknown,
+  path: string[],
+): { path: string[]; value: LocalizedTextValue }[] {
+  if (isLocalizedText(value)) return [{ path, value }];
+  if (!value || typeof value !== 'object') return [];
+  return Object.entries(value).flatMap(([key, nested]) =>
+    collectNestedLocalizedFields(nested, [...path, key]),
+  );
+}
+
+function translationStatus(
+  draft: LocalizedTextValue,
+  published: LocalizedTextValue | undefined,
+): 'translated' | 'missing' | 'changed' {
+  if (!draft.en.trim() || !draft.ar.trim()) return 'missing';
+  if (!published || draft.en !== published.en || draft.ar !== published.ar) return 'changed';
+  return 'translated';
+}
+
+function isLocalizedText(value: unknown): value is LocalizedTextValue {
   return (
     typeof value === 'object' &&
     value !== null &&
