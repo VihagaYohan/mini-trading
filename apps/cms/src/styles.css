@@ -574,8 +574,13 @@ button {
   flex: 1;
 }
 .cms-table--translations .cms-table__row {
-  grid-template-columns: minmax(220px, 1.2fr) minmax(180px, 1fr) minmax(180px, 1fr) 140px;
+  grid-template-columns:
+    minmax(220px, 1.35fr) minmax(180px, 1fr) minmax(180px, 1fr)
+    140px 130px 56px;
 }
+.cms-translations-actions,
+.cms-translations-filters,
+.cms-translation-actions,
 .cms-table--translations .cms-table__row > span:first-child,
 .cms-activity-row,
 .cms-setting-row {
@@ -583,9 +588,109 @@ button {
   align-items: center;
   gap: 12px;
 }
-.cms-table--translations .cms-table__row > span:first-child {
+.cms-translations-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.cms-translations-toolbar {
+  align-items: center;
+  padding-block: 0;
+}
+.cms-translations-toolbar > div:first-child {
+  width: min(360px, 100%);
+}
+.cms-translations-filters {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.cms-translations-filter {
+  position: relative;
+  display: flex;
+  min-width: 150px;
+  height: 42px;
+  align-items: center;
+  color: var(--mt-color-text-secondary);
+}
+.cms-translations-filter svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  pointer-events: none;
+}
+.cms-translations-filter select {
+  width: 100%;
+  min-height: 42px;
+  appearance: none;
+  border: 1px solid var(--mt-color-border-strong);
+  border-radius: 8px;
+  background: var(--mt-color-bg-surface);
+  color: inherit;
+  padding-inline: 38px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cms-translations-filter-toggle {
+  min-height: 42px;
+  border: 1px solid var(--mt-color-border-strong);
+  border-radius: 8px;
+  background: var(--mt-color-bg-surface);
+  color: var(--mt-color-text-secondary);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cms-translations-filter-toggle:hover,
+.cms-translations-filter-toggle:focus-visible,
+.cms-translations-filter-toggle--active {
+  border-color: var(--mt-color-brand-primary);
+  background: var(--cms-color-table-header);
+  color: var(--mt-color-brand-primary);
+}
+.cms-translations-table-card {
+  overflow: hidden;
+  border-radius: 14px;
+}
+.cms-translations-table-card > div {
+  border: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.cms-translations-table-scroll {
+  overflow-x: auto;
+}
+.cms-table--translations .cms-table__row > span {
+  padding-inline: 0 12px;
+  overflow-wrap: anywhere;
+}
+.cms-table--translations .cms-table__row > span:last-child {
+  padding-inline-end: 0;
+}
+.cms-translation-key {
   flex-direction: column;
   align-items: flex-start;
+}
+.cms-translation-value {
+  overflow-wrap: anywhere;
+}
+.cms-translation-actions {
+  justify-content: flex-end;
+}
+.cms-translation-action {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mt-color-text-secondary);
+  cursor: pointer;
+}
+.cms-translation-action:hover,
+.cms-translation-action:focus-visible {
+  background: var(--mt-color-border-subtle);
+  color: var(--mt-color-brand-primary);
 }
 .cms-activity-row {
   min-height: 72px;
@@ -711,10 +816,10 @@ button {
     margin-inline-end: 0;
   }
   .cms-table--translations {
-    overflow-x: auto;
+    overflow: visible;
   }
   .cms-table--translations .cms-table__row {
-    min-width: 740px;
+    min-width: 880px;
   }
 }
 @media (max-width: 760px) {
@@ -736,9 +841,26 @@ button {
   .cms-pages .cms-heading > button {
     width: 100%;
   }
+  .cms-translations-actions {
+    justify-content: flex-start;
+  }
+  .cms-translations-actions > * {
+    flex: 1 1 180px;
+  }
   .cms-toolbar {
     align-items: stretch;
     flex-direction: column;
+  }
+  .cms-translations-toolbar > div:first-child {
+    width: 100%;
+  }
+  .cms-translations-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+  .cms-translations-filter {
+    min-width: 0;
   }
   .cms-pages-toolbar > div:first-child {
     width: 100%;

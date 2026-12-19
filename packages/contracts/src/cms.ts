@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { localeSchema, timeSchema } from './primitives';
+import { localeSchema, slugSchema, timeSchema } from './primitives';
 import { pageContentSchema } from './page';
 import { widgetSchemas, type WidgetName } from './widgets';
 
@@ -16,6 +16,10 @@ export const cmsWidgetRegistryResponseSchema = z.array(cmsWidgetDefinitionSchema
 export const cmsTranslationEntrySchema = z.object({
   key: z.string().min(1),
   namespace: z.string().min(1),
+  /** Stable link back to the page editor; the catalogue is intentionally read-only. */
+  pageSlug: slugSchema,
+  sectionId: z.string().min(1).nullable(),
+  fieldPath: z.string().min(1),
   en: z.string(),
   ar: z.string(),
   status: z.enum(['translated', 'missing', 'changed']),
