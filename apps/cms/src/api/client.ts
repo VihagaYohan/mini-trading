@@ -19,6 +19,7 @@ import {
   type PageContent,
   type PageSummary,
   type PageVersion,
+  type PageRevision,
 } from '@mini/contracts';
 import { ApiError, type AuthClient } from '@mini/core/auth';
 import { cmsConfig } from '@/config';
@@ -28,10 +29,10 @@ export interface CmsApi {
   listPages(): Promise<readonly PageSummary[]>;
   getPage(slug: string): Promise<CmsPage>;
   createPage(content: PageContent): Promise<CmsPage>;
-  saveDraft(slug: string, content: PageContent): Promise<CmsPage>;
-  publish(slug: string, note?: string): Promise<CmsPage>;
+  saveDraft(slug: string, content: PageContent, expectedRevision?: PageRevision): Promise<CmsPage>;
+  publish(slug: string, note?: string, expectedRevision?: PageRevision): Promise<CmsPage>;
   versions(slug: string): Promise<readonly PageVersion[]>;
-  rollback(slug: string, version: number): Promise<CmsPage>;
+  rollback(slug: string, version: number, expectedRevision?: PageRevision): Promise<CmsPage>;
   preview(slug: string, source?: 'draft' | 'published'): Promise<CmsPreviewResponse>;
   widgets(): Promise<readonly CmsWidgetDefinition[]>;
   translations(): Promise<{ entries: readonly CmsTranslationEntry[]; locale: 'en' | 'ar' }>;
@@ -49,7 +50,11 @@ export function createCmsApi(
   async function request<T>(
     path: string,
     schema: ResponseSchema<T>,
-    options: { method?: 'GET' | 'POST' | 'PUT'; body?: unknown } = {},
+    options: {
+      method?: 'GET' | 'POST' | 'PUT';
+      body?: unknown;
+      expectedRevision?: PageRevision;
+    } = {},
   ): Promise<T> {
     if (!baseUrl) throw new ApiError('network');
     const response = await auth.authorized((accessToken) =>
@@ -58,6 +63,11 @@ export function createCmsApi(
         headers: {
           authorization: `Bearer ${accessToken}`,
           ...(options.body === undefined ? {} : { 'content-type': 'application/json' }),
+          ...(options.expectedRevision === undefined
+            ? {}
+            : {
+                'if-match': `"${options.expectedRevision.draftVersion}:${options.expectedRevision.publishedVersion ?? 0}"`,
+              }),
         },
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
       }),
@@ -77,22 +87,25 @@ export function createCmsApi(
     getPage: (slug) => request(`/cms/pages/${encodeURIComponent(slug)}`, cmsPageSchema),
     createPage: (content) =>
       request('/cms/pages', cmsPageSchema, { method: 'POST', body: content }),
-    saveDraft: (slug, content) =>
+    saveDraft: (slug, content, expectedRevision) =>
       request(`/cms/pages/${encodeURIComponent(slug)}/draft`, cmsPageSchema, {
         method: 'PUT',
         body: content,
+        expectedRevision,
       }),
-    publish: (slug, note) =>
+    publish: (slug, note, expectedRevision) =>
       request(`/cms/pages/${encodeURIComponent(slug)}/publish`, cmsPageSchema, {
         method: 'POST',
         body: note ? { note } : {},
+        expectedRevision,
       }),
     versions: (slug) =>
       request(`/cms/pages/${encodeURIComponent(slug)}/versions`, pageVersionsResponseSchema),
-    rollback: (slug, version) =>
+    rollback: (slug, version, expectedRevision) =>
       request(`/cms/pages/${encodeURIComponent(slug)}/rollback`, cmsPageSchema, {
         method: 'POST',
         body: { version },
+        expectedRevision,
       }),
     preview: (slug, source = 'draft') =>
       request(

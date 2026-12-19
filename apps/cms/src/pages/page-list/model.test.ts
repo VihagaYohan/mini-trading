@@ -6,7 +6,7 @@ import {
   pageUsageLabel,
   pageVersion,
   sortPagesForStudio,
-} from './pages';
+} from './model';
 
 const page = (overrides: Partial<PageSummary> = {}): PageSummary => ({
   id: '00000000-0000-4000-8000-000000000001',

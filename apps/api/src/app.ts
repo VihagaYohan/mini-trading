@@ -82,7 +82,7 @@ export async function buildApp(
       () => randomBytes(32).toString('base64url'),
     );
     const watchlist = new Watchlist(new PostgresWatchlist(db), clock, MAX_WATCHLIST_ITEMS);
-    const pages = new Pages(new PostgresPages(db));
+    const pages = new Pages(new PostgresPages(db, config.ALLOWED_EXTERNAL_DOMAINS));
     await app.register(async (scope) => {
       registerDeadline(scope, ACCOUNT_DEADLINE_MS);
       if (config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED) {

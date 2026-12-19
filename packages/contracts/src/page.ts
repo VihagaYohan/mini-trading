@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ROUTE_SYMBOL } from './data-source';
 import { LOCALES, slugSchema, timeSchema } from './primitives';
+import { linksOf } from './rich-text';
 import { type Section, localizedTextSchema, sectionSchema, widgetSchemas } from './widgets';
 
 /** Version of the page shape itself. Widgets have their own `version`. */
@@ -101,6 +102,45 @@ const looseContentSchema = z
   });
 export type PageContent = z.infer<typeof looseContentSchema>;
 
+/** Release checks that depend on server configuration and the current set of published pages. */
+export function pageReleaseIssues(
+  content: PageContent,
+  allowedDomains: readonly string[],
+  publishedSlugs: readonly string[],
+) {
+  const issues: { path: Path; message: string }[] = [];
+  const domains = new Set(allowedDomains.map((domain) => domain.toLowerCase()));
+  const slugs = new Set(publishedSlugs);
+  if (content.kind === 'custom') slugs.add(content.slug);
+  function checkUrl(url: string, path: Path) {
+    // The HTTPS schema rejects credentials and backslashes. Match only a literal DNS name,
+    // optionally followed by a port, so encoded or ambiguous host names fail closed.
+    const host = /^https:\/\/([a-z0-9.-]+)(?::\d+)?(?:[/?#]|$)/i.exec(url)?.[1]?.toLowerCase();
+    if (!host || !domains.has(host))
+      issues.push({ path, message: 'External URL domain is not allowed' });
+  }
+  content.sections.forEach((section, index) => {
+    for (const [event, action] of Object.entries(section.actions)) {
+      if (action?.type === 'openUrl') checkUrl(action.url, ['sections', index, 'actions', event]);
+      if (
+        action?.type === 'navigate' &&
+        action.route.name === 'page' &&
+        !slugs.has(action.route.params.slug)
+      )
+        issues.push({
+          path: ['sections', index, 'actions', event],
+          message: `Target page ${action.route.params.slug} is not published`,
+        });
+    }
+    if (section.widget === 'richText')
+      for (const locale of LOCALES) {
+        for (const url of linksOf(section.props.markdown[locale]))
+          checkUrl(url, ['sections', index, 'props', 'markdown', locale]);
+      }
+  });
+  return issues;
+}
+
 /** A published page as it crosses the API boundary. The content was already checked on publish. */
 export const pageSchema = z.object({
   ...contentFields,
@@ -162,6 +202,20 @@ export const pageSummariesResponseSchema = z.array(pageSummarySchema);
 export const pageVersionsResponseSchema = z.array(pageVersionSchema);
 
 export const pageSlugParamsSchema = z.object({ slug: slugSchema });
+export type PageRevision = { draftVersion: number; publishedVersion: number | null };
+
+/** Both versions are needed: publishing the saved draft can leave its draft revision unchanged. */
+export const draftRevisionHeaderSchema = z
+  .string()
+  .regex(/^"[1-9]\d*:(?:0|[1-9]\d*)"$/)
+  .transform((value) => {
+    const [draftVersion, publishedVersion] = value.slice(1, -1).split(':').map(Number);
+    return { draftVersion, publishedVersion: publishedVersion || null };
+  })
+  .pipe(
+    z.object({ draftVersion: z.int().positive(), publishedVersion: z.int().positive().nullable() }),
+  )
+  .optional();
 export const createPageRequestSchema = pageContentSchema;
 export const saveDraftRequestSchema = pageContentSchema;
 export const publishPageRequestSchema = z
