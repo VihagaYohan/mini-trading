@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "rtl": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles.css",
+    "baseColor": "neutral",
+    "cssVariables": false,
+    "prefix": "ui"
+  },
+  "aliases": {
+    "components": "@sarwa/ui",
+    "utils": "@sarwa/ui/internal/shadcn",
+    "ui": "@sarwa/ui/internal/shadcn",
+    "lib": "@sarwa/ui/internal",
+    "hooks": "@sarwa/ui/internal"
+  },
+  "iconLibrary": "lucide"
+}

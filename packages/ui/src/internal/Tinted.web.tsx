@@ -1,4 +1,4 @@
-import { cx } from './cx';
+import { cn } from './shadcn';
 import type { TintedProps } from './Tinted.types';
 
 const BACKGROUND: Record<TintedProps['tone'], string> = {
@@ -11,7 +11,7 @@ const BACKGROUND: Record<TintedProps['tone'], string> = {
 
 /** A soft background in the colour of a status. */
 export const Tinted = ({ tone, children, testID }: TintedProps) => (
-  <div data-testid={testID} className={cx('ui:rounded-md', BACKGROUND[tone])}>
+  <div data-testid={testID} className={cn('ui:rounded-md', BACKGROUND[tone])}>
     {children}
   </div>
 );

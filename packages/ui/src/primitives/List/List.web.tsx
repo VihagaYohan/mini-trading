@@ -1,5 +1,5 @@
 import { Children } from 'react';
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { Press } from '../../internal/Press';
 import { Text } from '../Text';
 import type { ListItemProps, ListProps } from './List.types';
@@ -37,7 +37,7 @@ export function ListItem({
     <>
       {leading}
       <span
-        className={cx(
+        className={cn(
           'ui:flex ui:flex-1 ui:flex-col',
           // Room for a symbol, whatever else is in the row.
           size === 'lg' ? 'ui:min-w-16' : 'ui:min-w-0',
@@ -59,7 +59,7 @@ export function ListItem({
       {meta}
     </>
   );
-  const row = cx(
+  const row = cn(
     size === 'lg' ? 'ui:min-h-20 ui:ps-3' : 'ui:min-h-14 ui:ps-4',
     size === 'md' ? 'ui:pe-4' : action ? 'ui:pe-1' : 'ui:pe-3',
     'ui:box-border ui:flex ui:w-full ui:min-w-0 ui:flex-1 ui:items-center ui:py-2',
@@ -70,7 +70,7 @@ export function ListItem({
   return (
     <div
       data-testid={testID}
-      className={cx('ui:flex ui:items-center', selected && 'ui:bg-price-flash-up/50')}
+      className={cn('ui:flex ui:items-center', selected && 'ui:bg-price-flash-up/50')}
     >
       {onPress || href !== undefined ? (
         <Press
@@ -81,7 +81,7 @@ export function ListItem({
           current={selected}
           ring="inside"
           label={accessibilityLabel}
-          className={cx(
+          className={cn(
             row,
             'ui:border-0 ui:bg-transparent',
             !disabled &&
@@ -96,7 +96,7 @@ export function ListItem({
         <div className={row}>{content}</div>
       )}
       {action && (
-        <span className={cx('ui:flex ui:shrink-0', size === 'lg' ? 'ui:pe-3' : 'ui:pe-2')}>
+        <span className={cn('ui:flex ui:shrink-0', size === 'lg' ? 'ui:pe-3' : 'ui:pe-2')}>
           {action}
         </span>
       )}

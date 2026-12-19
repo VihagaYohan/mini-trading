@@ -1,7 +1,12 @@
 import { useState } from 'react';
+import { cva, cn } from '../../internal/shadcn';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
 import { avatarSizes, initialsOf, type AvatarProps } from './Avatar.types';
+
+const avatarVariants = cva(
+  'ui:flex ui:shrink-0 ui:items-center ui:justify-center ui:overflow-hidden ui:rounded-full ui:bg-text-primary',
+);
 
 export function Avatar({ name, imageUrl, size = 'sm', accessibilityLabel, testID }: AvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string>();
@@ -12,7 +17,7 @@ export function Avatar({ name, imageUrl, size = 'sm', accessibilityLabel, testID
       role={accessibilityLabel ? 'img' : undefined}
       aria-label={accessibilityLabel}
       aria-hidden={accessibilityLabel ? undefined : true}
-      className="ui:flex ui:shrink-0 ui:items-center ui:justify-center ui:overflow-hidden ui:rounded-full ui:bg-text-primary"
+      className={cn(avatarVariants())}
       style={{ width: pixels, height: pixels }}
     >
       {imageUrl && imageUrl !== failedUrl ? (

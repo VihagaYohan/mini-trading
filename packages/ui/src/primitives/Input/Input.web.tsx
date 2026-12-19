@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { Press } from '../../internal/Press';
 import { textStyles } from '../../theme/typography';
 import { Icon } from '../Icon';
@@ -30,13 +30,13 @@ export function Input({
 
   return (
     <div className="ui:flex ui:min-w-0 ui:flex-col ui:gap-1">
-      <label htmlFor={id} className={cx(hideLabel && 'ui:sr-only')}>
+      <label htmlFor={id} className={cn(hideLabel && 'ui:sr-only')}>
         <Text variant="label" weight="medium" tone="secondary">
           {label}
         </Text>
       </label>
       <div
-        className={cx(
+        className={cn(
           'ui:box-border ui:flex ui:min-h-12 ui:items-center ui:gap-2 ui:rounded-md ui:border ui:px-3',
           // The ring adds to the border, so that the focus does not depend on a colour alone.
           'ui:focus-within:ring-2',
@@ -69,7 +69,7 @@ export function Input({
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) onSubmit?.();
           }}
           style={{ lineHeight: textStyles.bodyMd.lineHeight }}
-          className={cx(
+          className={cn(
             'ui:m-0 ui:min-h-11 ui:min-w-0 ui:flex-1 ui:appearance-none ui:border-0 ui:bg-transparent ui:p-0 ui:text-start ui:font-body ui:text-body-md ui:text-text-primary ui:outline-none ui:placeholder:text-text-muted ui:placeholder:opacity-100 ui:disabled:cursor-not-allowed ui:disabled:text-text-muted',
             // The browser's own clear button would come on top of ours.
             'ui:[&::-webkit-search-cancel-button]:hidden',

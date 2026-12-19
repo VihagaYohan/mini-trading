@@ -1,5 +1,5 @@
 import { LoaderCircle } from 'lucide-react';
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { Press } from '../../internal/Press';
 import { GOOGLE, type GoogleSignInButtonProps } from './GoogleSignInButton.types';
 
@@ -12,7 +12,7 @@ export function GoogleSignInButton({
 }: GoogleSignInButtonProps) {
   return (
     <span
-      className={cx('ui:flex ui:rounded-full', disabled && 'ui:opacity-50')}
+      className={cn('ui:flex ui:rounded-full', disabled && 'ui:opacity-50')}
       // The border is a shadow, so that the focus ring of the button stays outside of it.
       style={{
         background: GOOGLE.background,

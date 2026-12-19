@@ -1,17 +1,10 @@
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { Press } from '../../internal/Press';
 import { Spinner } from '../../internal/Spinner';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
 import { buttonTones, type ButtonProps } from './Button.types';
-import { DISABLED, variantClasses } from './variants';
-
-const SIZE = {
-  // The invisible frame makes the touch area at least 44 high.
-  sm: 'ui:min-h-9 ui:px-3 ui:py-1 ui:after:absolute ui:after:inset-x-0 ui:after:-inset-y-1.5',
-  md: 'ui:min-h-12 ui:px-5 ui:py-2',
-  lg: 'ui:min-h-14 ui:px-6 ui:py-3',
-};
+import { buttonVariants } from './variants';
 
 export function Button({
   label,
@@ -36,14 +29,10 @@ export function Button({
       disabled={disabled}
       busy={loading}
       submit={submit}
-      className={cx(
-        'ui:relative ui:inline-flex ui:items-center ui:justify-center ui:rounded-md ui:border',
-        SIZE[size],
-        disabled ? DISABLED : variantClasses[variant],
-      )}
+      className={cn(buttonVariants({ variant, size, disabled }))}
     >
       <span
-        className={cx(
+        className={cn(
           'ui:inline-flex ui:min-w-0 ui:items-center ui:justify-center ui:gap-2',
           loading && 'ui:opacity-0',
         )}

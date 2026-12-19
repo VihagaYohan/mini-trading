@@ -1,6 +1,17 @@
 {
   "extends": "@mini/config/tsconfig/react-web.json",
-  "compilerOptions": { "noEmit": true, "types": ["vite/client"] },
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "ui": ["src/internal/shadcn.web.ts"],
+      "utils": ["src/internal/shadcn.web.ts"],
+      "lib/*": ["src/internal/*"],
+      "hooks/*": ["src/internal/*"],
+      "@sarwa/ui/*": ["src/*"]
+    }
+  },
   "include": ["src/**/*", "test/**/*", ".storybook/**/*"],
   "exclude": ["**/*.native.ts", "**/*.native.tsx", "**/*.native.test.tsx", "test/package.test.ts"]
 }

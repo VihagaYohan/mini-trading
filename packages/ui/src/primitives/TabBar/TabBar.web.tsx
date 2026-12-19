@@ -1,4 +1,4 @@
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import { Press } from '../../internal/Press';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
@@ -37,7 +37,7 @@ export function TabBar<Key extends string>({
                 current={current ? 'page' : false}
                 ring="inside"
                 testID={testID && `${testID}-${item.key}`}
-                className={cx(
+                className={cn(
                   'ui:flex ui:min-h-14 ui:w-full ui:min-w-0 ui:flex-col ui:items-center ui:justify-center ui:gap-1 ui:rounded-lg ui:border-0 ui:px-1',
                   current ? 'ui:bg-nav-selected' : 'ui:bg-transparent ui:hover:bg-border-subtle',
                 )}

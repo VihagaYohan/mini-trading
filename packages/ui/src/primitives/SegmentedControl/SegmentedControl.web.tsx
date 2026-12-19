@@ -1,7 +1,20 @@
 import { useId } from 'react';
-import { cx } from '../../internal/cx';
+import { cva, cn } from '../../internal/shadcn';
 import { Text } from '../Text';
 import type { SegmentedControlProps } from './SegmentedControl.types';
+
+const segmentVariants = cva(
+  'ui:relative ui:box-border ui:flex ui:min-h-11 ui:min-w-11 ui:flex-1 ui:items-center ui:justify-center ui:rounded-md ui:px-3 ui:whitespace-nowrap ui:has-focus-visible:outline-2 ui:has-focus-visible:-outline-offset-4',
+  {
+    variants: {
+      selected: {
+        true: 'ui:bg-brand-primary ui:has-focus-visible:outline-brand-on-primary',
+        false: 'ui:has-focus-visible:outline-border-focus ui:hover:bg-border-subtle',
+      },
+      disabled: { true: 'ui:cursor-not-allowed', false: 'ui:cursor-pointer' },
+    },
+  },
+);
 
 export function SegmentedControl<Value extends string>({
   accessibilityLabel,
@@ -26,16 +39,9 @@ export function SegmentedControl<Value extends string>({
           <label
             key={option.value}
             lang={option.lang}
-            className={cx(
-              'ui:relative ui:box-border ui:flex ui:min-h-11 ui:min-w-11 ui:flex-1 ui:items-center ui:justify-center ui:rounded-md ui:px-3 ui:whitespace-nowrap',
-              // Inside, because the control cuts off what is outside of it.
-              'ui:has-focus-visible:outline-2 ui:has-focus-visible:-outline-offset-4',
-              selected
-                ? 'ui:has-focus-visible:outline-brand-on-primary'
-                : 'ui:has-focus-visible:outline-border-focus',
-              disabled ? 'ui:cursor-not-allowed' : 'ui:cursor-pointer',
-              selected && (disabled ? 'ui:bg-border-subtle' : 'ui:bg-brand-primary'),
-              !selected && !disabled && 'ui:hover:bg-border-subtle',
+            className={cn(
+              segmentVariants({ selected, disabled }),
+              disabled && selected && 'ui:bg-border-subtle',
             )}
           >
             {/* Real radio buttons: the arrow keys work without code of ours. */}

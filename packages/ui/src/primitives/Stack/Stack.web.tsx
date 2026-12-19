@@ -1,4 +1,4 @@
-import { cx } from '../../internal/cx';
+import { cn } from '../../internal/shadcn';
 import type { StackProps } from './Stack.types';
 
 const ALIGN = {
@@ -30,7 +30,7 @@ export function Stack({
     <div
       role={role}
       data-testid={testID}
-      className={cx(
+      className={cn(
         'ui:box-border ui:flex ui:min-w-0',
         direction === 'row' ? 'ui:flex-row' : 'ui:flex-col',
         ALIGN[align],
