@@ -1,6 +1,5 @@
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { alpha } from '../../internal/alpha';
-
 import { InsideRow } from '../../internal/InsideRow';
 import { raisedShadow } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider.native';
