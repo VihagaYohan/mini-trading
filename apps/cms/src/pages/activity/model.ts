@@ -17,7 +17,17 @@ export function activityAuthorKey(event: CmsActivityEvent): string {
 
 export function activityTarget(event: CmsActivityEvent): string {
   const title = event.pageTitle ?? event.pageSlug;
-  return event.version === undefined ? title : `${title} · v${event.version}`;
+  let version = event.version;
+  const legacyPrefix = `${event.pageSlug}:published:`;
+  if (
+    version === undefined &&
+    (event.type === 'published' || event.type === 'rolled_back') &&
+    event.id.startsWith(legacyPrefix)
+  ) {
+    const legacy = event.id.slice(legacyPrefix.length);
+    if (/^[1-9]\d*$/.test(legacy) && Number.isSafeInteger(Number(legacy))) version = Number(legacy);
+  }
+  return version === undefined ? title : `${title} · v${version}`;
 }
 
 export function activityNote(event: CmsActivityEvent): string {

@@ -21,7 +21,7 @@ import {
   WatchlistFullError,
 } from '../src/application/errors';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
-import { count } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
@@ -33,6 +33,8 @@ import {
   day,
   stock,
   appUser,
+  cmsPage,
+  cmsPageVersion,
   refreshToken,
   watchlistItem,
 } from '../src/adapters/out/postgres/schema';
@@ -41,6 +43,69 @@ import { seedCmsPages } from '../src/adapters/out/postgres/seed-cms';
 import { SEED_STOCKS } from '../src/adapters/out/seed-stocks';
 import { PriceModel, REFERENCE_DAY } from '../src/domain/price-model';
 import { MINUTE, HOUR, DAY, startOfDay } from '../src/domain/time';
+
+it('preserves legacy drafts, records explicit release operations and orders tied Activity rows consistently', async () => {
+  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const client = postgres(container.getConnectionUri());
+  try {
+    const db = drizzle(client);
+    await migrate(db, { migrationsFolder: './drizzle' });
+    const store = new PostgresPages(db);
+    const actor = crypto.randomUUID();
+    await db.insert(appUser).values({ id: actor, name: 'Editor', email: 'editor@example.test' });
+    const content = {
+      schemaVersion: 1,
+      slug: 'home',
+      kind: 'home' as const,
+      title: { en: 'Home', ar: 'الرئيسية' },
+      sections: [],
+    };
+    const home = await store.create(content, actor, 1);
+    await store.publish('home', 'First release', actor, 2);
+    // Simulate a pre-0005 pending edit whose revision was backfilled to its published version.
+    const legacyDraft = { ...content, title: { en: 'Legacy draft', ar: 'مسودة' } };
+    await db
+      .update(cmsPage)
+      .set({
+        draftContent: legacyDraft,
+        titleEn: legacyDraft.title.en,
+        titleAr: legacyDraft.title.ar,
+        draftUpdatedAt: 2,
+      })
+      .where(eq(cmsPage.id, home.summary.id));
+    expect(await store.listActivity(10)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'draft_saved', pageTitle: 'Legacy draft', version: 1 }),
+      ]),
+    );
+
+    await store.publish('home', 'Rollback to version 1', actor, 3);
+    expect((await store.listActivity(10))[0]).toMatchObject({
+      type: 'published',
+      releaseNote: 'Rollback to version 1',
+      version: 2,
+    });
+    await store.rollback('home', 1, actor, 4);
+    expect((await store.listActivity(10))[0]).toMatchObject({ type: 'rolled_back', version: 3 });
+
+    // Legacy rollback notes remain readable when operation metadata is absent.
+    await db
+      .update(cmsPageVersion)
+      .set({ releaseOperation: null })
+      .where(and(eq(cmsPageVersion.pageId, home.summary.id), eq(cmsPageVersion.version, 3)));
+    expect((await store.listActivity(10))[0]).toMatchObject({ type: 'rolled_back', version: 3 });
+
+    for (const slug of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      await store.create({ ...content, slug, kind: 'custom' }, actor, 5);
+      if (['a', 'c', 'e'].includes(slug)) await store.publish(slug, undefined, actor, 5);
+    }
+    const all = await store.listActivity(20);
+    expect(await store.listActivity(2)).toEqual(all.slice(0, 2));
+  } finally {
+    await client.end();
+    await container.stop();
+  }
+}, 120_000);
 
 it('preserves edited CMS drafts and published history when demo pages are reseeded', async () => {
   const container = await new PostgreSqlContainer('postgres:16-alpine').start();

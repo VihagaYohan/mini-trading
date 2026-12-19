@@ -216,7 +216,9 @@ describe('Content Studio Activity', () => {
     expect(within(table).queryByText('Home · v6')).toBeNull();
     await user.selectOptions(screen.getByRole('combobox', { name: 'Action type' }), 'rolled_back');
     expect(screen.getByText('No activity matches')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('0 activity entries');
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Page' }));
     expect(screen.getByText('Stock detail · v4')).toBeTruthy();
   });
 });

@@ -2,7 +2,7 @@ import type { CmsActivityEvent } from '@mini/contracts';
 import { Badge, Card, EmptyState, ErrorState, Skeleton, Stack, Text } from '@sarwa/ui';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState, type Ref } from 'react';
 import type { CmsApi } from '@/api/client';
 import {
   activityAuthor,
@@ -19,6 +19,7 @@ export function ActivityPage({ api }: { api: CmsApi }) {
   const [page, setPage] = useState('');
   const [author, setAuthor] = useState('');
   const [type, setType] = useState('');
+  const pageFilterRef = useRef<HTMLSelectElement>(null);
 
   if (activity.isPending) return <ActivityLoading />;
   if (activity.error)
@@ -72,6 +73,7 @@ export function ActivityPage({ api }: { api: CmsApi }) {
           value={selectedPage}
           onChange={setPage}
           options={pages}
+          selectRef={pageFilterRef}
         />
         <ActivityFilter
           label="Author"
@@ -88,6 +90,9 @@ export function ActivityPage({ api }: { api: CmsApi }) {
           options={types}
         />
       </div>
+      <span className="cms-sr-only" role="status">
+        {matching.length} activity {matching.length === 1 ? 'entry' : 'entries'}
+      </span>
       <div className="cms-pages-table-card">
         <Card padding={0}>
           {matching.length ? (
@@ -124,6 +129,7 @@ export function ActivityPage({ api }: { api: CmsApi }) {
                         setPage('');
                         setAuthor('');
                         setType('');
+                        pageFilterRef.current?.focus();
                       },
                     }
                   : undefined
@@ -147,17 +153,24 @@ function ActivityFilter({
   value,
   onChange,
   options,
+  selectRef,
 }: {
   label: string;
   allLabel: string;
   value: string;
   onChange: (value: string) => void;
   options: readonly { value: string; label: string }[];
+  selectRef?: Ref<HTMLSelectElement>;
 }) {
   return (
     <label className="cms-pages-filter">
       <ChevronDown size={16} aria-hidden="true" />
-      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+      <select
+        ref={selectRef}
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
         <option value="">{allLabel}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>

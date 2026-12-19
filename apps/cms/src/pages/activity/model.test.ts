@@ -33,6 +33,10 @@ describe('Activity presentation', () => {
     };
     expect(activityAuthor(legacy)).toBe('Unknown author');
     expect(activityTarget(legacy)).toBe('home');
+    expect(activityTarget({ ...legacy, id: 'home:published:3' })).toBe('home · v3');
+    expect(activityTarget({ ...legacy, id: 'home:draft:1766059200000', type: 'draft_saved' })).toBe(
+      'home',
+    );
     expect(activityNote(legacy)).toBe('Updated the market summary');
     expect(activityNote({ ...legacy, releaseNote: null })).toBe('—');
     expect(activityTarget({ ...legacy, pageTitle: 'Home', version: 6 })).toBe('Home · v6');
