@@ -387,10 +387,9 @@ button {
 }
 .cms-table__row {
   display: grid;
-  grid-template-columns: minmax(0, 199fr) minmax(0, 181fr) minmax(0, 181fr) minmax(0, 102fr) minmax(
-      0,
-      240fr
-    ) minmax(0, 126fr) minmax(44px, 77fr);
+  grid-template-columns:
+    minmax(0, 199fr) minmax(0, 181fr) minmax(0, 181fr) minmax(0, 102fr) minmax(0, 240fr)
+    minmax(0, 126fr) minmax(44px, 77fr);
   align-items: center;
   gap: 0;
   border: 0;
