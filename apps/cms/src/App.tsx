@@ -235,143 +235,167 @@ function CmsWorkspace({
   user: { name: string; email: string; pictureUrl: string | null };
 }) {
   const [screen, setScreen] = useState<
-    'pages' | 'translations' | 'routes' | 'activity' | 'settings'
+    'pages' | 'translations' | 'navigation' | 'activity' | 'settings'
   >('pages');
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const signOut = () => void auth.signOut();
 
   return (
-    <div className="cms-shell">
-      <aside className={mobileNavOpen ? 'cms-sidebar cms-sidebar--open' : 'cms-sidebar'}>
-        <div className="cms-sidebar__brand">
-          <div className="cms-brand-mark cms-brand-mark--small">
-            <Icon name="leaf" size="md" tone="onBrand" />
-          </div>
-          <Stack gap={2}>
-            <Text variant="label" weight="semibold">
+    <>
+      <div className="cms-desktop-guard">
+        <Card variant="raised" padding={24}>
+          <Stack gap={12} align="center">
+            <Icon name="info" tone="warning" size="lg" />
+            <Text variant="titleMd" heading={2} align="center">
+              Use a larger screen
+            </Text>
+            <Text tone="secondary" align="center">
+              Content Studio needs a screen at least 768 px wide.
+            </Text>
+          </Stack>
+        </Card>
+      </div>
+      <div className={selectedSlug ? 'cms-shell cms-shell--editor' : 'cms-shell'}>
+        <aside
+          className={`${mobileNavOpen ? 'cms-sidebar cms-sidebar--open' : 'cms-sidebar'}${selectedSlug ? ' cms-sidebar--editor' : ''}`}
+        >
+          <div className="cms-sidebar__brand">
+            <div className="cms-brand-mark cms-brand-mark--small">
+              <Icon name="leaf" size="md" tone="onBrand" />
+            </div>
+            <Text variant="titleMd" weight="semibold" tone="onBrand">
               Mini Trade
             </Text>
-            <Text variant="caption" tone="muted">
-              Content Studio
-            </Text>
-          </Stack>
-        </div>
-        <nav aria-label="CMS sections" className="cms-nav">
-          <NavButton
-            active={screen === 'pages'}
-            icon="home"
-            label="Pages"
-            onPress={() => {
-              setScreen('pages');
-              setSelectedSlug(null);
-              setMobileNavOpen(false);
-            }}
-          />
-          <NavButton
-            active={screen === 'translations'}
-            icon="language"
-            label="Translations"
-            onPress={() => {
-              setScreen('translations');
-              setSelectedSlug(null);
-              setMobileNavOpen(false);
-            }}
-          />
-          <NavButton
-            active={screen === 'routes'}
-            icon="forward"
-            label="Routes reference"
-            onPress={() => {
-              setScreen('routes');
-              setSelectedSlug(null);
-              setMobileNavOpen(false);
-            }}
-          />
-          <NavButton
-            active={screen === 'activity'}
-            icon="clock"
-            label="Activity"
-            onPress={() => {
-              setScreen('activity');
-              setSelectedSlug(null);
-              setMobileNavOpen(false);
-            }}
-          />
-          <NavButton
-            active={screen === 'settings'}
-            icon="settings"
-            label="Settings"
-            onPress={() => {
-              setScreen('settings');
-              setSelectedSlug(null);
-              setMobileNavOpen(false);
-            }}
-          />
-        </nav>
-        <div className="cms-sidebar__footer">
-          <Text variant="caption" tone="muted">
-            Signed in as
-          </Text>
-          <Text variant="caption" lines={1}>
-            {user.email}
-          </Text>
-          <Button label="Sign out" variant="ghost" icon="signOut" onPress={signOut} />
-        </div>
-      </aside>
-      <div className="cms-main">
-        <header className="cms-topbar">
-          <Button
-            label="Open navigation"
-            variant="ghost"
-            onPress={() => setMobileNavOpen((open) => !open)}
-          />
-          <Stack gap={4}>
-            <Text variant="titleMd" heading={1}>
-              {selectedSlug ? `Edit ${selectedSlug}` : screenLabel(screen)}
-            </Text>
-            <Text variant="caption" tone="muted">
-              Server-driven content workspace
-            </Text>
-          </Stack>
-          <span className="cms-topbar__spacer" />
-          <Badge label="Preview" tone="warning" icon="cloud" />
-          <div className="cms-avatar" aria-label={user.name}>
-            {user.name.slice(0, 1).toUpperCase()}
           </div>
-        </header>
-        <main className="cms-content">
-          {screen === 'pages' &&
-            (selectedSlug ? (
-              <EditorView slug={selectedSlug} onBack={() => setSelectedSlug(null)} />
-            ) : (
-              <PagesView onOpen={setSelectedSlug} />
-            ))}
-          {screen === 'translations' && (
-            <PlaceholderScreen
-              title="Translations"
-              body="Translation releases will use the same draft and publish workflow as pages."
+          <div className="cms-sidebar__eyebrow">
+            <Text variant="caption" weight="bold" tone="onBrand">
+              CONTENT STUDIO
+            </Text>
+          </div>
+          <nav aria-label="CMS sections" className="cms-nav">
+            <NavButton
+              active={screen === 'pages'}
+              icon="home"
+              label="Pages"
+              onPress={() => {
+                setScreen('pages');
+                setSelectedSlug(null);
+                setMobileNavOpen(false);
+              }}
+            />
+            <NavButton
+              active={screen === 'translations'}
               icon="language"
+              label="Translations"
+              onPress={() => {
+                setScreen('translations');
+                setSelectedSlug(null);
+                setMobileNavOpen(false);
+              }}
             />
-          )}
-          {screen === 'routes' && <RoutesScreen />}
-          {screen === 'activity' && (
-            <PlaceholderScreen
-              title="Activity"
-              body="Publishing activity will appear here as the CMS audit log is connected."
+            <NavButton
+              active={screen === 'navigation'}
+              icon="forward"
+              label="Navigation"
+              onPress={() => {
+                setScreen('navigation');
+                setSelectedSlug(null);
+                setMobileNavOpen(false);
+              }}
+            />
+            <NavButton
+              active={screen === 'activity'}
               icon="clock"
+              label="Activity"
+              onPress={() => {
+                setScreen('activity');
+                setSelectedSlug(null);
+                setMobileNavOpen(false);
+              }}
             />
-          )}
-          {screen === 'settings' && (
-            <PlaceholderScreen
-              title="Settings"
-              body="Admin allowlists and external URL policies are managed by the API configuration."
+            <NavButton
+              active={screen === 'settings'}
               icon="settings"
+              label="Settings"
+              onPress={() => {
+                setScreen('settings');
+                setSelectedSlug(null);
+                setMobileNavOpen(false);
+              }}
             />
-          )}
-        </main>
+          </nav>
+          <div className="cms-sidebar__footer">
+            <Button label="Help centre" variant="ghost" icon="info" onPress={() => undefined} />
+            <div className="cms-account">
+              <Text variant="caption" tone="onBrand">
+                Signed in as
+              </Text>
+              <Text variant="caption" tone="onBrand" lines={1}>
+                {user.email}
+              </Text>
+              <Button label="Sign out" variant="ghost" icon="signOut" onPress={signOut} />
+            </div>
+          </div>
+        </aside>
+        <div className="cms-main">
+          <header className="cms-topbar">
+            <Button
+              label="Open navigation"
+              variant="ghost"
+              onPress={() => setMobileNavOpen((open) => !open)}
+            />
+            {selectedSlug ? (
+              <div className="cms-breadcrumb">
+                <Button
+                  label="Back to pages"
+                  variant="ghost"
+                  icon="back"
+                  onPress={() => setSelectedSlug(null)}
+                />
+                <Text variant="caption" tone="muted">
+                  /
+                </Text>
+                <Text weight="semibold">{selectedSlug === 'home' ? 'Home' : selectedSlug}</Text>
+              </div>
+            ) : (
+              <Text variant="titleMd" heading={1}>
+                Content Studio
+              </Text>
+            )}
+            <span className="cms-topbar__spacer" />
+            <Badge label="Preview" tone="info" />
+            <button
+              type="button"
+              className="cms-avatar"
+              aria-label={`Sign out ${user.name}`}
+              onClick={signOut}
+            >
+              {user.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((part) => part[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+            </button>
+            <span className="cms-avatar-chevron" aria-hidden="true" />
+          </header>
+          <main className="cms-content">
+            {screen === 'pages' &&
+              (selectedSlug ? (
+                <EditorView slug={selectedSlug} onBack={() => setSelectedSlug(null)} />
+              ) : (
+                <PagesView onOpen={setSelectedSlug} />
+              ))}
+            {screen === 'translations' && <TranslationsScreen />}
+            {screen === 'navigation' && <NavigationScreen />}
+            {screen === 'activity' && <ActivityScreen />}
+            {screen === 'settings' && <SettingsScreen />}
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -398,17 +422,13 @@ function NavButton({
   );
 }
 
-function screenLabel(screen: string) {
-  return screen === 'routes'
-    ? 'Routes reference'
-    : `${screen.charAt(0).toUpperCase()}${screen.slice(1)}`;
-}
-
 function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
   const { api } = useCms();
   const queryClient = useQueryClient();
   const pages = useQuery({ queryKey: ['cms-pages'], queryFn: api.listPages });
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<'all' | 'published' | 'draft'>('all');
+  const [app, setApp] = useState<'all' | 'web' | 'mobile'>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const create = useMutation({
     mutationFn: api.createPage,
@@ -418,9 +438,17 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
       onOpen(page.summary.slug);
     },
   });
-  const filtered = (pages.data ?? []).filter((page) =>
-    `${page.title.en} ${page.slug}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = (pages.data ?? []).filter((page) => {
+    const matchesSearch = `${page.title.en} ${page.slug}`
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesStatus =
+      status === 'all' ||
+      (status === 'published' ? page.publishedVersion !== null : page.publishedVersion === null);
+    return matchesSearch && matchesStatus && app !== 'mobile';
+  });
+  const systemCount = filtered.filter((page) => page.kind !== 'custom').length;
+  const customCount = filtered.filter((page) => page.kind === 'custom').length;
 
   if (pages.isPending) return <PageLoading />;
   if (pages.error) return <CmsError error={pages.error} retry={() => void pages.refetch()} />;
@@ -432,44 +460,76 @@ function PagesView({ onOpen }: { onOpen: (slug: string) => void }) {
           <Text variant="titleLg" heading={2}>
             Pages
           </Text>
-          <Text tone="secondary">Author and publish the layouts consumed by web and mobile.</Text>
+          <Text tone="secondary">Manage layouts and content across web and mobile.</Text>
         </Stack>
         <Button label="Create page" icon="plus" onPress={() => setCreateOpen(true)} />
       </div>
-      <Card padding={0}>
-        <div className="cms-toolbar">
-          <Input
-            label="Search pages"
-            hideLabel
-            value={search}
-            onChange={setSearch}
-            type="search"
-            placeholder="Search by name or slug"
-            clearLabel="Clear search"
-          />
-          <Badge label={`${filtered.length} pages`} tone="neutral" />
-        </div>
-        {filtered.length ? (
-          <div className="cms-table" role="table" aria-label="Pages">
-            <div className="cms-table__row cms-table__row--header" role="row">
-              <span>Page</span>
-              <span>Status</span>
-              <span>Published</span>
-              <span>Action</span>
+      <div className="cms-toolbar cms-pages-toolbar">
+        <Input
+          label="Search pages"
+          hideLabel
+          value={search}
+          onChange={setSearch}
+          type="search"
+          placeholder="Search by name or slug"
+          clearLabel="Clear search"
+        />
+        <span className="cms-toolbar__spacer" />
+        <select
+          className="cms-select cms-select--compact"
+          value={status}
+          onChange={(event) => setStatus(event.target.value as typeof status)}
+          aria-label="Page status"
+        >
+          <option value="all">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft changes</option>
+        </select>
+        <select
+          className="cms-select cms-select--compact"
+          value={app}
+          onChange={(event) => setApp(event.target.value as typeof app)}
+          aria-label="Application"
+        >
+          <option value="all">All apps</option>
+          <option value="web">Web</option>
+          <option value="mobile">Mobile</option>
+        </select>
+      </div>
+      <div className="cms-pages-table-card">
+        <Card padding={0}>
+          {filtered.length ? (
+            <div className="cms-table" role="table" aria-label="Pages">
+              <div className="cms-table__row cms-table__row--header" role="row">
+                <span>Page</span>
+                <span>Type</span>
+                <span>Status</span>
+                <span>Last updated</span>
+                <span>Used in</span>
+                <span>Action</span>
+              </div>
+              {filtered.map((page) => (
+                <PageRow key={page.id} page={page} onOpen={onOpen} />
+              ))}
             </div>
-            {filtered.map((page) => (
-              <PageRow key={page.id} page={page} onOpen={onOpen} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon="noResults"
-            title="No pages found"
-            body="Create a page to link to it from any widget."
-            action={{ label: 'Create page', onPress: () => setCreateOpen(true) }}
-          />
-        )}
-      </Card>
+          ) : (
+            <EmptyState
+              icon="noResults"
+              title="No pages found"
+              body="Create a page to link to it from any widget."
+              action={{ label: 'Create page', onPress: () => setCreateOpen(true) }}
+            />
+          )}
+        </Card>
+      </div>
+      <div className="cms-page-summary">
+        <Text variant="caption" tone="muted">
+          {filtered.length} pages · {systemCount} system pages, {customCount} custom pages
+        </Text>
+        <Text variant="caption" tone="muted">
+          Page 1 of 1
+        </Text>
+      </div>
       <CreatePageDialog
         open={createOpen}
         loading={create.isPending}
@@ -496,15 +556,23 @@ function PageRow({ page, onOpen }: { page: PageSummary; onOpen: (slug: string) =
         </Text>
       </span>
       <span>
+        <Badge label={page.kind === 'custom' ? 'Custom page' : 'System page'} tone="neutral" />
+      </span>
+      <span>
         <Badge label={status} tone={page.publishedVersion === null ? 'warning' : 'success'} />
       </span>
       <span>
         <Text variant="caption" tone="muted">
-          {page.publishedVersion ? `Version ${page.publishedVersion}` : 'Not published'}
+          {new Date(page.draftUpdatedAt).toLocaleDateString()}
         </Text>
       </span>
       <span>
-        <Icon name="forward" tone="muted" />
+        <Text variant="caption" tone="muted">
+          Web · Mobile
+        </Text>
+      </span>
+      <span>
+        <Icon name="forward" tone="muted" accessibilityLabel={`Open ${page.title.en}`} />
       </span>
     </button>
   );
@@ -605,6 +673,7 @@ function EditorView({ slug, onBack }: { slug: string; onBack: () => void }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [locale, setLocale] = useState<'en' | 'ar'>('en');
   const [saveState, setSaveState] = useState<string | null>(null);
+  const [conflict, setConflict] = useState(false);
   useEffect(() => {
     if (pageQuery.data) {
       setDraft(pageQuery.data.draft);
@@ -617,10 +686,20 @@ function EditorView({ slug, onBack }: { slug: string; onBack: () => void }) {
     onSuccess: (page) => {
       setDraft(page.draft);
       setSaveState('Draft saved');
+      setConflict(false);
       void queryClient.invalidateQueries({ queryKey: ['cms-pages'] });
     },
-    onError: (error) =>
-      setSaveState(error instanceof Error ? error.message : 'Draft could not be saved.'),
+    onError: (error) => {
+      const isConflict = error instanceof ApiError && error.status === 409;
+      setConflict(isConflict);
+      setSaveState(
+        isConflict
+          ? 'This draft changed in another session.'
+          : error instanceof Error
+            ? error.message
+            : 'Draft could not be saved.',
+      );
+    },
   });
   const publish = useMutation({
     mutationFn: () => api.publish(slug, 'Published from CMS editor'),
@@ -701,6 +780,29 @@ function EditorView({ slug, onBack }: { slug: string; onBack: () => void }) {
           }
         />
       </div>
+      {conflict && (
+        <div className="cms-conflict" role="alert">
+          <Stack gap={8}>
+            <Text weight="semibold" tone="danger">
+              Publishing conflict
+            </Text>
+            <Text variant="caption">
+              Reload the latest draft before continuing. Your unsaved local changes will be
+              discarded.
+            </Text>
+          </Stack>
+          <Button
+            label="Reload draft"
+            variant="secondary"
+            size="sm"
+            onPress={() => {
+              setConflict(false);
+              setSaveState(null);
+              void pageQuery.refetch();
+            }}
+          />
+        </div>
+      )}
       {!validation.success && (
         <ValidationBanner
           issues={validation.error.issues.map(
@@ -732,6 +834,8 @@ function SectionOutline({
   onSelect: (id: string) => void;
   onChange: (sections: Section[]) => void;
 }) {
+  const { api } = useCms();
+  const widgetRegistry = useQuery({ queryKey: ['cms-widgets'], queryFn: api.widgets });
   const add = (widget: WidgetName) => {
     const section = defaultSection(widget, `${widget}-${Date.now()}`);
     onChange([...sections, section]);
@@ -748,7 +852,7 @@ function SectionOutline({
     onChange(next);
   };
   return (
-    <Card padding={20}>
+    <Card padding={16}>
       <Stack gap={16}>
         <div className="cms-panel-heading">
           <Text variant="titleMd" heading={3}>
@@ -818,6 +922,34 @@ function SectionOutline({
             </option>
           ))}
         </select>
+        {widgetRegistry.data && (
+          <div className="cms-widget-library">
+            <Text variant="caption" weight="semibold">
+              Widget library
+            </Text>
+            <Text variant="caption" tone="muted">
+              Search the widget registry by name.
+            </Text>
+            {widgetRegistry.data.slice(0, 5).map((widget) => (
+              <button
+                type="button"
+                className="cms-widget-library__item"
+                key={widget.name}
+                onClick={() => add(widget.name as WidgetName)}
+              >
+                <span>
+                  <Text weight="semibold">{widgetLabel(widget.name)}</Text>
+                  <Text variant="caption" tone="muted">
+                    {widget.description}
+                  </Text>
+                </span>
+                <Text variant="caption" tone="muted">
+                  v{widget.version}
+                </Text>
+              </button>
+            ))}
+          </div>
+        )}
         {sections.length === 0 && (
           <Text variant="caption" tone="muted">
             Add a widget to start building this page.
@@ -837,13 +969,24 @@ function PreviewPanel({
   locale: 'en' | 'ar';
   onLocaleChange: (locale: 'en' | 'ar') => void;
 }) {
+  const [device, setDevice] = useState<'phone' | 'tablet' | 'desktop'>('phone');
   return (
-    <Card padding={20}>
-      <Stack gap={16}>
-        <div className="cms-panel-heading">
-          <Text variant="titleMd" heading={3}>
-            Live preview
-          </Text>
+    <Card padding={0}>
+      <Stack gap={0}>
+        <div className="cms-preview-toolbar">
+          <div className="cms-preview-devices" role="group" aria-label="Preview device">
+            {(['phone', 'tablet', 'desktop'] as const).map((item) => (
+              <button
+                type="button"
+                className={device === item ? 'active' : ''}
+                key={item}
+                onClick={() => setDevice(item)}
+              >
+                {item.charAt(0).toUpperCase() + item.slice(1)}
+              </button>
+            ))}
+          </div>
+          <span className="cms-topbar__spacer" />
           <div className="cms-segmented">
             <button
               type="button"
@@ -860,8 +1003,15 @@ function PreviewPanel({
               العربية
             </button>
           </div>
+          <Text variant="caption" tone="secondary">
+            Signed in
+          </Text>
+          <span className="cms-preview-toggle" aria-hidden="true" />
         </div>
-        <div className="cms-device-preview" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+        <div
+          className={`cms-device-preview cms-device-preview--${device}`}
+          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+        >
           <Text variant="titleMd" heading={4}>
             {page.title[locale]}
           </Text>
@@ -879,7 +1029,8 @@ function PreviewPanel({
           )}
         </div>
         <Text variant="caption" tone="muted">
-          Preview uses shared UI primitives and the page payload that clients will receive.
+          {device === 'phone' ? '390 px' : device === 'tablet' ? '768 px' : '1440 px'} · Simulated
+          data
         </Text>
       </Stack>
     </Card>
@@ -934,6 +1085,9 @@ function Inspector({
   locale: 'en' | 'ar';
   onChange: (section: Section) => void;
 }) {
+  const [tab, setTab] = useState<'content' | 'data' | 'actions' | 'layout' | 'visibility'>(
+    'content',
+  );
   if (!section)
     return (
       <Card padding={20}>
@@ -947,7 +1101,9 @@ function Inspector({
     );
   const props = section.props as Record<string, unknown>;
   const updateProp = (key: string, value: unknown) =>
-    onChange({ ...section, props: { ...props, [key]: value } } as Section);
+    key === 'layout' || key === 'visibility'
+      ? onChange({ ...section, [key]: value } as Section)
+      : onChange({ ...section, props: { ...props, [key]: value } } as Section);
   const editableText = (key: 'title' | 'body' | 'ctaLabel') => {
     const current = props[key] as LocalizedText | undefined;
     if (!current) return null;
@@ -986,38 +1142,217 @@ function Inspector({
           </Stack>
           <Badge label={locale === 'ar' ? 'Arabic preview' : 'English preview'} tone="info" />
         </div>
-        {editableText('title')}
-        {editableText('body')}
-        {editableText('ctaLabel')}
-        {section.widget === 'spacer' && (
-          <label className="cms-field-label">
-            Size
-            <select
-              className="cms-select"
-              value={String(props.size)}
-              onChange={(event) => updateProp('size', event.target.value)}
+        <div className="cms-inspector-tabs" role="tablist" aria-label="Section settings">
+          {(['content', 'data', 'actions', 'layout', 'visibility'] as const).map((item) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === item}
+              className={tab === item ? 'active' : ''}
+              key={item}
+              onClick={() => setTab(item)}
             >
-              <option value="sm">Small</option>
-              <option value="md">Medium</option>
-              <option value="lg">Large</option>
-            </select>
-          </label>
-        )}
-        <div className="cms-inspector__meta">
-          <Text variant="caption" tone="muted">
-            Data and actions
-          </Text>
-          <Text variant="caption">
-            {section.data ? 'Registered data source configured' : 'Static content'}
-          </Text>
-          <Text variant="caption">
-            {Object.keys(section.actions).length
-              ? `${Object.keys(section.actions).length} action(s) configured`
-              : 'No actions configured'}
-          </Text>
+              {item.charAt(0).toUpperCase() + item.slice(1)}
+            </button>
+          ))}
         </div>
+        {tab === 'content' && (
+          <>
+            {editableText('title')}
+            {editableText('body')}
+            {editableText('ctaLabel')}
+            {section.widget === 'spacer' && (
+              <label className="cms-field-label">
+                Size
+                <select
+                  className="cms-select"
+                  value={String(props.size)}
+                  onChange={(event) => updateProp('size', event.target.value)}
+                >
+                  <option value="sm">Small</option>
+                  <option value="md">Medium</option>
+                  <option value="lg">Large</option>
+                </select>
+              </label>
+            )}
+          </>
+        )}
+        {tab === 'data' && <InspectorData section={section} />}
+        {tab === 'actions' && <InspectorActions section={section} />}
+        {tab === 'layout' && <InspectorLayout section={section} updateProp={updateProp} />}
+        {tab === 'visibility' && <InspectorVisibility section={section} updateProp={updateProp} />}
       </Stack>
     </Card>
+  );
+}
+
+function InspectorData({ section }: { section: Section }) {
+  return (
+    <Stack gap={12}>
+      <Text variant="label" weight="semibold">
+        Data source
+      </Text>
+      {section.data ? (
+        <>
+          <Text variant="caption" tone="muted">
+            Registered source
+          </Text>
+          <pre className="cms-code-block">{JSON.stringify(section.data, null, 2)}</pre>
+        </>
+      ) : (
+        <EmptyState
+          icon="info"
+          title="Static content"
+          body="This widget does not request network data."
+        />
+      )}
+    </Stack>
+  );
+}
+
+function InspectorActions({ section }: { section: Section }) {
+  const actions = Object.entries(section.actions);
+  return (
+    <Stack gap={12}>
+      <Text variant="label" weight="semibold">
+        Events
+      </Text>
+      {actions.length ? (
+        actions.map(([event, action]) => (
+          <div className="cms-inspector-row" key={event}>
+            <Text weight="semibold">{event}</Text>
+            <Text variant="caption" tone="muted">
+              {JSON.stringify(action)}
+            </Text>
+          </div>
+        ))
+      ) : (
+        <EmptyState
+          icon="forward"
+          title="No actions configured"
+          body="Add an action to make this widget interactive."
+        />
+      )}
+      {actions.length > 0 && (
+        <Button label="Test action" variant="secondary" size="sm" onPress={() => undefined} />
+      )}
+    </Stack>
+  );
+}
+
+function InspectorLayout({
+  section,
+  updateProp,
+}: {
+  section: Section;
+  updateProp: (key: string, value: unknown) => void;
+}) {
+  const layout = section.layout ?? {};
+  return (
+    <Stack gap={12}>
+      <Text variant="label" weight="semibold">
+        Responsive layout
+      </Text>
+      {(['compact', 'medium', 'expanded'] as const).map((size) => {
+        const current = layout[size] ?? {};
+        return (
+          <div className="cms-inspector-layout" key={size}>
+            <Text weight="semibold">{size.charAt(0).toUpperCase() + size.slice(1)}</Text>
+            <label className="cms-field-label">
+              Width
+              <select
+                className="cms-select"
+                value={current.width ?? 'full'}
+                onChange={(event) =>
+                  updateProp('layout', {
+                    ...layout,
+                    [size]: { ...current, width: event.target.value },
+                  })
+                }
+              >
+                <option value="full">Full</option>
+                <option value="half">Half</option>
+                <option value="third">Third</option>
+              </select>
+            </label>
+            <label className="cms-field-label">
+              Columns
+              <select
+                className="cms-select"
+                value={String(current.columns ?? 1)}
+                onChange={(event) =>
+                  updateProp('layout', {
+                    ...layout,
+                    [size]: { ...current, columns: Number(event.target.value) },
+                  })
+                }
+              >
+                <option value="1">1 column</option>
+                <option value="2">2 columns</option>
+                <option value="3">3 columns</option>
+              </select>
+            </label>
+          </div>
+        );
+      })}
+    </Stack>
+  );
+}
+
+function InspectorVisibility({
+  section,
+  updateProp,
+}: {
+  section: Section;
+  updateProp: (key: string, value: unknown) => void;
+}) {
+  const visibility = section.visibility ?? {};
+  return (
+    <Stack gap={12}>
+      <Text variant="label" weight="semibold">
+        Visibility
+      </Text>
+      <label className="cms-field-label">
+        Audience
+        <select
+          className="cms-select"
+          value={visibility.audience ?? 'all'}
+          onChange={(event) =>
+            updateProp('visibility', {
+              ...visibility,
+              audience: event.target.value === 'all' ? undefined : event.target.value,
+            })
+          }
+        >
+          <option value="all">Everyone</option>
+          <option value="guests">Guests</option>
+          <option value="signedIn">Signed in</option>
+        </select>
+      </label>
+      <label className="cms-field-label">
+        Locale
+        <select
+          className="cms-select"
+          value={visibility.locales?.[0] ?? 'all'}
+          onChange={(event) =>
+            updateProp('visibility', {
+              ...visibility,
+              locales: event.target.value === 'all' ? undefined : [event.target.value],
+            })
+          }
+        >
+          <option value="all">All locales</option>
+          <option value="en">English</option>
+          <option value="ar">Arabic</option>
+        </select>
+      </label>
+      <Input
+        label="Feature flag"
+        value={visibility.flag ?? ''}
+        onChange={(value) => updateProp('visibility', { ...visibility, flag: value || undefined })}
+        placeholder="Optional flag key"
+      />
+    </Stack>
   );
 }
 
@@ -1107,34 +1442,110 @@ function VersionRow({
   );
 }
 
-function RoutesScreen() {
+function TranslationsScreen() {
+  const { api } = useCms();
+  const translations = useQuery({ queryKey: ['cms-translations'], queryFn: api.translations });
+  const [filter, setFilter] = useState<'all' | 'translated' | 'missing' | 'changed'>('all');
+  if (translations.isPending) return <PageLoading />;
+  if (translations.error)
+    return <CmsError error={translations.error} retry={() => void translations.refetch()} />;
+  const entries = translations.data.entries.filter(
+    (entry) => filter === 'all' || entry.status === filter,
+  );
+  return (
+    <div className="cms-page-frame">
+      <div className="cms-heading">
+        <Stack gap={8}>
+          <Text variant="titleLg" heading={2}>
+            Translations
+          </Text>
+          <Text tone="secondary">Review English and Arabic content before a page release.</Text>
+        </Stack>
+        <Badge label={`${entries.length} entries`} tone="neutral" />
+      </div>
+      <Card padding={0}>
+        <div className="cms-toolbar">
+          <Text variant="caption" tone="muted">
+            Translation catalogue · {translations.data.locale.toUpperCase()}
+          </Text>
+          <select
+            className="cms-select cms-select--compact"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as typeof filter)}
+          >
+            <option value="all">All statuses</option>
+            <option value="translated">Translated</option>
+            <option value="missing">Missing Arabic</option>
+            <option value="changed">Changed</option>
+          </select>
+        </div>
+        {entries.length ? (
+          <div className="cms-table cms-table--translations" role="table" aria-label="Translations">
+            <div className="cms-table__row cms-table__row--header" role="row">
+              <span>Key</span>
+              <span>English</span>
+              <span>العربية</span>
+              <span>Status</span>
+            </div>
+            {entries.map((entry) => (
+              <div className="cms-table__row" role="row" key={entry.key}>
+                <span>
+                  <Text weight="semibold">{entry.key}</Text>
+                  <Text variant="caption" tone="muted">
+                    {entry.namespace}
+                  </Text>
+                </span>
+                <Text>{entry.en}</Text>
+                <span dir="rtl">
+                  <Text>{entry.ar}</Text>
+                </span>
+                <Badge
+                  label={entry.status}
+                  tone={entry.status === 'translated' ? 'success' : 'warning'}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon="language"
+            title="No translations match"
+            body="Try another status filter."
+          />
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function NavigationScreen() {
+  const { api } = useCms();
+  const navigation = useQuery({ queryKey: ['cms-navigation'], queryFn: api.navigation });
+  if (navigation.isPending) return <PageLoading />;
+  if (navigation.error)
+    return <CmsError error={navigation.error} retry={() => void navigation.refetch()} />;
   return (
     <div className="cms-page-frame">
       <Stack gap={8}>
         <Text variant="titleLg" heading={2}>
-          Routes reference
+          Navigation
         </Text>
         <Text tone="secondary">
-          These are the routes available to CMS actions. They are shared with both clients.
+          Routes available to widget actions across the web and mobile clients.
         </Text>
       </Stack>
       <Card padding={0}>
         <div className="cms-route-list">
-          {[
-            ['home', '/'],
-            ['markets', '/markets'],
-            ['stock', '/markets/:symbol'],
-            ['watchlist', '/watchlist'],
-            ['settings', '/settings'],
-            ['page', '/page/:slug'],
-            ['alerts', '/alerts'],
-          ].map(([name, path]) => (
-            <div className="cms-route-row" key={name}>
-              <Text weight="semibold">{name}</Text>
+          {navigation.data.map((route) => (
+            <div className="cms-route-row" key={`${route.source}:${route.path}`}>
+              <Text weight="semibold">{route.name}</Text>
               <Text variant="caption" tone="muted" ltr>
-                {path}
+                {route.path}
               </Text>
-              <Badge label="Shared route" tone="neutral" />
+              <Badge
+                label={route.source === 'custom' ? 'Custom page' : 'Shared route'}
+                tone={route.source === 'custom' ? 'info' : 'neutral'}
+              />
             </div>
           ))}
         </div>
@@ -1143,18 +1554,113 @@ function RoutesScreen() {
   );
 }
 
-function PlaceholderScreen({
-  title,
-  body,
-  icon,
-}: {
-  title: string;
-  body: string;
-  icon: 'language' | 'clock' | 'settings';
-}) {
+function ActivityScreen() {
+  const { api } = useCms();
+  const activity = useQuery({ queryKey: ['cms-activity'], queryFn: api.activity });
+  if (activity.isPending) return <PageLoading />;
+  if (activity.error)
+    return <CmsError error={activity.error} retry={() => void activity.refetch()} />;
   return (
     <div className="cms-page-frame">
-      <EmptyState layout="page" icon={icon} title={title} body={body} />
+      <div className="cms-heading">
+        <Stack gap={8}>
+          <Text variant="titleLg" heading={2}>
+            Activity
+          </Text>
+          <Text tone="secondary">Read-only release and draft history for Content Studio.</Text>
+        </Stack>
+        <Badge label="Read only" tone="neutral" />
+      </div>
+      <Card padding={0}>
+        {activity.data.length ? (
+          activity.data.map((event) => (
+            <div className="cms-activity-row" key={event.id}>
+              <div className="cms-activity-row__icon">
+                <Icon name={event.type === 'published' ? 'check' : 'clock'} size="sm" />
+              </div>
+              <Stack gap={4}>
+                <Text weight="semibold">{event.summary}</Text>
+                <Text variant="caption" tone="muted">
+                  {event.pageSlug} · {new Date(event.at).toLocaleString()}
+                </Text>
+              </Stack>
+              <Badge
+                label={event.type.replace('_', ' ')}
+                tone={event.type === 'published' ? 'success' : 'neutral'}
+              />
+            </div>
+          ))
+        ) : (
+          <EmptyState
+            icon="clock"
+            title="No activity yet"
+            body="Page changes will appear here after the first edit."
+          />
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function SettingsScreen() {
+  const { api } = useCms();
+  const settings = useQuery({ queryKey: ['cms-settings'], queryFn: api.settings });
+  if (settings.isPending) return <PageLoading />;
+  if (settings.error)
+    return <CmsError error={settings.error} retry={() => void settings.refetch()} />;
+  return (
+    <div className="cms-page-frame">
+      <div className="cms-heading">
+        <Stack gap={8}>
+          <Text variant="titleLg" heading={2}>
+            Settings
+          </Text>
+          <Text tone="secondary">Read-only environment configuration for this CMS instance.</Text>
+        </Stack>
+        <Badge label="Read only" tone="neutral" />
+      </div>
+      <div className="cms-settings-grid">
+        <Card padding={24}>
+          <Stack gap={16}>
+            <Text variant="titleMd" heading={3}>
+              Admin allowlist
+            </Text>
+            {settings.data.adminEmails.map((email) => (
+              <Text key={email} ltr>
+                {email}
+              </Text>
+            ))}
+          </Stack>
+        </Card>
+        <Card padding={24}>
+          <Stack gap={16}>
+            <Text variant="titleMd" heading={3}>
+              Allowed domains
+            </Text>
+            {settings.data.allowedExternalDomains.map((domain) => (
+              <Text key={domain} ltr>
+                {domain}
+              </Text>
+            ))}
+          </Stack>
+        </Card>
+        <Card padding={24}>
+          <Stack gap={16}>
+            <Text variant="titleMd" heading={3}>
+              Connected services
+            </Text>
+            {settings.data.connectedServices.map((service) => (
+              <div className="cms-setting-row" key={service.name}>
+                <Text>{service.name}</Text>
+                <Badge
+                  label={service.status.replace('_', ' ')}
+                  tone={service.status === 'configured' ? 'success' : 'warning'}
+                />
+              </div>
+            ))}
+          </Stack>
+        </Card>
+      </div>
     </div>
   );
 }

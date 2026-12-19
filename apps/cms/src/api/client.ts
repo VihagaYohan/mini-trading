@@ -3,6 +3,18 @@ import {
   errorResponseSchema,
   pageSummariesResponseSchema,
   pageVersionsResponseSchema,
+  cmsActivityResponseSchema,
+  cmsNavigationResponseSchema,
+  cmsPreviewResponseSchema,
+  cmsSettingsSchema,
+  cmsTranslationsResponseSchema,
+  cmsWidgetRegistryResponseSchema,
+  type CmsActivityEvent,
+  type CmsNavigationItem,
+  type CmsPreviewResponse,
+  type CmsSettings,
+  type CmsTranslationEntry,
+  type CmsWidgetDefinition,
   type CmsPage,
   type PageContent,
   type PageSummary,
@@ -20,6 +32,12 @@ export interface CmsApi {
   publish(slug: string, note?: string): Promise<CmsPage>;
   versions(slug: string): Promise<readonly PageVersion[]>;
   rollback(slug: string, version: number): Promise<CmsPage>;
+  preview(slug: string, source?: 'draft' | 'published'): Promise<CmsPreviewResponse>;
+  widgets(): Promise<readonly CmsWidgetDefinition[]>;
+  translations(): Promise<{ entries: readonly CmsTranslationEntry[]; locale: 'en' | 'ar' }>;
+  navigation(): Promise<readonly CmsNavigationItem[]>;
+  activity(): Promise<readonly CmsActivityEvent[]>;
+  settings(): Promise<CmsSettings>;
 }
 
 type ResponseSchema<T> = { safeParse(value: unknown): { success: boolean; data?: T } };
@@ -76,6 +94,16 @@ export function createCmsApi(
         method: 'POST',
         body: { version },
       }),
+    preview: (slug, source = 'draft') =>
+      request(
+        `/cms/pages/${encodeURIComponent(slug)}/preview?source=${source}`,
+        cmsPreviewResponseSchema,
+      ),
+    widgets: () => request('/cms/widgets', cmsWidgetRegistryResponseSchema),
+    translations: () => request('/cms/translations', cmsTranslationsResponseSchema),
+    navigation: () => request('/cms/navigation', cmsNavigationResponseSchema),
+    activity: () => request('/cms/activity', cmsActivityResponseSchema),
+    settings: () => request('/cms/settings', cmsSettingsSchema),
   };
 }
 

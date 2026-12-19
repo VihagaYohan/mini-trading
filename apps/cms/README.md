@@ -19,6 +19,16 @@ Before Google OAuth is available, local development can use the explicit local-a
 `LOCAL_AUTH_EMAIL`, `LOCAL_AUTH_NAME`, and the matching `CMS_ADMIN_EMAILS` in `apps/api/.env`.
 The API local mode is development-only and must not be enabled in production.
 
-The first slice includes page list/create, section outline, draft save, publish, live preview, and
-version rollback. Translations, route references, and richer schema-generated inspectors build on
-the same contracts in subsequent CMS increments.
+The Content Studio currently includes:
+
+- the Pages list and custom-page creation flow;
+- a three-column editor with section outline, widget library, live preview, and draft/publish/rollback;
+- schema-backed Content, Data, Actions, Layout, and Visibility inspector tabs;
+- English/Arabic translation review with status filtering;
+- shared navigation routes and custom-page links;
+- read-only activity and environment settings screens;
+- loading, error, validation, empty, conflict, and sub-768px desktop guard states.
+
+The editor uses the same `@mini/contracts` widget and page schemas consumed by both clients. The
+metadata screens are read-only in this slice; page content mutations continue to use the existing
+validated draft and immutable release workflow.

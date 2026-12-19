@@ -6,6 +6,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { registerAuthRoutes, registerLocalAuthRoutes } from './adapters/in/http/auth.routes';
 import { registerWatchlistRoutes } from './adapters/in/http/watchlist.routes';
 import { registerPageRoutes } from './adapters/in/http/pages.routes';
+import { registerCmsMetadataRoutes } from './adapters/in/http/cms.routes';
 import { GoogleIdTokens } from './adapters/out/google';
 import { PostgresSessions } from './adapters/out/postgres/sessions';
 import { PostgresWatchlist } from './adapters/out/postgres/watchlist';
@@ -99,6 +100,7 @@ export async function buildApp(
       }
       registerWatchlistRoutes(scope, watchlist, sessions);
       registerPageRoutes(scope, pages, sessions, config.CMS_ADMIN_EMAILS, clock);
+      registerCmsMetadataRoutes(scope, pages, sessions, config.CMS_ADMIN_EMAILS, config, clock);
     });
   } else if (config.DATABASE_URL || config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED) {
     app.log.warn(

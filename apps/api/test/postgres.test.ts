@@ -487,6 +487,44 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
       version: 3,
       title: firstDraft.title,
     });
+    expect(
+      (await app.inject({ method: 'GET', url: '/cms/widgets', headers: authorization(admin) }))
+        .statusCode,
+    ).toBe(200);
+    expect(
+      (
+        await app.inject({ method: 'GET', url: '/cms/translations', headers: authorization(admin) })
+      ).json(),
+    ).toMatchObject({ locale: 'en' });
+    expect(
+      (
+        await app.inject({ method: 'GET', url: '/cms/navigation', headers: authorization(admin) })
+      ).json(),
+    ).toEqual(
+      expect.arrayContaining([{ name: 'home', path: '/', source: 'system', status: 'published' }]),
+    );
+    expect(
+      (await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(admin) }))
+        .statusCode,
+    ).toBe(200);
+    expect(
+      (
+        await app.inject({ method: 'GET', url: '/cms/settings', headers: authorization(admin) })
+      ).json(),
+    ).toMatchObject({ environment: 'development', adminEmails: ['admin@example.org'] });
+    expect(
+      (
+        await app.inject({
+          method: 'GET',
+          url: '/cms/pages/home/preview?source=published',
+          headers: authorization(admin),
+        })
+      ).json(),
+    ).toMatchObject({ source: 'published', content: { title: firstDraft.title } });
+    expect(
+      (await app.inject({ method: 'GET', url: '/cms/activity', headers: authorization(user) }))
+        .statusCode,
+    ).toBe(403);
   } finally {
     await app.close();
     await client.end();
