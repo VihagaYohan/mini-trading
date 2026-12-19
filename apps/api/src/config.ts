@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { cmsServiceLinkSchema } from '@mini/contracts';
 
 /** Compared with the Origin header letter by letter, so a path or trailing slash never matches. */
 const webOriginSchema = z
@@ -73,6 +74,10 @@ const envSchema = z
           .filter(Boolean),
       )
       .pipe(z.array(z.string().regex(/^[a-z0-9.-]+$/i))),
+    // Human-facing dashboard/build links, not analytics ingestion endpoints or API keys.
+    CMS_POSTHOG_URL: cmsServiceLinkSchema.optional(),
+    CMS_WEB_PREVIEW_URL: cmsServiceLinkSchema.optional(),
+    CMS_MOBILE_PREVIEW_URL: cmsServiceLinkSchema.optional(),
     /** Another seed gives another market. Servers with the same seed show the same prices. */
     SIMULATOR_SEED: z.coerce.number().int().default(42),
     /**
@@ -83,6 +88,18 @@ const envSchema = z
     TICK_INTERVAL_MS: z.coerce.number().int().min(50).max(60_000).default(500),
   })
   .superRefine((config, context) => {
+    if (config.NODE_ENV === 'production') {
+      for (const key of [
+        'CMS_POSTHOG_URL',
+        'CMS_WEB_PREVIEW_URL',
+        'CMS_MOBILE_PREVIEW_URL',
+      ] as const) {
+        const url = config[key];
+        if (url && URL.canParse(url) && new URL(url).protocol !== 'https:') {
+          context.addIssue({ code: 'custom', path: [key], message: 'Use HTTPS in production' });
+        }
+      }
+    }
     if (!config.LOCAL_AUTH_ENABLED) return;
     if (config.NODE_ENV === 'production') {
       context.addIssue({

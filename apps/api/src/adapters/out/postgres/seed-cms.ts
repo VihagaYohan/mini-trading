@@ -286,6 +286,7 @@ export async function seedCmsPages(db: Database): Promise<void> {
             content,
             status:
               version === seed.publishedVersion ? ('published' as const) : ('archived' as const),
+            releaseOperation: 'publish' as const,
             ...(version === seed.publishedVersion ? { note: seed.note } : {}),
             publishedBy: seed.editorId,
             publishedAt: SEEDED_AT,

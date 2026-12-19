@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import {
   pageContentSchema,
@@ -12,6 +12,7 @@ import {
   PageReleaseValidationError,
 } from '../../../application/errors';
 import type {
+  CmsPageActivity,
   CmsPageContent,
   CmsPageRecord,
   CmsPageRevision,
@@ -98,6 +99,124 @@ export class PostgresPages implements PageStore {
       .leftJoin(appUser, eq(cmsPage.draftUpdatedBy, appUser.id))
       .orderBy(asc(cmsPage.slug));
     return rows.map(({ page, editorName }) => summaryOf(page, editorName));
+  }
+
+  async listDrafts() {
+    const rows = await this.db
+      .select({ content: cmsPage.draftContent, publishedVersion: cmsPage.publishedVersion })
+      .from(cmsPage)
+      .orderBy(asc(cmsPage.slug));
+    return rows.map(({ content, publishedVersion }) => ({
+      draft: contentOf(content),
+      publishedVersion,
+    }));
+  }
+
+  /** Releases are immutable; draft storage retains only the latest unpublished edit. */
+  async listActivity(limit: number): Promise<CmsPageActivity[]> {
+    return this.db.transaction(
+      async (tx) => {
+        const releases = await tx
+          .select({
+            pageId: cmsPageVersion.pageId,
+            pageSlug: cmsPage.slug,
+            pageTitle: sql<string | null>`${cmsPageVersion.content} -> 'title' ->> 'en'`,
+            actorId: cmsPageVersion.publishedBy,
+            actor: appUser.email,
+            actorName: appUser.name,
+            at: cmsPageVersion.publishedAt,
+            version: cmsPageVersion.version,
+            releaseNote: cmsPageVersion.note,
+            operation: cmsPageVersion.releaseOperation,
+          })
+          .from(cmsPageVersion)
+          .innerJoin(cmsPage, eq(cmsPageVersion.pageId, cmsPage.id))
+          .innerJoin(appUser, eq(cmsPageVersion.publishedBy, appUser.id))
+          .orderBy(
+            sql`${cmsPageVersion.publishedAt} DESC NULLS LAST`,
+            sql`${cmsPageVersion.version} DESC NULLS LAST`,
+            asc(cmsPageVersion.pageId),
+          )
+          .limit(limit);
+        const drafts = await tx
+          .select({
+            pageId: cmsPage.id,
+            pageSlug: cmsPage.slug,
+            pageTitle: cmsPage.titleEn,
+            actorId: cmsPage.draftUpdatedBy,
+            actor: appUser.email,
+            actorName: appUser.name,
+            at: cmsPage.draftUpdatedAt,
+            version: cmsPage.draftVersion,
+            publishedVersion: cmsPage.publishedVersion,
+          })
+          .from(cmsPage)
+          .innerJoin(appUser, eq(cmsPage.draftUpdatedBy, appUser.id))
+          .leftJoin(
+            cmsPageVersion,
+            and(
+              eq(cmsPageVersion.pageId, cmsPage.id),
+              eq(cmsPageVersion.version, cmsPage.publishedVersion),
+            ),
+          )
+          .where(
+            or(
+              isNull(cmsPage.publishedVersion),
+              ne(cmsPage.draftVersion, cmsPage.publishedVersion),
+              // Migration 0005 may have given an existing pending draft the same revision as its release.
+              ne(cmsPage.draftContent, cmsPageVersion.content),
+              gt(cmsPage.draftUpdatedAt, cmsPageVersion.publishedAt),
+            ),
+          )
+          .orderBy(desc(cmsPage.draftUpdatedAt), desc(cmsPage.draftVersion), asc(cmsPage.id))
+          .limit(limit);
+
+        const activity: { pageId: string; event: CmsPageActivity }[] = releases.map(
+          ({ operation, pageId, ...release }) => ({
+            pageId,
+            event: {
+              ...release,
+              id: `${release.pageSlug}:published:${release.version}`,
+              pageTitle: release.pageTitle?.trim() || release.pageSlug,
+              actorName: release.actorName?.trim() || null,
+              // Legacy versions used the generated release note as the only rollback indicator.
+              type:
+                operation === 'rollback' ||
+                (operation === null &&
+                  /^Rollback to version [1-9]\d*$/.test(release.releaseNote ?? ''))
+                  ? 'rolled_back'
+                  : 'published',
+              summary: release.releaseNote || `Published version ${release.version}`,
+            },
+          }),
+        );
+        for (const { publishedVersion, pageId, ...draft } of drafts) {
+          const created = publishedVersion === null && draft.version === 1;
+          activity.push({
+            pageId,
+            event: {
+              ...draft,
+              actorName: draft.actorName?.trim() || null,
+              id: `${draft.pageSlug}:draft:${draft.version}`,
+              type: created ? 'created' : 'draft_saved',
+              releaseNote: null,
+              summary: `${created ? 'Page created' : 'Draft saved'} for ${draft.pageTitle}`,
+            },
+          });
+        }
+        return activity
+          .sort(
+            (a, b) =>
+              b.event.at - a.event.at ||
+              b.event.version - a.event.version ||
+              (a.pageId < b.pageId ? -1 : a.pageId > b.pageId ? 1 : 0) ||
+              (a.event.id < b.event.id ? -1 : a.event.id > b.event.id ? 1 : 0),
+          )
+          .slice(0, limit)
+          .map(({ event }) => event);
+      },
+      { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    );
   }
 
   async get(slug: string) {
@@ -196,6 +315,7 @@ export class PostgresPages implements PageStore {
         content,
         status: 'published',
         note: note ?? null,
+        releaseOperation: 'publish',
         publishedBy: actor,
         publishedAt: now,
       });
@@ -252,6 +372,7 @@ export class PostgresPages implements PageStore {
         content,
         status: 'published',
         note: `Rollback to version ${version}`,
+        releaseOperation: 'rollback',
         publishedBy: actor,
         publishedAt: now,
       });

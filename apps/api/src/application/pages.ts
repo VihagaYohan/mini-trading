@@ -13,6 +13,14 @@ export class Pages {
     return this.store.list();
   }
 
+  listDrafts() {
+    return this.store.listDrafts();
+  }
+
+  listActivity() {
+    return this.store.listActivity(100);
+  }
+
   get(slug: string) {
     return this.store.get(slug);
   }
