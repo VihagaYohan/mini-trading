@@ -12,6 +12,7 @@
     "./market": "./src/market/index.ts",
     "./page": "./src/page.ts",
     "./page-client": "./src/page-client.ts",
+    "./page-widgets": "./src/page-widgets/index.ts",
     "./size": "./src/size.ts",
     "./shell": "./src/shell.ts",
     "./watchlist": "./src/watchlist/index.ts"

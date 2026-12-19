@@ -1,5 +1,4 @@
 import { ThemeProvider } from '@sarwa/ui';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider as ReduxProvider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -12,12 +11,12 @@ import { FontsProvider } from './fonts';
 import { I18nProvider, useAppI18n } from './i18n';
 import { MarketProvider } from './market';
 import { PageProvider } from './page';
+import { QueryProvider } from './query';
 import { SessionProvider } from './session';
 import { SocketProvider } from './socket';
 import { WindowSizeProvider } from './window-size';
 import { WatchlistProvider } from './watchlist';
 
-const queryClient = new QueryClient();
 const store = configureStore({ reducer: { quotes: quotesReducer } });
 
 function DesignSystemProvider({ children }: PropsWithChildren) {
@@ -35,7 +34,7 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <SafeAreaProvider>
       <WindowSizeProvider>
-        <QueryClientProvider client={queryClient}>
+        <QueryProvider>
           <ReduxProvider store={store}>
             <AnalyticsProvider>
               <I18nProvider>
@@ -55,7 +54,7 @@ export function AppProviders({ children }: PropsWithChildren) {
               </I18nProvider>
             </AnalyticsProvider>
           </ReduxProvider>
-        </QueryClientProvider>
+        </QueryProvider>
       </WindowSizeProvider>
     </SafeAreaProvider>
   );
