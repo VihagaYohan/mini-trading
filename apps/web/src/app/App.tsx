@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { AppShell } from './AppShell';
-import { HomeScreen } from './HomeScreen';
+import { CmsPageRoute, HomeScreen } from './HomeScreen';
 import { MarketsScreen } from './MarketsScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { WatchlistScreen } from './WatchlistScreen';
@@ -17,7 +17,7 @@ export function App() {
           <Route path="watchlist" element={<WatchlistScreen />} />
           <Route path="watchlist/:symbol" element={<WatchlistScreen />} />
           <Route path="settings" element={<SettingsScreen />} />
-          <Route path="page/:slug" element={<HomeScreen />} />
+          <Route path="page/:slug" element={<CmsPageRoute />} />
           <Route path="*" element={<Navigate replace to="/" />} />
         </Route>
       </Routes>

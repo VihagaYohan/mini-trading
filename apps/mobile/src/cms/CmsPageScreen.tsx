@@ -92,11 +92,14 @@ export function CmsPageScreen({ slug, fallback }: CmsPageScreenProps) {
       : [];
   const skippedKey = `${page.data?.version}:${skipped.map((section) => section.id).join(',')}`;
   const reported = useRef<string>(undefined);
+  const latestSkipped = useRef(skipped);
+  latestSkipped.current = skipped;
   useEffect(() => {
-    if (!skipped.length || reported.current === skippedKey) return;
+    if (!latestSkipped.current.length || reported.current === skippedKey) return;
     reported.current = skippedKey;
-    for (const section of skipped) analytics.track('cms_section_skipped', { slug, ...section });
-    // `skipped` is read through its key.
+    for (const section of latestSkipped.current) {
+      analytics.track('cms_section_skipped', { slug, ...section });
+    }
   }, [analytics, skippedKey, slug]);
 
   // Pull to refresh: the page and every query its sections show.
