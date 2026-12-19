@@ -1,5 +1,4 @@
 import { pageContentSchema, type PageContent } from '@mini/contracts';
-import { eq } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { appUser, cmsPage, cmsPageVersion } from './schema';
 
@@ -252,55 +251,10 @@ export const CMS_SEED_PAGES: readonly {
 /** Seeds demo pages once and never overwrites content edited through the CMS. */
 export async function seedCmsPages(db: Database): Promise<void> {
   for (const actor of SEEDED_ACTORS) {
-    await db
-      .insert(appUser)
-      .values(actor)
-      .onConflictDoUpdate({
-        target: appUser.id,
-        set: { email: actor.email, name: actor.name },
-      });
+    await db.insert(appUser).values(actor).onConflictDoNothing({ target: appUser.id });
   }
 
   for (const seed of CMS_SEED_PAGES) {
-    const [existing] = await db
-      .select({ id: cmsPage.id, draftContent: cmsPage.draftContent })
-      .from(cmsPage)
-      .where(eq(cmsPage.slug, seed.content.slug));
-    if (existing) {
-      // The demo seed is allowed to repair its own presentation metadata, but never its content.
-      if (existing.id !== seed.id) continue;
-      const existingContent = pageContentSchema.parse(existing.draftContent);
-      await db.transaction(async (tx) => {
-        await tx
-          .update(cmsPage)
-          .set({
-            draftUpdatedBy: seed.editorId,
-            draftVersion: seed.draftVersion,
-            publishedVersion: seed.publishedVersion,
-          })
-          .where(eq(cmsPage.id, existing.id));
-        const versions = await tx
-          .select({ version: cmsPageVersion.version })
-          .from(cmsPageVersion)
-          .where(eq(cmsPageVersion.pageId, existing.id));
-        const knownVersions = new Set(versions.map(({ version }) => version));
-        const missing = Array.from({ length: seed.publishedVersion }, (_, index) => index + 1)
-          .filter((version) => !knownVersions.has(version))
-          .map((version) => ({
-            pageId: existing.id,
-            version,
-            content: existingContent,
-            status:
-              version === seed.publishedVersion ? ('published' as const) : ('archived' as const),
-            ...(version === seed.publishedVersion ? { note: seed.note } : {}),
-            publishedBy: seed.editorId,
-            publishedAt: SEEDED_AT,
-          }));
-        if (missing.length) await tx.insert(cmsPageVersion).values(missing);
-      });
-      continue;
-    }
-
     const content = pageContentSchema.parse(seed.content);
     await db.transaction(async (tx) => {
       const [page] = await tx
@@ -317,8 +271,11 @@ export async function seedCmsPages(db: Database): Promise<void> {
           draftVersion: seed.draftVersion,
           publishedVersion: seed.publishedVersion,
         })
+        .onConflictDoNothing({ target: cmsPage.slug })
         .returning({ id: cmsPage.id });
-      if (!page) throw new Error(`Could not seed CMS page ${content.slug}`);
+      // A page may already contain editor-owned drafts and releases. Leaving it untouched
+      // also makes concurrent seed runs safe without a separate existence check.
+      if (!page) return;
 
       await tx.insert(cmsPageVersion).values(
         Array.from({ length: seed.publishedVersion }, (_, index) => {

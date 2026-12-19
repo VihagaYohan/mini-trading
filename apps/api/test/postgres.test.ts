@@ -9,6 +9,7 @@ import {
 import { PostgresWatchlist } from '../src/adapters/out/postgres/watchlist';
 import { Watchlist } from '../src/application/watchlist';
 import { PostgresSessions } from '../src/adapters/out/postgres/sessions';
+import { PostgresPages } from '../src/adapters/out/postgres/pages';
 import { Auth } from '../src/application/auth';
 import {
   StockNotFoundError,
@@ -32,9 +33,49 @@ import {
   watchlistItem,
 } from '../src/adapters/out/postgres/schema';
 import { seedMarket, seedStocks } from '../src/adapters/out/postgres/seed';
+import { seedCmsPages } from '../src/adapters/out/postgres/seed-cms';
 import { SEED_STOCKS } from '../src/adapters/out/seed-stocks';
 import { PriceModel, REFERENCE_DAY } from '../src/domain/price-model';
 import { MINUTE, HOUR, DAY, startOfDay } from '../src/domain/time';
+
+it('preserves edited CMS drafts and published history when demo pages are reseeded', async () => {
+  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const client = postgres(container.getConnectionUri());
+  try {
+    const db = drizzle(client);
+    await migrate(db, { migrationsFolder: './drizzle' });
+    await seedCmsPages(db);
+    const store = new PostgresPages(db);
+    expect(await store.list()).toHaveLength(5);
+    const home = await store.get('home');
+    if (!home) throw new Error('Missing seeded home page');
+
+    const actor = crypto.randomUUID();
+    await db.insert(appUser).values({ id: actor, name: 'Editor' });
+    await store.saveDraft(
+      'home',
+      { ...home.draft, title: { en: 'Edited', ar: 'محرر' } },
+      actor,
+      2_000,
+    );
+    await store.publish('home', undefined, actor, 3_000);
+    await store.saveDraft(
+      'home',
+      { ...home.draft, title: { en: 'New draft', ar: 'مسودة' } },
+      actor,
+      4_000,
+    );
+    const before = await store.get('home');
+
+    await seedCmsPages(db);
+
+    expect(await store.get('home')).toEqual(before);
+    expect(await store.list()).toHaveLength(5);
+  } finally {
+    await client.end();
+    await container.stop();
+  }
+}, 120_000);
 
 it('migrates and reseeds closed simulator history on fresh Postgres', async () => {
   const container = await new PostgreSqlContainer('postgres:16-alpine').start();
