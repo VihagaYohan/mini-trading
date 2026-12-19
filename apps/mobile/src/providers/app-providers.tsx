@@ -1,4 +1,4 @@
-import { ThemeProvider } from '@sarwa/ui';
+import { ThemeProvider, ToastProvider } from '@sarwa/ui';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider as ReduxProvider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -21,11 +21,11 @@ const store = configureStore({ reducer: { quotes: quotesReducer } });
 
 function DesignSystemProvider({ children }: PropsWithChildren) {
   const scheme = useColorScheme();
-  const { locale } = useAppI18n();
+  const { locale, t } = useAppI18n();
 
   return (
     <ThemeProvider theme={scheme === 'dark' ? 'dark' : 'light'} language={locale}>
-      {children}
+      <ToastProvider closeLabel={t('common.close')}>{children}</ToastProvider>
     </ThemeProvider>
   );
 }

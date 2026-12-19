@@ -1,23 +1,15 @@
-import {
-  filterMarketItems,
-  quoteChangeOf,
-  sortMarketItems,
-  useStocks,
-  type MarketSort,
-} from '@mini/core/market';
+import { filterMarketItems, sortMarketItems, useStocks, type MarketSort } from '@mini/core/market';
 import { useSizeClass } from '@mini/core/size';
-import { formatPercentChange, formatPrice } from '@mini/core/i18n';
 import {
-  Button,
   ConnectionStatus,
   Dialog,
   EmptyState,
   ErrorState,
+  IconButton,
   Input,
   List,
   SegmentedControl,
   Stack,
-  StockRow,
   StockRowSkeleton,
   Text,
 } from '@sarwa/ui';
@@ -28,10 +20,12 @@ import { useRouter } from 'expo-router';
 
 import { useAnalytics } from '@/providers/analytics';
 import { useAppI18n } from '@/providers/i18n';
-import { useLiveQuote, useQuoteSubscription, useSocketStatus } from '@/providers/socket';
+import { useQuoteSubscription, useSocketStatus } from '@/providers/socket';
 import { useMarketClient } from '@/providers/market';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 import { SCREEN_EDGES } from '@/shell/edges';
+
+import { MarketRow } from './MarketRow';
 
 const SORTS: readonly MarketSort[] = ['name', 'price', 'percentChange', 'watchlistFirst'];
 
@@ -82,13 +76,20 @@ export function MarketsScreen() {
     <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Stack gap={16}>
+          {/* As in the design: the title with sort at its end, then the market's hours. */}
           <Stack gap={4}>
-            <Text variant="titleLg" heading={1}>
-              {t('markets.title')}
-            </Text>
-            <Text variant="caption" tone="secondary">
-              {t('markets.subtitle')}
-            </Text>
+            <Stack direction="row" justify="between" align="center" gap={8}>
+              <Text variant="titleLg" heading={1}>
+                {t('markets.title')}
+              </Text>
+              <IconButton
+                icon="sort"
+                variant="ghost"
+                accessibilityLabel={`${t('markets.sort.title')}: ${sortLabel}`}
+                onPress={() => setSortOpen(true)}
+                testID="markets-sort"
+              />
+            </Stack>
             <Text variant="caption" tone="muted">
               {t('common.simulatedMarket')}
             </Text>
@@ -113,18 +114,6 @@ export function MarketsScreen() {
             placeholder={t('markets.search.placeholder')}
             clearLabel={t('markets.search.clear')}
           />
-          <Stack direction="row" justify="between" align="center" gap={8}>
-            <Text variant="label" tone="secondary">
-              {t('markets.sort.title')}: {sortLabel}
-            </Text>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon="sort"
-              label={t('markets.sort.title')}
-              onPress={() => setSortOpen(true)}
-            />
-          </Stack>
           {stocks.isPending ? (
             <Stack gap={8} testID="markets-loading">
               {[0, 1, 2, 3, 4].map((index) => (
@@ -187,54 +176,6 @@ export function MarketsScreen() {
         />
       </Dialog>
     </SafeAreaView>
-  );
-}
-
-function MarketRow({
-  item,
-  saved,
-  disabled,
-  onToggle,
-  onPress,
-  stale,
-}: {
-  item: NonNullable<ReturnType<typeof useStocks>['data']>['items'][number];
-  saved: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-  onPress: () => void;
-  stale: boolean;
-}) {
-  const { t } = useAppI18n();
-  const live = useLiveQuote(item.stock.symbol);
-  const current = live ?? item.quote;
-  const change = quoteChangeOf(current);
-  return (
-    <StockRow
-      symbol={item.stock.symbol}
-      name={item.stock.name}
-      logoUrl={item.stock.logoUrl}
-      price={current.price}
-      priceText={formatPrice(current.price)}
-      direction={change.direction}
-      changeText={formatPercentChange(change.ratio)}
-      sparkline={item.sparkline}
-      accessibilityLabel={t(`stock.spoken.${change.direction}` as const, {
-        symbol: item.stock.symbol,
-        name: item.stock.name,
-        price: formatPrice(current.price),
-        percent: formatPercentChange(change.ratio),
-      })}
-      star={{
-        saved,
-        onToggle,
-        accessibilityLabel: t('watchlist.starLabel', { symbol: item.stock.symbol }),
-        disabled,
-      }}
-      onPress={onPress}
-      stale={stale || !live}
-      testID={`market-row-${item.stock.symbol}`}
-    />
   );
 }
 
