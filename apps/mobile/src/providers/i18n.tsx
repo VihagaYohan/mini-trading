@@ -3,6 +3,8 @@ import * as Localization from 'expo-localization';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 
+import { syncLayoutDirection } from './direction';
+
 const i18nStorage = {
   getItem: (key: string) => SecureStore.getItemAsync(key),
   setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value),
@@ -22,7 +24,8 @@ export function I18nProvider({ children }: PropsWithChildren) {
         if (__DEV__) console.warn(`[i18n] ${problem}`, cause);
       },
     }).then((instance) => {
-      if (mounted) setI18n(instance);
+      // A reload is coming when the direction had to change: the old layout would only flash.
+      if (mounted && !syncLayoutDirection(instance.locale)) setI18n(instance);
     });
 
     return () => {

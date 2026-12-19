@@ -73,7 +73,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
-    'expo-localization',
+    // RTL follows the language (on by default since SDK 58); iOS also needs the language listed.
+    ['expo-localization', { supportedLocales: { ios: ['en', 'ar'], android: ['en', 'ar'] } }],
     'expo-secure-store',
     [
       'expo-splash-screen',

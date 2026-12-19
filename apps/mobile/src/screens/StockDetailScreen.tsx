@@ -208,7 +208,11 @@ export function StockDetailScreen({ symbol: propSymbol }: { symbol?: string }) {
                     low: quote.low,
                     high: quote.high,
                     current: quote.price,
-                    accessibilityLabel: `${t('stock.stats.dayRange')}: ${formatPrice(quote.low)}–${formatPrice(quote.high)}, ${formatPrice(quote.price)}`,
+                    accessibilityLabel: t('stock.stats.dayRangeSpoken', {
+                      low: formatPrice(quote.low),
+                      high: formatPrice(quote.high),
+                      price: formatPrice(quote.price),
+                    }),
                   }
                 : undefined
             }
