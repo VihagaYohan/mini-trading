@@ -30,9 +30,12 @@ changes to the React trading or Expo clients.
 
 ## States and verification
 
-The existing loading, error, empty, create, desktop guard, and authorization
-states remain in place. The list remains usable at the existing desktop and
-mobile fallback breakpoints; the table hides secondary columns on narrow screens.
+The existing loading, error, empty, create, and authorization states remain in
+place. The 1440 and 1280 design frames determine the desktop geometry. Compact
+layouts retain every Pages column as labeled card metadata and use a navigation
+drawer. The editor stacks its panels and the remaining CMS screens stay accessible.
+Frame-only colors are named in the CMS token stylesheet because they are not bound
+to shared variables in the design export.
 
 Run the contract, API seed, and CMS unit tests, package typechecks and lint, and
 the CMS production build. The Postgres integration check requires Docker and a

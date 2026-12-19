@@ -15,6 +15,21 @@ export function pageUsageLabel(kind: PageSummary['kind']): string {
   return 'Custom';
 }
 
+const pageKindOrder: Record<PageSummary['kind'], number> = {
+  home: 0,
+  stockDetail: 1,
+  custom: 2,
+};
+
+/** System pages stay discoverable, followed by the most recently edited custom pages. */
+export function sortPagesForStudio(pages: readonly PageSummary[]): PageSummary[] {
+  return [...pages].sort(
+    (first, second) =>
+      pageKindOrder[first.kind] - pageKindOrder[second.kind] ||
+      second.draftUpdatedAt - first.draftUpdatedAt,
+  );
+}
+
 export function formatRelativeTime(timestamp: number, now = Date.now()): string {
   const elapsed = Math.max(0, now - timestamp);
   const minutes = Math.floor(elapsed / 60_000);

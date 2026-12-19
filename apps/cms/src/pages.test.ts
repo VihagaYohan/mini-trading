@@ -1,6 +1,12 @@
 import type { PageSummary } from '@mini/contracts';
 import { describe, expect, it } from 'vitest';
-import { formatRelativeTime, isPagePublished, pageUsageLabel, pageVersion } from './pages';
+import {
+  formatRelativeTime,
+  isPagePublished,
+  pageUsageLabel,
+  pageVersion,
+  sortPagesForStudio,
+} from './pages';
 
 const page = (overrides: Partial<PageSummary> = {}): PageSummary => ({
   id: '00000000-0000-4000-8000-000000000001',
@@ -37,5 +43,21 @@ describe('CMS Pages presentation model', () => {
     expect(formatRelativeTime(now - 4 * 60_000, now)).toBe('4 min ago');
     expect(formatRelativeTime(now - 2 * 60 * 60_000, now)).toBe('2 hr ago');
     expect(formatRelativeTime(now - 24 * 60 * 60_000, now)).toBe('Yesterday');
+  });
+
+  it('keeps system pages first and orders custom pages by most recent edit without mutating the response', () => {
+    const pages = [
+      page({ kind: 'custom', slug: 'older', draftUpdatedAt: 1 }),
+      page({ kind: 'stockDetail', slug: 'stock-detail' }),
+      page({ kind: 'custom', slug: 'newer', draftUpdatedAt: 2 }),
+      page(),
+    ];
+    expect(sortPagesForStudio(pages).map(({ slug }) => slug)).toEqual([
+      'home',
+      'stock-detail',
+      'newer',
+      'older',
+    ]);
+    expect(pages[0]?.slug).toBe('older');
   });
 });

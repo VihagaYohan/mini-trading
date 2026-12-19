@@ -1,0 +1,15 @@
+/* Unbound fills from CMS · Pages · 1440/1280 in the Pencil export. Keep these
+ * studio-only roles here until the design defines corresponding shared variables. */
+.cms-shell {
+  --cms-color-nav-text: #e6f0e9;
+  --cms-color-nav-caption: #b1ccb8;
+  --cms-color-nav-selected: #c5ff94;
+  --cms-color-table-header: #f0f4f1;
+  --cms-color-preview: #e9effd;
+  --cms-color-preview-text: #335ba0;
+  --cms-color-avatar: #dbefd8;
+  --cms-color-published: #e7f4e9;
+  --cms-color-published-text: #176639;
+  --cms-color-draft: #fff0db;
+  --cms-color-draft-text: #8a4d0f;
+}
