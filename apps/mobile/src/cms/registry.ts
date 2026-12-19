@@ -15,7 +15,7 @@ import {
   StockList,
   StockRow,
 } from '@sarwa/ui';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { Linking } from 'react-native';
 
 import { useAnalytics } from '@/providers/analytics';
@@ -49,11 +49,14 @@ export function useSavedStocks() {
     () => new Set(watchlist.data?.items.map((item) => item.symbol)),
     [watchlist.data],
   );
-  return {
-    saved,
-    toggle: (symbol: string) => toggle.mutate({ symbol, enabled: !saved.has(symbol) }),
-    pending: toggle.isPending,
-  };
+  // Stable, so screens can keep it in their memos: it reads the latest state when called.
+  const latest = useRef({ saved, mutate: toggle.mutate });
+  latest.current = { saved, mutate: toggle.mutate };
+  const toggleSymbol = useCallback((symbol: string) => {
+    const { saved: now, mutate } = latest.current;
+    mutate({ symbol, enabled: !now.has(symbol) });
+  }, []);
+  return { saved, toggle: toggleSymbol, pending: toggle.isPending };
 }
 
 const services: Omit<PageWidgetServices, 'onSectionError'> = {

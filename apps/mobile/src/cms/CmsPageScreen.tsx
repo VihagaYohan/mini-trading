@@ -5,7 +5,15 @@ import { isPageMissing, usePage } from '@mini/core/page-client';
 import { ConnectionStatus, EmptyState, ErrorState, Skeleton, Stack, Text } from '@sarwa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useCallback, useContext, useEffect, useMemo, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from 'react';
 import { Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -77,20 +85,35 @@ export function CmsPageScreen({ slug, fallback }: CmsPageScreenProps) {
 
   // Skipped sections are left out without a trace on screen (an unknown widget would only
   // confuse), but the editors hear of them.
-  const skipped = rendered?.status === 'ok' ? rendered.skippedSections : undefined;
+  // Once per published version: re-renders (a refetch, pull to refresh) report nothing new.
+  const skipped =
+    rendered?.status === 'ok'
+      ? rendered.skippedSections.filter((section) => section.reason !== 'notVisible')
+      : [];
+  const skippedKey = `${page.data?.version}:${skipped.map((section) => section.id).join(',')}`;
+  const reported = useRef<string>(undefined);
   useEffect(() => {
-    for (const section of skipped ?? []) {
-      if (section.reason !== 'notVisible')
-        analytics.track('cms_section_skipped', { slug, ...section });
-    }
-  }, [analytics, skipped, slug]);
+    if (!skipped.length || reported.current === skippedKey) return;
+    reported.current = skippedKey;
+    for (const section of skipped) analytics.track('cms_section_skipped', { slug, ...section });
+    // `skipped` is read through its key.
+  }, [analytics, skippedKey, slug]);
 
   // Pull to refresh: the page and every query its sections show.
   const [refreshing, setRefreshing] = useState(false);
   const refresh = useCallback(async () => {
     setRefreshing(true);
-    await queryClient.refetchQueries({ type: 'active' }).finally(() => setRefreshing(false));
-  }, [queryClient]);
+    // Only what a CMS page shows: other tabs keep their own refresh.
+    await queryClient
+      .refetchQueries({
+        type: 'active',
+        predicate: ({ queryKey }) =>
+          (queryKey[0] === 'page' && queryKey[1] === slug) ||
+          queryKey[0] === 'market' ||
+          queryKey[0] === 'watchlist',
+      })
+      .finally(() => setRefreshing(false));
+  }, [queryClient, slug]);
 
   if (restoring || (page.isPending && page.fetchStatus !== 'paused')) return <PageSkeleton />;
 

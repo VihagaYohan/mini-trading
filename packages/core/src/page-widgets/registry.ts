@@ -64,7 +64,11 @@ export function createWidgetRegistry(
     (context: PageWidgetContext) =>
       h(
         SectionBoundary,
-        { onError: (error: unknown) => services.onSectionError?.(error, context.section.id) },
+        {
+          // A new publish of the page tries a failed section again.
+          resetKey: context.page.version,
+          onError: (error: unknown) => services.onSectionError?.(error, context.section.id),
+        },
         h(Binding, { ...deps, context: context as Context<W> }),
       );
   return {
@@ -84,12 +88,17 @@ export function createWidgetRegistry(
 }
 
 class SectionBoundary extends Component<
-  { onError: (error: unknown) => void; children?: ReactNode },
+  { resetKey: unknown; onError: (error: unknown) => void; children?: ReactNode },
   { failed: boolean }
 > {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  override componentDidUpdate(previous: { resetKey: unknown }) {
+    if (this.state.failed && previous.resetKey !== this.props.resetKey) {
+      this.setState({ failed: false });
+    }
   }
   override componentDidCatch(error: unknown) {
     this.props.onError(error);
@@ -324,9 +333,11 @@ function StockCarouselBinding(props: Bindings & { context: Context<'stockCarouse
 function MoversBinding(props: Bindings & { context: Context<'marketMovers'> }) {
   const { views, services, context } = props;
   const { t } = services.useI18n();
-  const [direction, setDirection] = useState<MoversDirection>(
-    context.section.data.params.direction ?? 'gainers',
-  );
+  // The editor's direction, until the user picks a tab; a publish that changes it wins again.
+  const initial = context.section.data.params.direction ?? 'gainers';
+  const [picked, setPicked] = useState<{ from: MoversDirection; value: MoversDirection }>();
+  const direction = picked?.from === initial ? picked.value : initial;
+  const setDirection = (value: MoversDirection) => setPicked({ from: initial, value });
   const { symbols, bySymbol, group } = useSectionStocks(props, context, direction);
   const { header, testID, ...list } = group;
   return h(views.MarketMovers, {
@@ -370,17 +381,23 @@ function MarketSummaryBinding({
     value,
     percent,
   });
-  return h(views.MarketSummaryCard, {
+  const card = {
     title: context.section.props.title?.[locale] ?? t('home.marketOverview'),
-    subtitle: `${name} · ${t('common.simulatedMarket')}`,
+    subtitle: t('home.summary.subtitle', { name, market: t('common.simulatedMarket') }),
     valueText: value,
     direction: change?.direction ?? 'flat',
     changeText: change ? `${formatPriceChange(change.absolute)} (${percent})` : '',
     changeLabel: spoken,
     prices: first?.sparkline ?? [],
     loading: stocks.isPending,
-    onPress: () => context.trigger('onPress'),
-    accessibilityLabel: spoken,
     testID: `cms-${context.section.id}`,
-  });
+  };
+  // Pressable only when the CMS set where it leads.
+  return context.section.actions.onPress
+    ? h(views.MarketSummaryCard, {
+        ...card,
+        onPress: () => context.trigger('onPress'),
+        accessibilityLabel: spoken,
+      })
+    : h(views.MarketSummaryCard, card);
 }

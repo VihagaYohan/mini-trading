@@ -6,6 +6,7 @@ export default {
   'home.marketOverview': 'نظرة على السوق',
   'home.simulatedIndex': 'مؤشر تجريبي',
   // قيم بلا إشارة: الكلمات تذكر الاتجاه.
+  'home.summary.subtitle': '{{name}} · {{market}}',
   'home.summary.changeUp': 'ارتفاع {{change}}، {{percent}} اليوم',
   'home.summary.changeDown': 'انخفاض {{change}}، {{percent}} اليوم',
   'home.summary.changeFlat': 'دون تغيير اليوم',

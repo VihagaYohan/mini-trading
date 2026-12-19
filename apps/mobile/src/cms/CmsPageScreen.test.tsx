@@ -140,6 +140,19 @@ it('renders the page from its sections, and reports the widget it cannot show', 
   );
 });
 
+it('reports a skipped section once per published version, not on every render', async () => {
+  mocks.page.mockReturnValue(query({ data: home }));
+  const { rerender } = await renderScreen();
+  await rerender(
+    <ThemeProvider theme="light" language="en">
+      <CmsPageScreen slug="home" />
+    </ThemeProvider>,
+  );
+  expect(mocks.track.mock.calls.filter(([event]) => event === 'cms_section_skipped')).toHaveLength(
+    1,
+  );
+});
+
 it('keeps the last good page offline, under the offline banner', async () => {
   mocks.online.value = false;
   mocks.page.mockReturnValue(query({ data: home, isError: true, isFallback: true }));

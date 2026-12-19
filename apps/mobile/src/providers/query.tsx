@@ -9,6 +9,9 @@ import { useEffect, useState, type PropsWithChildren } from 'react';
 import { AppState, Platform } from 'react-native';
 
 export const queryClient = new QueryClient();
+// Restored pages must outlive the default 5 minutes without an observer, or a page not opened
+// soon after launch would drop out of the next save and lose its offline copy.
+queryClient.setQueryDefaults(['page'], { gcTime: PAGE_CACHE_MAX_AGE });
 
 // TanStack knows the network and the app state only on the web. Native tells it here: queries
 // pause offline and refetch on reconnect, and stale pages refresh when the app comes back.
@@ -26,7 +29,7 @@ function useAppStateFocus() {
 }
 
 /** Only CMS pages are kept between launches: market data is live and would be wrong by then. */
-const persistOptions = {
+export const persistOptions = {
   persister: createAsyncStoragePersister({ storage: AsyncStorage, key: 'mini.query-cache' }),
   maxAge: PAGE_CACHE_MAX_AGE,
   // A new page schema makes the saved pages unreadable: drop them instead of failing on them.

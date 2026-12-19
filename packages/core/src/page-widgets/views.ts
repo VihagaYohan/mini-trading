@@ -99,19 +99,25 @@ export interface PageWidgetViews {
     list: Omit<StockGroup, 'header' | 'testID'>;
     testID?: string;
   }>;
-  MarketSummaryCard: ComponentType<{
-    title: string;
-    subtitle: string;
-    valueText: string;
-    direction: PriceDirection;
-    changeText: string;
-    changeLabel: string;
-    prices: readonly number[];
-    loading?: boolean;
-    onPress: () => void;
-    accessibilityLabel: string;
-    testID?: string;
-  }>;
+  MarketSummaryCard: ComponentType<
+    MarketSummaryViewProps &
+      (
+        | { onPress: () => void; accessibilityLabel: string }
+        | { onPress?: never; accessibilityLabel?: never }
+      )
+  >;
   StockRow: ComponentType<StockRowViewProps>;
   StockCard: ComponentType<StockCardViewProps>;
+}
+
+export interface MarketSummaryViewProps {
+  title: string;
+  subtitle: string;
+  valueText: string;
+  direction: PriceDirection;
+  changeText: string;
+  changeLabel: string;
+  prices: readonly number[];
+  loading?: boolean;
+  testID?: string;
 }
