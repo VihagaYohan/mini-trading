@@ -25,7 +25,7 @@ import { useLiveQuote, useQuoteSubscription, useSocketStatus } from '@/providers
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 
 /** The widgets of this app: `@sarwa/ui` views. The bindings that feed them live in core. */
-const views = {
+export const views = {
   HeroBanner,
   PromoCard,
   RichText,
