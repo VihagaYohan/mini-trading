@@ -21,3 +21,19 @@ it('is a tab list with the open place selected', async () => {
   await fireEvent.press(screen.getByRole('tab', { name: 'Home' }));
   expect(onSelect).toHaveBeenCalledWith('home');
 });
+
+it('keeps its items clear of the home indicator', async () => {
+  await render(
+    <TabBar
+      accessibilityLabel="Main"
+      items={items}
+      selected="home"
+      onSelect={jest.fn()}
+      bottomInset={34}
+      testID="tabs"
+    />,
+  );
+  expect(screen.getByTestId('tabs')).toHaveStyle({
+    paddingBottom: lightTheme.space[12] + 34,
+  });
+});

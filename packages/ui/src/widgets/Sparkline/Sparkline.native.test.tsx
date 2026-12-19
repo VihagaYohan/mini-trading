@@ -14,7 +14,7 @@ it('keeps its place without prices', async () => {
 
 it('has a larger size for cards, and the text colour of a brand surface', async () => {
   const hidden = { includeHiddenElements: true };
-  await render(<Sparkline prices={[1, 2]} direction="up" size="lg" onBrand testID="line" />);
+  await render(<Sparkline prices={[1, 2]} direction="up" size="lg" onBrandSurface testID="line" />);
   expect(screen.getByTestId('line', hidden)).toHaveStyle({ width: 120, height: 56 });
   // react-native-svg turns the colour into a number before the host view gets it.
   const stroke = { type: 0, payload: processColor(lightTheme.color.brandOnSurface) };

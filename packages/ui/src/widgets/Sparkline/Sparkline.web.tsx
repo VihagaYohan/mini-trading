@@ -4,7 +4,13 @@ import { directionTones } from '../../theme/direction';
 import { toneClasses } from '../../theme/tones';
 import { SPARKLINE_SIZES, type SparklineProps } from './Sparkline.types';
 
-export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: SparklineProps) {
+export function Sparkline({
+  prices,
+  direction,
+  size = 'sm',
+  onBrandSurface,
+  testID,
+}: SparklineProps) {
   const { width, height, stroke } = SPARKLINE_SIZES[size];
   return (
     <svg
@@ -14,7 +20,7 @@ export function Sparkline({ prices, direction, size = 'sm', onBrand, testID }: S
       height={height}
       className={cn(
         'ui:shrink-0',
-        toneClasses[onBrand ? 'onBrandSurface' : directionTones[direction]],
+        toneClasses[onBrandSurface ? 'onBrandSurface' : directionTones[direction]],
       )}
     >
       {prices.length > 1 && (

@@ -27,7 +27,14 @@ export function Card({
   return (
     <div
       data-testid={testID}
-      className={cn(cardVariants({ variant }), onPress && 'ui:hover:border-border-strong')}
+      className={cn(
+        cardVariants({ variant }),
+        onPress &&
+          (variant === 'brand'
+            ? // The green stays green in both themes; an outline would hardly show on it.
+              'ui:transition-opacity ui:hover:opacity-90 ui:has-[:active]:opacity-85'
+            : 'ui:hover:border-border-strong'),
+      )}
       style={{
         padding: `var(--mt-space-${padding})`,
         boxShadow: variant === 'raised' ? SHADOW : undefined,

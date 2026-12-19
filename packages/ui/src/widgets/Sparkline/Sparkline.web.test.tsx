@@ -15,7 +15,7 @@ it('draws a line in the colour of the change, only with two prices or more', () 
 });
 
 it('takes the text colour of a brand surface, and a larger size for cards', () => {
-  render(<Sparkline prices={[1, 2]} direction="up" size="lg" onBrand testID="line" />);
+  render(<Sparkline prices={[1, 2]} direction="up" size="lg" onBrandSurface testID="line" />);
   const line = screen.getByTestId('line');
   expect(line.classList).toContain('ui:text-brand-on-surface');
   expect(line.getAttribute('width')).toBe('120');

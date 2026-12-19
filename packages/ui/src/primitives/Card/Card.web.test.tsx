@@ -32,3 +32,10 @@ it('fills itself with the brand colour', () => {
   render(<Card variant="brand" testID="card" />);
   expect(screen.getByTestId('card').classList).toContain('ui:bg-brand-surface');
 });
+
+it('dims a pressable brand card, where an outline would not show', () => {
+  render(<Card variant="brand" onPress={() => {}} accessibilityLabel="Open" testID="card" />);
+  const { classList } = screen.getByTestId('card');
+  expect(classList).toContain('ui:hover:opacity-90');
+  expect(classList).not.toContain('ui:hover:border-border-strong');
+});

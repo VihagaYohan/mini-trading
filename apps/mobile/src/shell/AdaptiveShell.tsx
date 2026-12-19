@@ -4,6 +4,7 @@ import { Sidebar, TabBar } from '@sarwa/ui';
 import { usePathname, useRouter } from 'expo-router';
 import { useMemo, type PropsWithChildren } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppI18n } from '@/providers/i18n';
 
@@ -17,6 +18,7 @@ export function AdaptiveShell({ children }: PropsWithChildren) {
   const router = useRouter();
   const items = useMemo(() => navigationItems(t), [t]);
   const selected = navKeyForPath(pathname);
+  const insets = useSafeAreaInsets();
 
   const select = (key: NavKey) => {
     if (key !== selected) router.navigate(ROUTES[key]);
@@ -42,6 +44,7 @@ export function AdaptiveShell({ children }: PropsWithChildren) {
           items={items}
           onSelect={select}
           selected={selected}
+          bottomInset={insets.bottom}
           testID="adaptive-tabs"
         />
       )}

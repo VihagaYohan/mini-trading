@@ -16,3 +16,10 @@ it('keeps a circle round', () => {
   const { width, height } = screen.getByTestId('skeleton').style;
   expect([width, height]).toEqual(['24px', '24px']);
 });
+
+it('is a faint shape of the text colour on a brand card', () => {
+  render(<Skeleton onBrandSurface testID="skeleton" />);
+  const { classList } = screen.getByTestId('skeleton');
+  expect(classList).toContain('ui:bg-brand-on-surface/20');
+  expect(classList).not.toContain('ui:bg-border-subtle');
+});

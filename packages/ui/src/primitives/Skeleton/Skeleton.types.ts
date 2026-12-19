@@ -9,6 +9,8 @@ export interface SkeletonProps {
   width?: number | `${number}%`;
   /** Default: 16 for a line, 120 for a block. */
   height?: number;
+  /** On a `brand` card: a faint shape of the text colour there, as `border.subtle` glares on the green. */
+  onBrandSurface?: boolean;
   testID?: string;
 }
 

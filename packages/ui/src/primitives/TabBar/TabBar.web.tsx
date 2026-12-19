@@ -22,7 +22,7 @@ export function TabBar<Key extends string>({
       className="ui:box-border ui:w-full ui:border-t ui:border-border-subtle ui:bg-bg-surface"
       style={{
         paddingInline: 'var(--mt-space-12)',
-        paddingBottom: 'var(--mt-space-12)',
+        paddingBottom: 'calc(var(--mt-space-12) + env(safe-area-inset-bottom, 0px))',
         paddingTop: 'var(--mt-space-4)',
       }}
     >

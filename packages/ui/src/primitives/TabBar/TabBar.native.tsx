@@ -11,6 +11,7 @@ export function TabBar<Key extends string>({
   items,
   selected,
   onSelect,
+  bottomInset = 0,
   testID,
 }: TabBarProps<Key>) {
   const { theme } = useTheme();
@@ -22,7 +23,7 @@ export function TabBar<Key extends string>({
       style={{
         flexDirection: 'row',
         paddingHorizontal: theme.space[12],
-        paddingBottom: theme.space[12],
+        paddingBottom: theme.space[12] + bottomInset,
         paddingTop: theme.space[4],
         borderTopWidth: 1,
         borderTopColor: theme.color.borderSubtle,

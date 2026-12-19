@@ -11,7 +11,7 @@ export interface SparklineProps {
    * On a brand surface, such as `MarketSummaryCard`: drawn in the colour of the text there, because
    * the price colours are too faint on it. The change next to it keeps its arrow and sign.
    */
-  onBrand?: boolean;
+  onBrandSurface?: boolean;
   testID?: string;
 }
 
