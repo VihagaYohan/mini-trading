@@ -94,6 +94,7 @@ const home = {
       props: { title: text('Your watchlist') },
       data: { source: 'watchlist', params: { limit: 5 } },
       actions: {},
+      layout: { compact: { width: 'half' } },
     },
     { id: 'future', widget: 'confetti', version: 1, props: {}, data: null, actions: {} },
   ],
@@ -131,6 +132,9 @@ it('renders the page from its sections, and reports the widget it cannot show', 
   expect(screen.getByRole('heading', { level: 1, name: /^home\.greeting\./ })).toBeTruthy();
   expect(screen.getByText('Investing basics')).toBeTruthy();
   expect(screen.getByTestId('cms-stock-AAPL')).toBeTruthy();
+  // The CMS sets each section's width per size class; the rest are full width.
+  expect(screen.getByTestId('cms-stock-AAPL').closest('.cms-grid__cell--half')).toBeTruthy();
+  expect(screen.getByText('Investing basics').closest('.cms-grid__cell--full')).toBeTruthy();
   expect(mocks.track).toHaveBeenCalledWith(
     'cms_section_skipped',
     expect.objectContaining({ id: 'future', reason: 'unknownWidget' }),

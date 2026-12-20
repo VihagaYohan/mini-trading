@@ -6,6 +6,7 @@ import { greetingKeyFor } from '@mini/core/i18n';
 import { ConnectionStatus, EmptyState, ErrorState, PageHeader, Text } from '@sarwa/ui';
 import { useCallback, useContext, useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSizeClass } from '@mini/core/size';
 
 import { useAnalytics } from '@/providers/analytics';
 import { useAppI18n } from '@/providers/i18n';
@@ -28,6 +29,7 @@ export interface CmsPageScreenProps {
  */
 export function CmsPageScreen({ slug, fallback }: CmsPageScreenProps) {
   const { locale, t } = useAppI18n();
+  const sizeClass = useSizeClass();
   const pageClient = usePageClient();
   const flags = useContext(FeatureFlagsContext);
   const analytics = useAnalytics();
@@ -151,12 +153,21 @@ export function CmsPageScreen({ slug, fallback }: CmsPageScreenProps) {
             ? t(greetingKeyFor(new Date().getHours()))
             : rendered.page.title[locale]
         }
-        mark={rendered.page.kind === 'home'}
+        // The website's Home (`Web · Home · 1440`) has no mark: the sidebar carries the leaf.
+        mark={rendered.page.kind === 'home' && sizeClass === 'compact'}
         testID="cms-page-header"
       />
-      {rendered.sections.map(({ id, view }) => (
-        <div key={id}>{view}</div>
-      ))}
+      {/* A 12-column grid: each section is as wide as the CMS set for this size class. */}
+      <div className="cms-grid">
+        {rendered.sections.map(({ id, view, layout }) => (
+          <div
+            key={id}
+            className={`cms-grid__cell cms-grid__cell--${layout?.[sizeClass]?.width ?? 'full'}`}
+          >
+            {view}
+          </div>
+        ))}
+      </div>
       <Text variant="caption" tone="muted">
         {t('common.disclaimer')}
       </Text>
