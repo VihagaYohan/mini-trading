@@ -16,13 +16,7 @@ import {
 } from 'react';
 
 import type { I18n } from '../i18n';
-import {
-  formatPercentChange,
-  formatPoints,
-  formatPointsChange,
-  formatPrice,
-  formatPriceChange,
-} from '../i18n/format';
+import { formatPercentChange, formatPoints, formatPointsChange, formatPrice } from '../i18n/format';
 import { priceIndexOf } from '../market/price-index';
 import { quoteChangeOf } from '../market/presentation';
 import type { PageWidgetContext, PageWidgetRegistry } from '../page';
