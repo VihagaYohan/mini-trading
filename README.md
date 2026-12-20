@@ -8,11 +8,11 @@ Full-stack mini trading platform for the Sarwa Frontend Engineer take-home: live
 
 Open a link and sign in with the logins below. The apps run on free Render services, so **the first load can take about a minute** after 15 idle minutes while the API wakes up. To skip the wait, open <https://mini-trade-api.onrender.com/health> first and wait for `{"status":"ok"}`; until then the apps show their loading and offline states.
 
-| App                  | Link                                             | Email                 | Password              |
-| -------------------- | ------------------------------------------------ | --------------------- | --------------------- |
-| Trading web app      | <https://mini-trade-web.onrender.com>            | `demo@example.com`    | `MiniTrade-Demo-2026` |
-| Mobile app           | Needs a dev build: [Run the apps](#run-the-apps) | `demo@example.com`    | `MiniTrade-Demo-2026` |
-| Content Studio (CMS) | <https://mini-trade-cms.onrender.com>            | `admin@minitrade.dev` | `CMS_PASSWORD_HERE`   |
+| App                  | Link                                             | Email                 | Password                          |
+| -------------------- | ------------------------------------------------ | --------------------- | --------------------------------- |
+| Trading web app      | <https://mini-trade-web.onrender.com>            | `demo@example.com`    | `MiniTrade-Demo-2026`             |
+| Mobile app           | Needs a dev build: [Run the apps](#run-the-apps) | `demo@example.com`    | `MiniTrade-Demo-2026`             |
+| Content Studio (CMS) | <https://mini-trade-cms.onrender.com>            | `admin@minitrade.dev` | `CMS_PASSWORD_HERE` (review only) |
 
 The API is at <https://mini-trade-api.onrender.com/health>, with live prices on `wss://mini-trade-api.onrender.com/ws`.
 

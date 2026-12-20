@@ -26,7 +26,8 @@ Commit demo-only defaults, and only those:
 
 These values are not secrets: they only work on localhost against a local container, and the demo
 password is public on purpose. Real values (the Neon `DATABASE_URL`, the CMS admin password on
-Render) stay in Render's environment and never in git. Production commands (`start`, builds, EAS)
+Render) stay in Render's environment and never in git (except the review-only CMS login, see the
+amendment below). Production commands (`start`, builds, EAS)
 never read `.env.development`.
 
 This is a deliberate trade-off for the take-home. In a real production app I would not commit env
@@ -51,8 +52,10 @@ keep secrets out of these files; the `.gitignore` exception names only `.env.dev
 
 ## Amendment (2026-12-20): the live CMS login is in the README for the review
 
-Yohan decided that reviewers should open the live links and sign in without asking anyone, the CMS
+The owner decided that reviewers should open the live links and sign in without asking anyone, the CMS
 included. So the README lists the live CMS admin login. The password is a throwaway demo value set as
 `LOCAL_AUTH_PASSWORD` in Render, not the generated one, and it is still never in the env files or
 config. It stays in git history, so after the review the password is changed in Render, which makes
-the published one useless. The Neon `DATABASE_URL` stays private.
+the published one useless. Until then anyone with the README can edit and publish CMS pages, which
+reach the open apps (ADR 0018); after rotating, re-run the seed or re-publish the demo pages if
+they were changed. The Neon `DATABASE_URL` stays private.

@@ -41,7 +41,8 @@ a password ([ADR 0021](adr/0021-demo-hosting-on-render-and-neon.md)). One Bluepr
    under mini-trade-api → **Environment**, and published in the README so reviewers can sign in to
    the CMS ([ADR 0023](adr/0023-committed-demo-env-defaults.md#amendment-2026-12-20-the-live-cms-login-is-in-the-readme-for-the-review)).
    **After the review, change it again** (Render's **Generate** button, then redeploy the API): the
-   published value stays in git history and must stop working.
+   published value stays in git history and must stop working. If the Blueprint is ever re-created,
+   Render generates a new random value, so set the README's value again while the review lasts.
 
    `render.yaml` also sets the shared demo account of the trading web and mobile apps, which is public on
    purpose: `DEMO_AUTH_EMAIL`, `DEMO_AUTH_PASSWORD` and `DEMO_AUTH_NAME` on mini-trade-api, and the
