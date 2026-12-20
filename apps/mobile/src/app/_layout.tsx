@@ -9,7 +9,7 @@ export default function RootLayout() {
       <NavigationThemeProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
         </Stack>
       </NavigationThemeProvider>
     </AppProviders>

@@ -5,7 +5,11 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_DEMO_EMAIL": "demo@example.com",
+        "EXPO_PUBLIC_DEMO_PASSWORD": "MiniTrade-Demo-2026"
+      }
     },
     "production": {}
   }

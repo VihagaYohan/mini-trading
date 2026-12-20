@@ -10,6 +10,8 @@ const envSchema = z.object({
   EXPO_PUBLIC_WS_URL: optionalUrl,
   EXPO_PUBLIC_POSTHOG_API_KEY: optionalString,
   EXPO_PUBLIC_POSTHOG_HOST: optionalUrl.default('https://us.i.posthog.com'),
+  EXPO_PUBLIC_DEMO_EMAIL: optionalString,
+  EXPO_PUBLIC_DEMO_PASSWORD: optionalString,
   STORYBOOK_ENABLED: z.preprocess(
     (value) => value === 'true' || value === '1',
     z.boolean().default(false),
@@ -25,6 +27,8 @@ const parsedConfig = envSchema.parse({
   EXPO_PUBLIC_WS_URL: process.env.EXPO_PUBLIC_WS_URL,
   EXPO_PUBLIC_POSTHOG_API_KEY: process.env.EXPO_PUBLIC_POSTHOG_API_KEY,
   EXPO_PUBLIC_POSTHOG_HOST: process.env.EXPO_PUBLIC_POSTHOG_HOST,
+  EXPO_PUBLIC_DEMO_EMAIL: process.env.EXPO_PUBLIC_DEMO_EMAIL,
+  EXPO_PUBLIC_DEMO_PASSWORD: process.env.EXPO_PUBLIC_DEMO_PASSWORD,
   STORYBOOK_ENABLED: process.env.STORYBOOK_ENABLED,
   EXPO_PUBLIC_CMS_HOME: process.env.EXPO_PUBLIC_CMS_HOME,
 });
@@ -40,6 +44,14 @@ export const appConfig = {
   wsUrl: local(parsedConfig.EXPO_PUBLIC_WS_URL, `ws://${localHost}:4000/ws`),
   posthogApiKey: parsedConfig.EXPO_PUBLIC_POSTHOG_API_KEY,
   posthogHost: parsedConfig.EXPO_PUBLIC_POSTHOG_HOST,
+  /** The shared reviewer account (the API's DEMO_AUTH_*), shown on the sign-in screen. Public. */
+  demoAccount:
+    parsedConfig.EXPO_PUBLIC_DEMO_EMAIL && parsedConfig.EXPO_PUBLIC_DEMO_PASSWORD
+      ? {
+          email: parsedConfig.EXPO_PUBLIC_DEMO_EMAIL,
+          password: parsedConfig.EXPO_PUBLIC_DEMO_PASSWORD,
+        }
+      : undefined,
   storybookEnabled: parsedConfig.STORYBOOK_ENABLED,
   cmsHome: parsedConfig.EXPO_PUBLIC_CMS_HOME,
 } as const;
