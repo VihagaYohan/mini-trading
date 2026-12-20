@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { StockDetailScreen } from '@/screens/StockDetailScreen';
+import { StockDetailScreen } from '@/features/stock-detail';
 
 export default function StockDetailRoute() {
   const { symbol } = useLocalSearchParams<{ symbol: string }>();

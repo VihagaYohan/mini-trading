@@ -25,7 +25,7 @@ import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/provider
 import { SCREEN_EDGES } from '@/shell/edges';
 import { useScreenPadding } from '@/shell/screen-padding';
 
-import { MarketRow, type MarketItem } from './MarketRow';
+import { MarketRow, type MarketItem } from '@/components/MarketRow';
 
 /**
  * Saved stocks with live prices, in the order they were saved. Removing one shows a toast with

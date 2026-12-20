@@ -1,4 +1,4 @@
-import { MarketsScreen } from '@/screens/MarketsScreen';
+import { MarketsScreen } from '@/features/markets';
 
 export default function MarketsRoute() {
   return <MarketsScreen />;

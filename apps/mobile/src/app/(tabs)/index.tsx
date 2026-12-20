@@ -3,7 +3,7 @@ import { useFlag } from '@mini/core/flags';
 import { EmptyRoute } from '@/components/empty-route';
 import { SCREEN_EDGES } from '@/shell/edges';
 import { useAppI18n } from '@/providers/i18n';
-import { CmsPageScreen } from '@/cms/CmsPageScreen';
+import { CmsPageScreen } from '@/features/cms-page';
 
 export default function HomeRoute() {
   const { t } = useAppI18n();

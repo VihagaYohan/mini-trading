@@ -13,7 +13,7 @@ mobile spec, and the exact design frame before editing code.
 ## Boundaries
 
 - Put only route parameter reading, redirects and stack options in `apps/mobile/src/app/`.
-- Put screen composition in `apps/mobile/src/screens/`.
+- Put the screen in its feature folder, `apps/mobile/src/features/<feature>/` (screen, `components/`, `hooks/`, `utils/`, tests, and an `index.ts` that routes import). See ADR 0020.
 - Compose existing `@sarwa/ui` primitives and widgets. If a shared piece is missing, add it to
   `packages/ui` with its native/web implementations, story and tests before using it here.
 - Read server state through `@mini/core` hooks and keep native/browser adapters in
@@ -40,8 +40,8 @@ onto the relevant stack.
 src/app/(tabs)/markets/_layout.tsx   # Stack options only
 src/app/(tabs)/markets/index.tsx     # read params, render MarketsScreen
 src/app/(tabs)/markets/[symbol].tsx  # read symbol, render StockDetailScreen
-src/screens/MarketsScreen.tsx
-src/screens/StockDetailScreen.tsx
+src/features/markets/MarketsScreen.tsx
+src/features/stock-detail/StockDetailScreen.tsx
 ```
 
 Do not duplicate a screen for `/watchlist/[symbol]`; reuse the detail screen with the route's

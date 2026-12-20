@@ -1,4 +1,4 @@
-import { WatchlistScreen } from '@/screens/WatchlistScreen';
+import { WatchlistScreen } from '@/features/watchlist';
 import { StockSplitLayout } from '@/shell/StockSplitLayout';
 
 export default function WatchlistLayout() {
