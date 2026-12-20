@@ -16,4 +16,9 @@ export default {
   'settings.privacy': 'سياسة الخصوصية',
   'settings.terms': 'شروط الاستخدام',
   'settings.licences': 'تراخيص المصادر المفتوحة',
+  'settings.notifications': 'الإشعارات',
+  'settings.off': 'متوقفة',
+  'settings.notificationsHint': 'تنبيهات الأسعار قادمة قريبًا.',
+  'settings.appVersion': 'ميني تريد · {{version}} ({{build}})',
+  'settings.choose': 'اختر {{setting}}، الحالي {{value}}',
 } as const;

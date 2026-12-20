@@ -1,10 +1,5 @@
-import { EmptyRoute } from '@/components/empty-route';
-import { SCREEN_EDGES } from '@/shell/edges';
-import { useAppI18n } from '@/providers/i18n';
+import { SettingsScreen } from '@/screens/SettingsScreen';
 
 export default function SettingsRoute() {
-  const { t } = useAppI18n();
-  return (
-    <EmptyRoute title={t('nav.settings')} body={t('common.comingSoon')} edges={SCREEN_EDGES} />
-  );
+  return <SettingsScreen />;
 }

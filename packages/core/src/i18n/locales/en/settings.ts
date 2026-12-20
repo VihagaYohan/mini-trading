@@ -16,4 +16,9 @@ export default {
   'settings.privacy': 'Privacy policy',
   'settings.terms': 'Terms of use',
   'settings.licences': 'Open-source licences',
+  'settings.notifications': 'Notifications',
+  'settings.off': 'Off',
+  'settings.notificationsHint': 'Price alerts are coming soon.',
+  'settings.appVersion': 'Mini Trade · {{version}} ({{build}})',
+  'settings.choose': 'Choose {{setting}}, now {{value}}',
 } as const;

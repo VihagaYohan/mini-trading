@@ -1,3 +1,4 @@
+import { lightTheme } from '@sarwa/tokens';
 import type { ExpoConfig, ConfigContext } from 'expo/config';
 import { z } from 'zod';
 
@@ -55,7 +56,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     ...config.ios,
     bundleIdentifier: 'com.vihagayohan.minitrade',
-    icon: './assets/expo.icon',
   },
   android: {
     ...config.android,
@@ -79,8 +79,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
+        // As in "Splash · 390": the leaf on the brand green (`brand.primary`), in both themes.
         image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        imageWidth: 72,
+        backgroundColor: lightTheme.color.brandPrimary,
       },
     ],
   ],

@@ -1,1 +1,1 @@
-export { LanguageSwitcher, type LanguageSwitcherProps } from './LanguageSwitcher';
+export { LANGUAGES, LanguageSwitcher, type LanguageSwitcherProps } from './LanguageSwitcher';
