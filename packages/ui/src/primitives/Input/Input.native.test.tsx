@@ -1,4 +1,4 @@
-import { lightTheme } from '@sarwa/tokens';
+import { darkTheme, lightTheme } from '@sarwa/tokens';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '../../theme/ThemeProvider.native';
 import { Input } from './Input.native';
@@ -48,4 +48,15 @@ it('hides a password and lets the password manager fill it', async () => {
   expect(input.props.secureTextEntry).toBe(true);
   expect(input.props.autoComplete).toBe('current-password');
   expect(input.props.autoCorrect).toBe(false);
+});
+
+it('opens the keyboard and paints the placeholder in the app theme', async () => {
+  await render(
+    <ThemeProvider theme="dark" language="en">
+      <Input label="Search" value="" onChange={jest.fn()} placeholder="Search" testID="field" />
+    </ThemeProvider>,
+  );
+  const field = screen.getByTestId('field');
+  expect(field.props.keyboardAppearance).toBe('dark');
+  expect(field.props.placeholderTextColor).toBe(darkTheme.color.textMuted);
 });
