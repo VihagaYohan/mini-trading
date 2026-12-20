@@ -5,6 +5,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { useMemo, type PropsWithChildren } from 'react';
 
 import { AnalyticsProvider } from './analytics';
+import { AuthProvider } from './auth';
 import { I18nProvider, useAppI18n } from './i18n';
 import { MarketProvider } from './market';
 import { PageProvider } from './page';
@@ -38,9 +39,11 @@ function ThemedProviders({ children }: PropsWithChildren) {
       <ThemeBridge>
         <MarketProvider>
           <PageProvider>
-            <WatchlistProvider>
-              <SocketProvider>{children}</SocketProvider>
-            </WatchlistProvider>
+            <AuthProvider>
+              <WatchlistProvider>
+                <SocketProvider>{children}</SocketProvider>
+              </WatchlistProvider>
+            </AuthProvider>
           </PageProvider>
         </MarketProvider>
       </ThemeBridge>

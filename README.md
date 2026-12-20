@@ -4,7 +4,12 @@ Full-stack mini trading platform for the Sarwa Frontend Engineer take-home.
 
 **Live demo** (free hosting: after 15 idle minutes the first visit takes about a minute to wake the API)
 
-- Trading web app: <https://mini-trade-web.onrender.com>
+- Trading web app: <https://mini-trade-web.onrender.com>. Browse as a guest, or sign in with the shared **demo account** to sync your watchlist through the API:
+  - Email: `demo@example.com`
+  - Password: `MiniTrade-Demo-2026`
+
+  The password is public on purpose and also shown on the sign-in dialog. The demo account is an ordinary user, never a CMS admin ([ADR 0022](docs/adr/0022-shared-demo-account.md)).
+
 - Content Studio (CMS): <https://mini-trade-cms.onrender.com>, admin password on request
 - API: <https://mini-trade-api.onrender.com/health>, live prices on `wss://mini-trade-api.onrender.com/ws`
 
@@ -90,13 +95,30 @@ To change the port, the market or anything else, copy [`apps/api/.env.example`](
 
 ## Run the apps
 
-Start the API first (above). Each app reads its settings from an `.env` file next to its `.env.example`; with none, it uses the defaults below. Vite prints each web URL when it starts (5173, then 5174).
+Start the API first (above). Each app works without an `.env` file (see [above](#run-everything-locally-with-no-setup)); its `.env.example` lists what you can override. Vite prints each web URL when it starts (5173, then 5174).
 
-| App    | Command                                                 | Notes                                                                                                                                                                                                                                                                                  |
-| ------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web    | `pnpm --filter @mini/web dev`                           | `VITE_API_URL=http://localhost:4000`, `VITE_WS_URL=ws://localhost:4000/ws`. `VITE_CMS_HOME=true` renders Home from the CMS.                                                                                                                                                            |
-| CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database. For a local login without Google, set `LOCAL_AUTH_ENABLED=true`, `LOCAL_AUTH_EMAIL` (also listed in `CMS_ADMIN_EMAILS`) in `apps/api/.env`, and `VITE_LOCAL_AUTH_ENABLED=true` in `apps/cms/.env`. Then `pnpm --filter @mini/api db:seed-cms` adds the demo pages. |
-| Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` (ending in `/ws`); on an Android emulator use `10.0.2.2` instead of `localhost`.                                                                                |
+| App    | Command                                                 | Notes                                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web    | `pnpm --filter @mini/web dev`                           | Uses the local API in development. `VITE_CMS_HOME=false` shows the code-built Home. To sign in, run `pnpm db:up`: the demo account is already set in `.env.development`.                                                                 |
+| CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database (`pnpm db:up`, which also seeds the demo pages). The local admin sign-in is on in development, with no password.                                                                                                      |
+| Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Uses the local API in development (`10.0.2.2` on the Android emulator); set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` in `apps/mobile/.env` to point elsewhere. |
+
+### Run mobile against the live backend
+
+No local API or database needed: point the app at the Render API. Put this in `apps/mobile/.env` (git ignores it):
+
+```bash
+EXPO_PUBLIC_API_URL=https://mini-trade-api.onrender.com
+EXPO_PUBLIC_WS_URL=wss://mini-trade-api.onrender.com/ws
+EXPO_PUBLIC_CMS_HOME=true   # render Home from the CMS
+```
+
+1. Wake the API first: open <https://mini-trade-api.onrender.com/health> and wait for `{"status":"ok"}` (free plan, about a minute after 15 idle minutes). Until then the app shows its loading and offline states.
+2. iOS Simulator: `cd apps/mobile && npx expo run:ios`. Android emulator: start one in Android Studio, then `npx expo run:android`. A phone over USB: add `--device`. The live URLs work everywhere, so the `10.0.2.2` swap is not needed.
+3. After changing `.env`, restart Metro with `npx expo start --dev-client --clear`. `EXPO_PUBLIC_*` values are baked into the JavaScript bundle, so no native rebuild is needed.
+4. Publish a page in the [Content Studio](https://mini-trade-cms.onrender.com): the open app gets `layout.updated` over the socket and refetches the page within a second or two ([ADR 0018](docs/adr/0018-live-cms-pages-over-the-quotes-socket.md)). An app that was in the background checks every cached page when it comes back.
+
+For a build that runs without Metro, use `npx expo run:ios --configuration Release` or `npx expo run:android --variant release`, or an EAS preview build with the same variables set in the EAS environment ([deploy notes](docs/deploy-render.md#4-mobile)).
 
 Optional: Google sign-in (`GOOGLE_CLIENT_IDS` in the API, `VITE_GOOGLE_CLIENT_ID` in the CMS, `EXPO_PUBLIC_GOOGLE_*` in mobile) and PostHog flags and analytics (`VITE_POSTHOG_API_KEY`, `EXPO_PUBLIC_POSTHOG_API_KEY`). Without them the apps run as guests with safe flag defaults.
 
@@ -125,7 +147,7 @@ The API, the web app and the CMS run on free Render services (one Blueprint) wit
 
 ## What I'd do next
 
-- Finish Google sign-in in the web and mobile apps, with the guest watchlist merged on sign-in.
+- Demo sign-in in the mobile app (the API already accepts it for native), then Google sign-in on web and mobile.
 - Undo on watchlist removal and per-page titles on web; error reporting to PostHog.
 - Price alerts behind the Notifications setting.
 - The later-phase extras: a ⌘K command palette and keyboard shortcuts on Markets.

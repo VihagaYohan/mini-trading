@@ -36,6 +36,7 @@ vi.mock('@/providers/i18n', () => ({
       values ? `${key} ${Object.values(values).join(' ')}` : key,
   }),
 }));
+vi.mock('@/providers/auth', () => ({ useAuthState: () => ({ status: 'guest', user: null }) }));
 vi.mock('@/providers/market', () => ({ useMarketClient: () => ({}) }));
 vi.mock('@/providers/socket', () => ({
   useLiveQuote: () => undefined,

@@ -44,10 +44,9 @@ export function SignInPage({ auth }: { auth: AuthClient }) {
     try {
       await auth.signInLocal(password || undefined);
     } catch (error) {
+      // A site missing from CORS_ORIGINS fails in the browser's preflight, before any 401.
       if (error instanceof ApiError && error.status === 401)
-        setProblem(
-          'Sign-in was refused. Check the password, and that this site is in CORS_ORIGINS.',
-        );
+        setProblem('Wrong admin password. It is not your email: ask whoever deployed the API.');
       else if (error instanceof ApiError && error.status === 429)
         setProblem('Too many wrong passwords. Try again in a minute.');
       else setProblem(error instanceof Error ? error.message : 'Local sign-in failed.');

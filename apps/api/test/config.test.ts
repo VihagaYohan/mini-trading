@@ -120,6 +120,47 @@ describe('config', () => {
     ).toMatchObject({ LOCAL_AUTH_ENABLED: true, NODE_ENV: 'production' });
   });
 
+  it('accepts a demo account that is not a CMS admin', () => {
+    expect(
+      loadConfig({
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        NODE_ENV: 'production',
+        DEMO_AUTH_EMAIL: 'Demo@Example.com',
+        DEMO_AUTH_PASSWORD: 'MiniTrade-Demo-2026',
+        CMS_ADMIN_EMAILS: 'admin@example.org',
+      }),
+    ).toMatchObject({ DEMO_AUTH_EMAIL: 'demo@example.com', DEMO_AUTH_NAME: 'Demo Reviewer' });
+  });
+
+  it.each([
+    [{ DEMO_AUTH_EMAIL: 'demo@example.com', DEMO_AUTH_PASSWORD: 'MiniTrade-Demo' }, 'DATABASE_URL'],
+    [
+      {
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        DEMO_AUTH_EMAIL: 'demo@example.com',
+      },
+      'DEMO_AUTH_PASSWORD',
+    ],
+    [
+      {
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        DEMO_AUTH_PASSWORD: 'MiniTrade-Demo',
+      },
+      'DEMO_AUTH_EMAIL',
+    ],
+    [
+      {
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        DEMO_AUTH_EMAIL: 'admin@example.org',
+        DEMO_AUTH_PASSWORD: 'MiniTrade-Demo',
+        CMS_ADMIN_EMAILS: 'Admin@example.org',
+      },
+      'DEMO_AUTH_EMAIL',
+    ],
+  ] as const)('rejects an unsafe demo account (%s)', (env, path) => {
+    expect(() => loadConfig(env)).toThrow(new RegExp(path));
+  });
+
   it('rejects paths in Cloud SQL connection names', () => {
     expect(() => loadConfig({ CLOUD_SQL_CONNECTION_NAME: '../db' })).toThrow(
       /CLOUD_SQL_CONNECTION_NAME/,

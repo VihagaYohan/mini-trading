@@ -10,6 +10,7 @@ export default {
   'watchlist.empty.body': 'ضع نجمة على سهم لمتابعة سعره هنا.',
   'watchlist.empty.action': 'تصفح الأسواق',
   'watchlist.guest': 'محفوظة على هذا الجهاز. سجّل الدخول للمزامنة.',
+  'watchlist.inAccount': 'متزامنة مع حسابك.',
   'watchlist.syncing': 'جارٍ مزامنة المفضلة…',
   'watchlist.willSync': 'ستتم المزامنة عند الاتصال بالإنترنت',
   'watchlist.synced_zero': 'لم تتم مزامنة أي سهم',

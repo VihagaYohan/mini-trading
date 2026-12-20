@@ -3,7 +3,11 @@ import { MAX_WATCHLIST_ITEMS } from '@mini/contracts';
 import { randomBytes } from 'node:crypto';
 import { connect, disconnect } from './adapters/out/postgres/connect';
 import { drizzle } from 'drizzle-orm/postgres-js';
-import { registerAuthRoutes, registerLocalAuthRoutes } from './adapters/in/http/auth.routes';
+import {
+  registerAuthRoutes,
+  registerDemoAuthRoutes,
+  registerLocalAuthRoutes,
+} from './adapters/in/http/auth.routes';
 import { registerWatchlistRoutes } from './adapters/in/http/watchlist.routes';
 import { registerPageRoutes } from './adapters/in/http/pages.routes';
 import { registerCmsMetadataRoutes } from './adapters/in/http/cms.routes';
@@ -69,7 +73,16 @@ export async function buildApp(
     // `If-None-Match` on page reads needs a preflight: cache it rather than pay it on each read.
     maxAge: 600,
   });
-  if (config.DATABASE_URL && (config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED)) {
+  const demo =
+    config.DEMO_AUTH_EMAIL && config.DEMO_AUTH_PASSWORD
+      ? {
+          email: config.DEMO_AUTH_EMAIL,
+          name: config.DEMO_AUTH_NAME,
+          password: config.DEMO_AUTH_PASSWORD,
+        }
+      : undefined;
+  const signIn = Boolean(config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED || demo);
+  if (config.DATABASE_URL && signIn) {
     await app.register(cookie);
     const sql = connect(config.DATABASE_URL, {
       instance: config.CLOUD_SQL_CONNECTION_NAME,
@@ -92,7 +105,7 @@ export async function buildApp(
     const pages = new Pages(new PostgresPages(db, config.ALLOWED_EXTERNAL_DOMAINS), pageEvents);
     await app.register(async (scope) => {
       registerDeadline(scope, ACCOUNT_DEADLINE_MS);
-      if (config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED) {
+      if (signIn) {
         registerAuthRoutes(scope, auth, config.CORS_ORIGINS, {
           includeGoogle: Boolean(config.GOOGLE_CLIENT_IDS),
         });
@@ -111,13 +124,14 @@ export async function buildApp(
           config.LOCAL_AUTH_PASSWORD,
         );
       }
+      if (demo) registerDemoAuthRoutes(scope, auth, config.CORS_ORIGINS, demo);
       registerWatchlistRoutes(scope, watchlist, sessions);
       registerPageRoutes(scope, pages, sessions, config.CMS_ADMIN_EMAILS, clock);
       registerCmsMetadataRoutes(scope, pages, sessions, config.CMS_ADMIN_EMAILS, config, clock);
     });
-  } else if (config.DATABASE_URL || config.GOOGLE_CLIENT_IDS || config.LOCAL_AUTH_ENABLED) {
+  } else if (config.DATABASE_URL || signIn) {
     app.log.warn(
-      'Accounts are off: they need DATABASE_URL and either GOOGLE_CLIENT_IDS or LOCAL_AUTH_ENABLED',
+      'Accounts are off: they need DATABASE_URL and GOOGLE_CLIENT_IDS, LOCAL_AUTH_ENABLED or DEMO_AUTH_*',
     );
   }
   app.get('/health', { logLevel: 'warn' }, async () => ({ status: 'ok' }));

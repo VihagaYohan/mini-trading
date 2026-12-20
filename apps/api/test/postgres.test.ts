@@ -880,3 +880,52 @@ it('publishes, serves, and rolls back CMS pages for allowlisted admins', async (
     await container.stop();
   }
 }, 120_000);
+
+it('gives the demo account a synced watchlist but no CMS access', async () => {
+  const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+  const url = container.getConnectionUri();
+  const client = postgres(url);
+  const db = drizzle(client);
+  await migrate(db, { migrationsFolder: './drizzle' });
+  await db.insert(stock).values({ symbol: 'AAPL', name: 'Apple', exchange: 'NASDAQ' });
+  const app = await buildApp(
+    loadConfig({
+      DATABASE_URL: url,
+      DEMO_AUTH_EMAIL: 'demo@example.com',
+      DEMO_AUTH_PASSWORD: 'MiniTrade-Demo-2026',
+      CMS_ADMIN_EMAILS: 'admin@example.org',
+      LOG_LEVEL: 'silent',
+    }),
+    { now: Date.now },
+  );
+  try {
+    const signIn = async (platform: 'web' | 'native') => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/auth/demo',
+        headers: { origin: 'http://localhost:5173' },
+        payload: { platform, email: 'demo@example.com', password: 'MiniTrade-Demo-2026' },
+      });
+      expect(response.statusCode).toBe(200);
+      return sessionResponseSchema.parse(response.json()).accessToken;
+    };
+    const web = { authorization: `Bearer ${await signIn('web')}` };
+    const native = { authorization: `Bearer ${await signIn('native')}` };
+
+    expect(
+      (await app.inject({ method: 'PUT', url: '/watchlist/AAPL', headers: web })).statusCode,
+    ).toBe(200);
+    // The same account on another device sees the star.
+    const listed = await app.inject({ method: 'GET', url: '/watchlist', headers: native });
+    expect(listed.json()).toMatchObject({ items: [{ symbol: 'AAPL' }] });
+    expect(await db.select().from(appUser)).toHaveLength(1);
+    expect((await app.inject({ method: 'GET', url: '/cms/pages', headers: web })).statusCode).toBe(
+      403,
+    );
+    expect(app.hasRoute({ method: 'POST', url: '/auth/local' })).toBe(false);
+  } finally {
+    await app.close();
+    await client.end();
+    await container.stop();
+  }
+}, 120000);

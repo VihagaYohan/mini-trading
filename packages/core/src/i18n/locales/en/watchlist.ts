@@ -10,6 +10,7 @@ export default {
   'watchlist.empty.body': 'Star a stock to follow its price here.',
   'watchlist.empty.action': 'Browse markets',
   'watchlist.guest': 'Saved on this device. Sign in to sync.',
+  'watchlist.inAccount': 'Synced with your account.',
   'watchlist.syncing': 'Syncing watchlist…',
   'watchlist.willSync': 'Will sync when online',
   'watchlist.synced_one': '{{count}} stock synced',
