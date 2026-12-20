@@ -13,6 +13,7 @@ export default {
   'markets.sort.price': 'Price',
   'markets.sort.percentChange': '% change',
   'markets.sort.watchlistFirst': 'Watchlist first',
+  'markets.column.day': '1D',
   'markets.column.symbol': 'Symbol',
   'markets.column.price': 'Price',
   'markets.column.change': 'Change',

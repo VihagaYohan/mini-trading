@@ -1,1 +1,8 @@
-export { StockRow, StockRowSkeleton, type StockRowProps } from './StockRow';
+export {
+  STOCK_TABLE_COLUMNS,
+  StockRow,
+  StockRowSkeleton,
+  StockTableHeader,
+  type StockRowProps,
+  type StockTableHeaderProps,
+} from './StockRow';

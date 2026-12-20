@@ -183,6 +183,43 @@ input {
   min-height: 100%;
 }
 
+/* `Web · Markets · 1440`: the title row, then the table and the stock side by side. */
+.market-page--desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--mt-space-20) var(--mt-space-24);
+  padding: var(--mt-space-20) calc(var(--mt-space-24) + var(--mt-space-4)) var(--mt-space-40);
+}
+
+.market-page__heading {
+  grid-column: 1 / -1;
+}
+
+.market-page--desktop .market-page__list-header {
+  align-items: center;
+}
+
+.market-page--desktop .market-page__list-content {
+  padding: 0;
+}
+
+.market-page--desktop .market-page__search {
+  max-width: none;
+}
+
+.market-page__table-head {
+  background: var(--mt-color-bg-canvas);
+}
+
+.market-page__detail-card {
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid var(--mt-color-border-subtle);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-color-bg-surface);
+}
+
 .market-page__list-content {
   display: flex;
   flex-direction: column;

@@ -1,9 +1,10 @@
-import { HideIfNarrow, KeepWidth } from '../../internal/RowParts';
+import { Column, HideIfNarrow, KeepWidth } from '../../internal/RowParts';
 import { Avatar } from '../../primitives/Avatar';
 import { Icon } from '../../primitives/Icon';
 import { ListItem } from '../../primitives/List';
 import { Skeleton } from '../../primitives/Skeleton';
 import { Stack } from '../../primitives/Stack';
+import { Text } from '../../primitives/Text';
 import type { Direction } from '../../theme/direction';
 import { ChangeBadge } from '../ChangeBadge';
 import { PriceText } from '../PriceText';
@@ -37,8 +38,20 @@ export interface StockRowProps {
   selected?: boolean;
   /** The price is old: a clock takes the place of the change. Say so in `accessibilityLabel`. */
   stale?: boolean;
+  /**
+   * Default: `list`. `table` is the website's (`Web · Markets · 1440`): 1D, Price, Change and
+   * % Change each in a column under a `StockTableHeader`.
+   */
+  layout?: 'list' | 'table';
+  /** `table` only. Formatted, with its sign: "+2.24". */
+  changeAbsText?: string;
   testID?: string;
 }
+
+/** Column widths of the table layout, from `Web · Markets · 1440`. */
+export const STOCK_TABLE_COLUMNS = { sparkline: 74, price: 84, change: 72, percent: 82 } as const;
+
+const TONE = { up: 'up', down: 'down', flat: 'neutral' } as const;
 
 /** One stock in a `List`. */
 export function StockRow({
@@ -52,8 +65,43 @@ export function StockRow({
   sparkline,
   star,
   stale,
+  layout = 'list',
+  changeAbsText,
   ...item
 }: StockRowProps) {
+  const change = stale ? (
+    <Icon name="clock" size="sm" tone="muted" />
+  ) : (
+    <ChangeBadge direction={direction} text={changeText} />
+  );
+  if (layout === 'table') {
+    const c = STOCK_TABLE_COLUMNS;
+    return (
+      <ListItem
+        {...item}
+        title={symbol}
+        subtitle={name}
+        leading={<Avatar name={symbol} imageUrl={logoUrl} />}
+        meta={
+          <>
+            <Column width={c.sparkline}>
+              {sparkline && <Sparkline prices={sparkline} direction={direction} />}
+            </Column>
+            <Column width={c.price}>
+              <PriceText key={symbol} text={priceText} value={price} stale={stale} />
+            </Column>
+            <Column width={c.change}>
+              <Text variant="label" weight="semibold" tone={TONE[direction]} ltr>
+                {changeAbsText ?? ''}
+              </Text>
+            </Column>
+            <Column width={c.percent}>{change}</Column>
+          </>
+        }
+        action={star && <WatchlistStar {...star} />}
+      />
+    );
+  }
   return (
     <ListItem
       {...item}
@@ -72,11 +120,7 @@ export function StockRow({
           <KeepWidth>
             <Stack align="end">
               <PriceText key={symbol} text={priceText} value={price} stale={stale} />
-              {stale ? (
-                <Icon name="clock" size="sm" tone="muted" />
-              ) : (
-                <ChangeBadge direction={direction} text={changeText} />
-              )}
+              {change}
             </Stack>
           </KeepWidth>
         </>
@@ -98,3 +142,44 @@ export const StockRowSkeleton = ({ testID }: { testID?: string }) => (
     <Skeleton width={72} />
   </Stack>
 );
+
+export interface StockTableHeaderProps {
+  /** Translated column names. */
+  labels: { symbol: string; sparkline: string; price: string; change: string; percent: string };
+  /** Leaves room for, and draws, the star column. */
+  star?: boolean;
+}
+
+/**
+ * The column names over `StockRow`s in the `table` layout. Decorative for screen readers: each row
+ * says its own values.
+ */
+export function StockTableHeader({ labels, star = true }: StockTableHeaderProps) {
+  const c = STOCK_TABLE_COLUMNS;
+  const name = (text: string) => (
+    <Text variant="caption" weight="semibold" tone="muted" lines={1}>
+      {text}
+    </Text>
+  );
+  return (
+    <ListItem
+      title=""
+      leading={name(labels.symbol)}
+      meta={
+        <>
+          <Column width={c.sparkline}>{name(labels.sparkline)}</Column>
+          <Column width={c.price}>{name(labels.price)}</Column>
+          <Column width={c.change}>{name(labels.change)}</Column>
+          <Column width={c.percent}>{name(labels.percent)}</Column>
+        </>
+      }
+      action={
+        star && (
+          <Column width={44}>
+            <Icon name="star" size="sm" tone="muted" />
+          </Column>
+        )
+      }
+    />
+  );
+}

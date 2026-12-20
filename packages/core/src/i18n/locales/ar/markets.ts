@@ -17,6 +17,7 @@ export default {
   'markets.sort.price': 'السعر',
   'markets.sort.percentChange': 'نسبة التغير',
   'markets.sort.watchlistFirst': 'المفضلة أولًا',
+  'markets.column.day': 'يوم',
   'markets.column.symbol': 'الرمز',
   'markets.column.price': 'السعر',
   'markets.column.change': 'التغير',
