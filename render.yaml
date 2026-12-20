@@ -32,7 +32,8 @@ services:
       # The same email, lower case. More admins only matter with Google sign-in.
       - key: CMS_ADMIN_EMAILS
         sync: false
-      # Render makes a random one. Read it in the dashboard; it is the CMS admin password.
+      # The CMS admin password. Render makes a random one; for the take-home review it is a throwaway
+      # value set in the dashboard and shown in the README, changed after the review (ADR 0023).
       - key: LOCAL_AUTH_PASSWORD
         generateValue: true
       # The reviewer account of the trading apps. Its password is public on purpose (README and the
