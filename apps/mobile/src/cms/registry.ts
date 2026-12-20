@@ -21,7 +21,12 @@ import { Linking } from 'react-native';
 import { useAnalytics } from '@/providers/analytics';
 import { useAppI18n } from '@/providers/i18n';
 import { useMarketClient } from '@/providers/market';
-import { useLiveQuote, useQuoteSubscription, useSocketStatus } from '@/providers/socket';
+import {
+  useLiveQuote,
+  useLiveQuotes,
+  useQuoteSubscription,
+  useSocketStatus,
+} from '@/providers/socket';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 
 /** The widgets of this app: `@sarwa/ui` views. The bindings that feed them live in core. */
@@ -64,6 +69,7 @@ const services: Omit<PageWidgetServices, 'onSectionError'> = {
   useStocks: () => useStocks(useMarketClient()),
   useWatchlist: useSavedStocks,
   useLiveQuote,
+  useLiveQuotes,
   useQuoteSubscription,
   usePricesStale: () => useSocketStatus() !== 'connected',
   useSizeClass,

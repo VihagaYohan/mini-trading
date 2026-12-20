@@ -2,7 +2,16 @@ import { buildPath } from '@mini/contracts';
 import { FeatureFlagsContext } from '@mini/core/flags';
 import { executePageAction, PageRenderer, type PageActionEvent } from '@mini/core/page';
 import { isPageMissing, usePage } from '@mini/core/page-client';
-import { ConnectionStatus, EmptyState, ErrorState, Skeleton, Stack, Text } from '@sarwa/ui';
+import { greetingKeyFor } from '@mini/core/i18n';
+import {
+  ConnectionStatus,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  Skeleton,
+  Stack,
+  Text,
+} from '@sarwa/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import {
@@ -176,17 +185,23 @@ export function CmsPageScreen({ slug, fallback }: CmsPageScreenProps) {
         }
         testID="cms-connection"
       />
-      <Stack gap={4}>
-        <Text variant="titleLg" heading={1}>
-          {rendered.page.title[locale]}
-        </Text>
-        <Text variant="caption" tone="secondary">
-          {t('common.disclaimer')}
-        </Text>
-      </Stack>
+      {/* As on `Home · 390`: Home greets by the time of day, with the brand mark; other pages
+          show their own title. The disclaimer closes the page. */}
+      <PageHeader
+        title={
+          rendered.page.kind === 'home'
+            ? t(greetingKeyFor(new Date().getHours()))
+            : rendered.page.title[locale]
+        }
+        mark={rendered.page.kind === 'home'}
+        testID="cms-page-header"
+      />
       {rendered.sections.map(({ id, view }) => (
         <View key={id}>{view}</View>
       ))}
+      <Text variant="caption" tone="muted">
+        {t('common.disclaimer')}
+      </Text>
     </Frame>
   );
 }

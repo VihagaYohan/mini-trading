@@ -5,6 +5,7 @@ export default {
   'home.greeting.evening': 'مساء الخير',
   'home.marketOverview': 'نظرة على السوق',
   'home.simulatedIndex': 'مؤشر تجريبي',
+  'home.indexName': 'ميني 500',
   // قيم بلا إشارة: الكلمات تذكر الاتجاه.
   'home.summary.subtitle': '{{name}} · {{market}}',
   'home.summary.changeUp': 'ارتفاع {{change}}، {{percent}} اليوم',

@@ -39,6 +39,7 @@ export * from './widgets/WatchlistStar';
 export * from './cms/Divider';
 export * from './cms/HeroBanner';
 export * from './cms/MarketMovers';
+export * from './cms/PageHeader';
 export * from './cms/PromoCard';
 export * from './cms/RichText';
 export * from './cms/SectionHeader';

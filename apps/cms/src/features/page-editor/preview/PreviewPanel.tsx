@@ -1,18 +1,19 @@
 import type { PageContent, Section } from '@mini/contracts';
+import { defaultMessages, greetingKeyFor } from '@mini/core/i18n';
 import {
   Button,
-  Card,
-  Icon,
+  HeroBanner,
   IconButton,
   KeyStats,
   MarketSummaryCard,
+  PageHeader,
+  PromoCard,
   PriceChart,
   StockRow,
   StockHeader,
   Switch,
   ThemeProvider,
   Text,
-  Stack,
 } from '@sarwa/ui';
 import { useState } from 'react';
 import { describeAction, sampleStocksFor, widgetLabel } from '../model';
@@ -88,16 +89,14 @@ export function PreviewPanel({
             data-testid="editor-device"
             dir={locale === 'ar' ? 'rtl' : 'ltr'}
           >
-            <div className="cms-preview-greeting">
-              <Text variant="titleMd" heading={2}>
-                {page.kind === 'home'
-                  ? locale === 'en'
-                    ? 'Good morning'
-                    : 'صباح الخير'
-                  : page.title[locale]}
-              </Text>
-              <Icon name="leaf" size="lg" />
-            </div>
+            <PageHeader
+              title={
+                page.kind === 'home'
+                  ? defaultMessages[locale][greetingKeyFor(new Date().getHours())]!
+                  : page.title[locale]
+              }
+              mark={page.kind === 'home'}
+            />
             <div className="cms-preview-sections">
               {page.sections
                 .filter((section) => {
@@ -180,34 +179,42 @@ function PreviewWidget({
   const stockData = section.data ? sampleStocksFor(section.data) : [];
   const stock = stockData[0];
   switch (section.widget) {
-    case 'heroBanner':
-    case 'promoCard': {
-      const brand = section.widget === 'heroBanner' || section.props.tone === 'brand';
+    // The apps' own widgets, so the preview shows what the apps show.
+    case 'heroBanner': {
       const image = section.props.image;
       return (
-        <Card variant={brand ? 'brand' : 'flat'} padding={16}>
-          <Stack gap={12}>
-            {image?.url.startsWith('https://') && (
-              <img src={image.url} alt={image.alt[locale]} referrerPolicy="no-referrer" />
-            )}
-            <Text variant="titleMd" heading={3} tone={brand ? 'onBrandSurface' : 'primary'}>
-              {heading}
-            </Text>
-            {body && (
-              <Text variant="bodyMd" tone={brand ? 'onBrandSurface' : 'secondary'}>
-                {body}
-              </Text>
-            )}
-            {cta && (
-              <Button
-                label={cta}
-                size="sm"
-                variant={brand ? 'accent' : 'primary'}
-                onPress={() => onAction('onCtaPress')}
-              />
-            )}
-          </Stack>
-        </Card>
+        <HeroBanner
+          title={heading}
+          body={body}
+          image={image && { url: image.url, alt: image.alt[locale] }}
+          action={
+            cta && section.actions.onCtaPress
+              ? { label: cta, onPress: () => onAction('onCtaPress') }
+              : undefined
+          }
+          headingLevel={2}
+        />
+      );
+    }
+    case 'promoCard': {
+      const image = section.props.image;
+      const base = {
+        title: heading,
+        body,
+        image: image && { url: image.url, alt: image.alt[locale] },
+        tone: section.props.tone,
+      };
+      return section.actions.onPress ? (
+        <PromoCard {...base} onPress={() => onAction('onPress')} ctaLabel={cta} />
+      ) : (
+        <PromoCard
+          {...base}
+          action={
+            cta && section.actions.onCtaPress
+              ? { label: cta, onPress: () => onAction('onCtaPress') }
+              : undefined
+          }
+        />
       );
     }
     case 'sectionHeader':

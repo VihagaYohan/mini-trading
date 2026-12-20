@@ -93,6 +93,7 @@ function services(overrides: Partial<PageWidgetServices> = {}): PageWidgetServic
     }),
     useWatchlist: () => ({ saved: new Set(['AAPL', 'MSFT']), toggle: vi.fn(), pending: false }),
     useLiveQuote: () => undefined,
+    useLiveQuotes: (symbols) => symbols.map(() => undefined),
     useQuoteSubscription: vi.fn(),
     usePricesStale: () => false,
     useSizeClass: () => 'compact',

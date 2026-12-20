@@ -14,6 +14,10 @@ export {
   formatNumber,
   formatPercent,
   formatPercentChange,
+  formatPoints,
+  formatPointsChange,
   formatPrice,
   formatPriceChange,
 } from './format';
+export { greetingKeyFor } from './greeting';
+export { defaultMessages } from './messages';

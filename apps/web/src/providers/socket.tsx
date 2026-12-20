@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { createPageSync } from '@mini/core/page-client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useDispatch, useSelector } from 'react-redux';
+import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 
 import { appConfig } from '@/config';
 
@@ -129,6 +129,14 @@ export function useQuoteSubscription(symbols: Subscription) {
   const { subscribe } = useContext(SocketContext);
   const key = useId();
   useEffect(() => subscribe(key, symbols), [key, symbols, subscribe]);
+}
+
+/** Several symbols at once; re-renders only when one of their quotes changes. */
+export function useLiveQuotes(symbols: readonly string[]) {
+  return useSelector(
+    (state: RootState) => symbols.map((symbol) => selectQuote(state, symbol)),
+    shallowEqual,
+  );
 }
 
 export function useLiveQuote(symbol: string) {

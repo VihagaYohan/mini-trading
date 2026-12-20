@@ -64,6 +64,7 @@ jest.mock('@/providers/query', () => ({
 jest.mock('@/providers/session', () => ({ useSession: () => ({ status: 'guest' }) }));
 jest.mock('@/providers/socket', () => ({
   useLiveQuote: () => undefined,
+  useLiveQuotes: (symbols: string[]) => symbols.map(() => undefined),
   useQuoteSubscription: jest.fn(),
   useSocketStatus: () => 'connected',
   usePageListening: jest.fn(),
@@ -131,7 +132,7 @@ beforeEach(() => {
 it('renders the page from its sections, and reports the widget it cannot show', async () => {
   mocks.page.mockReturnValue(query({ data: home }));
   await renderScreen();
-  expect(screen.getByRole('header', { name: 'Discover' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: /^home\.greeting\./ })).toBeTruthy();
   expect(screen.getByText('Investing basics')).toBeTruthy();
   expect(screen.getByTestId('cms-stock-AAPL')).toBeTruthy();
   expect(mocks.track).toHaveBeenCalledWith(

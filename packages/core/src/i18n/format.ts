@@ -37,6 +37,14 @@ const ifFinite = (value: number, format: (value: number) => string) =>
 export const formatPrice = (usd: number): string =>
   ifFinite(usd, (value) => `$${twoDecimals.format(value)}`);
 
+/** Index points, no currency, like prices in both languages: `5842.47` → `5,842.47` */
+export const formatPoints = (points: number): string =>
+  ifFinite(points, (value) => twoDecimals.format(value));
+
+/** `+46.95`, `−3.52` */
+export const formatPointsChange = (points: number): string =>
+  ifFinite(points, (value) => `${signOf(value)}${twoDecimals.format(Math.abs(value))}`);
+
 /** `+$2.24`, `−$3.52` */
 export const formatPriceChange = (usd: number): string =>
   ifFinite(usd, (value) => `${signOf(value)}$${twoDecimals.format(Math.abs(value))}`);
