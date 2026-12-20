@@ -4,20 +4,20 @@ Full-stack mini trading platform for the Sarwa Frontend Engineer take-home: live
 
 ![The web app's Markets page with Apple selected: live prices and sparklines on the left, the live price and 1D chart on the right](docs/images/web-markets.png)
 
-## Live demo: nothing to set up
+## Live demo: nothing to set up for the web apps
 
 Open a link and sign in with the logins below. The apps run on free Render services, so **the first load can take about a minute** after 15 idle minutes while the API wakes up. To skip the wait, open <https://mini-trade-api.onrender.com/health> first and wait for `{"status":"ok"}`; until then the apps show their loading and offline states.
 
-| App                  | Link                                  | Email                 | Password              |
-| -------------------- | ------------------------------------- | --------------------- | --------------------- |
-| Trading web app      | <https://mini-trade-web.onrender.com> | `demo@example.com`    | `MiniTrade-Demo-2026` |
-| Mobile app           | [Run the apps](#run-the-apps)         | `demo@example.com`    | `MiniTrade-Demo-2026` |
-| Content Studio (CMS) | <https://mini-trade-cms.onrender.com> | `admin@minitrade.dev` | `CMS_PASSWORD_HERE`   |
+| App                  | Link                                             | Email                 | Password              |
+| -------------------- | ------------------------------------------------ | --------------------- | --------------------- |
+| Trading web app      | <https://mini-trade-web.onrender.com>            | `demo@example.com`    | `MiniTrade-Demo-2026` |
+| Mobile app           | Needs a dev build: [Run the apps](#run-the-apps) | `demo@example.com`    | `MiniTrade-Demo-2026` |
+| Content Studio (CMS) | <https://mini-trade-cms.onrender.com>            | `admin@minitrade.dev` | `CMS_PASSWORD_HERE`   |
 
 The API is at <https://mini-trade-api.onrender.com/health>, with live prices on `wss://mini-trade-api.onrender.com/ws`.
 
 - **Web and mobile.** Browse as a guest, or sign in (web: **Sign in**; mobile: Settings → Account) to sync your watchlist through the API. The sign-in dialog and screen also have a **Use demo account** button that fills the login in. The demo account is an ordinary user and can never be a CMS admin: the API refuses a demo email that is on the admin list ([ADR 0022](docs/adr/0022-shared-demo-account.md)).
-- **CMS.** The Content Studio uses a password-protected admin sign-in instead of Google. Its password is shared here for the review only and will be changed afterwards. Publish a page and the open web and mobile apps update within a second or two.
+- **CMS.** The Content Studio uses a password-protected admin sign-in instead of Google. Its password is a throwaway shared for the review only; it is changed in Render after the review ([ADR 0023](docs/adr/0023-committed-demo-env-defaults.md#amendment-2026-12-20-the-live-cms-login-is-in-the-readme-for-the-review)). A published page reaches the open web and mobile apps over the quotes socket ([ADR 0018](docs/adr/0018-live-cms-pages-over-the-quotes-socket.md)).
 
 ## Quick start
 
@@ -40,9 +40,10 @@ empty). `pnpm db:down` stops Postgres.
 
 **Why there are committed env files.** To spare reviewers any setup, the repo commits demo-only
 values in `apps/*/.env.development` (local database URL, local admin, public demo account) and
-defaults the local API URLs in code. I would not do this in a real production app: there the
-values would come from a secret manager and untracked `.env` files, with only empty
-`.env.example` files in git. The values only work on localhost. The Neon database URL stays in Render's environment; the live CMS password is set in Render and shared above for the review only, to be changed afterwards.
+defaults the local API URLs in code. I would not do this in a real production app: there the values
+would come from a secret manager and untracked `.env` files, with only empty `.env.example` files in
+git. The values only work on localhost. The Neon database URL stays in Render's environment; the
+live CMS password is set in Render and shared above for the review only, to be changed afterwards.
 Details and overrides: [ADR 0023](docs/adr/0023-committed-demo-env-defaults.md).
 
 ## Run the API

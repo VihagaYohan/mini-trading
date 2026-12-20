@@ -48,3 +48,11 @@ A fresh clone runs with no setup: prices, charts and the CMS without Docker; sig
 and CMS editing after `pnpm db:up`. Overrides go in the untracked `apps/api/.env`, or
 `.env.development.local` for the Vite apps (Vite ranks `.env.development` above `.env`). Review must
 keep secrets out of these files; the `.gitignore` exception names only `.env.development`.
+
+## Amendment (2026-12-20): the live CMS login is in the README for the review
+
+Yohan decided that reviewers should open the live links and sign in without asking anyone, the CMS
+included. So the README lists the live CMS admin login. The password is a throwaway demo value set as
+`LOCAL_AUTH_PASSWORD` in Render, not the generated one, and it is still never in the env files or
+config. It stays in git history, so after the review the password is changed in Render, which makes
+the published one useless. The Neon `DATABASE_URL` stays private.
