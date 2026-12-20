@@ -45,20 +45,30 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
-it('switches to Arabic and flips the layout direction', async () => {
+it('switches to Arabic from the language sheet and flips the layout direction', async () => {
   await renderScreen();
+  expect(screen.getByLabelText('settings.choose settings.language English')).toBeTruthy();
+  await fireEvent.press(screen.getByText('English'));
   await fireEvent.press(screen.getByText('العربية'));
   expect(mockSetLocale).toHaveBeenCalledWith('ar');
   await waitFor(() => expect(mockSync).toHaveBeenCalledWith('ar'));
 });
 
-it('changes the theme and shows the version', async () => {
+it('changes the theme from its sheet and shows the version', async () => {
   await renderScreen();
+  await fireEvent.press(
+    screen.getByLabelText('settings.choose settings.theme.label settings.theme.system'),
+  );
   await fireEvent.press(screen.getByText('settings.theme.dark'));
   expect(mockSetPreference).toHaveBeenCalledWith('dark');
-  expect(screen.getByText('settings.version 1.0.0 7')).toBeTruthy();
+  expect(screen.getByText('settings.appVersion 1.0.0 7')).toBeTruthy();
 });
 
+it('opens the legal pages from the CMS', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('settings.privacy'));
+  expect(mockPush).toHaveBeenCalledWith('/page/privacy-policy');
+});
 it('sends guests to sign in', async () => {
   await renderScreen();
   await fireEvent.press(screen.getByRole('button', { name: /auth.signIn|settings.guestAccount/ }));

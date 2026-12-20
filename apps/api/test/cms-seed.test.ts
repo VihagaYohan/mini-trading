@@ -14,13 +14,16 @@ describe('CMS demo seed', () => {
     }
   });
 
-  it('seeds the five Pages rows shown in the Content Studio design', () => {
+  it('seeds the five Pages rows shown in the Content Studio design, then the legal pages Settings opens', () => {
     expect(CMS_SEED_PAGES.map(({ content }) => content.slug)).toEqual([
       'home',
       'stock-detail',
       'investing-basics',
       'market-outlook',
       'about-us',
+      'privacy-policy',
+      'terms-of-use',
+      'open-source-licences',
     ]);
     expect(
       CMS_SEED_PAGES.map(({ draftVersion, publishedVersion }) => [draftVersion, publishedVersion]),
@@ -29,6 +32,9 @@ describe('CMS demo seed', () => {
       [4, 4],
       [3, 3],
       [2, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1],
       [1, 1],
     ]);
   });
