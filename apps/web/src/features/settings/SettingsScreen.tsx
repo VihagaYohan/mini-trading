@@ -10,22 +10,16 @@ import {
   ListItem,
   Stack,
   Text,
-  type ThemePreference,
 } from '@sarwa/ui';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAppI18n } from '@/providers/i18n';
 import { useAppTheme } from '@/providers/theme';
-
-const THEMES: readonly ThemePreference[] = ['light', 'dark', 'system'];
-
-/** Legal pages are CMS pages, so their text changes without a release. */
-const ABOUT_PAGES = [
-  { key: 'settings.privacy', slug: 'privacy-policy' },
-  { key: 'settings.terms', slug: 'terms-of-use' },
-  { key: 'settings.licences', slug: 'open-source-licences' },
-] as const;
+import { ChoiceSheet } from './components/ChoiceSheet';
+import { SettingValue } from './components/SettingValue';
+import { ABOUT_PAGES, THEMES } from './constants';
+import './settings.css';
 
 type Sheet = 'language' | 'theme' | 'signIn' | null;
 
@@ -47,7 +41,7 @@ export function SettingsScreen() {
   const row = (setting: string, value: string, open: () => void, testID: string) => (
     <ListItem
       title={setting}
-      meta={<Value text={value} chevron />}
+      meta={<SettingValue text={value} chevron />}
       onPress={open}
       accessibilityLabel={t('settings.choose', { setting, value })}
       testID={testID}
@@ -84,7 +78,7 @@ export function SettingsScreen() {
               {row(t('settings.theme.label'), themeName, () => setSheet('theme'), 'settings-theme')}
               <ListItem
                 title={t('settings.notifications')}
-                meta={<Value text={t('settings.off')} />}
+                meta={<SettingValue text={t('settings.off')} />}
                 accessibilityLabel={`${t('settings.notifications')}, ${t('settings.off')}. ${t('settings.notificationsHint')}`}
                 testID="settings-notifications"
               />
@@ -133,56 +127,30 @@ export function SettingsScreen() {
           </Card>
         </div>
       </Stack>
-      <Dialog
+      <ChoiceSheet
         open={sheet === 'language'}
         onClose={close}
-        closeLabel={t('common.close')}
         title={t('settings.language')}
         icon="language"
-        testID="settings-language-sheet"
-      >
-        <List accessibilityLabel={t('settings.language')}>
-          {LANGUAGES.map(({ value, label }) => (
-            <ListItem
-              key={value}
-              title={label}
-              selected={value === locale}
-              meta={value === locale ? <Icon name="success" tone="brand" /> : undefined}
-              onPress={() => chooseLanguage(value)}
-              accessibilityLabel={label}
-              testID={`settings-language-${value}`}
-            />
-          ))}
-        </List>
-      </Dialog>
-      <Dialog
+        options={LANGUAGES}
+        value={locale}
+        onChoose={chooseLanguage}
+        testID="settings-language"
+      />
+      <ChoiceSheet
         open={sheet === 'theme'}
         onClose={close}
-        closeLabel={t('common.close')}
         title={t('settings.theme.label')}
         icon={preference === 'dark' ? 'moon' : preference === 'light' ? 'sun' : 'monitor'}
-        testID="settings-theme-sheet"
-      >
-        <Stack gap={16}>
-          <Text tone="secondary">{t('settings.theme.systemHint')}</Text>
-          <List accessibilityLabel={t('settings.theme.label')}>
-            {THEMES.map((value) => (
-              <ListItem
-                key={value}
-                title={t(`settings.theme.${value}`)}
-                selected={value === preference}
-                meta={value === preference ? <Icon name="success" tone="brand" /> : undefined}
-                onPress={() => {
-                  setPreference(value);
-                  close();
-                }}
-                accessibilityLabel={t(`settings.theme.${value}`)}
-                testID={`settings-theme-${value}`}
-              />
-            ))}
-          </List>
-        </Stack>
-      </Dialog>
+        hint={t('settings.theme.systemHint')}
+        options={THEMES.map((value) => ({ value, label: t(`settings.theme.${value}`) }))}
+        value={preference}
+        onChoose={(value) => {
+          setPreference(value);
+          close();
+        }}
+        testID="settings-theme"
+      />
       <Dialog
         open={sheet === 'signIn'}
         onClose={close}
@@ -199,16 +167,5 @@ export function SettingsScreen() {
         </Stack>
       </Dialog>
     </div>
-  );
-}
-
-function Value({ text, chevron = false }: { text: string; chevron?: boolean }) {
-  return (
-    <Stack direction="row" align="center" gap={4}>
-      <Text variant="label" tone="muted">
-        {text}
-      </Text>
-      {chevron && <Icon name="forward" tone="muted" size="sm" />}
-    </Stack>
   );
 }

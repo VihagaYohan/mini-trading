@@ -18,7 +18,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAppI18n } from '@/providers/i18n';
 import { useAppTheme } from '@/providers/theme';
 
-import { navigationItems, navKeyForPath, ROUTES, type NavKey } from './navigation';
+import { navigationItems, navKeyForPath, ROUTES, type NavKey } from '../navigation';
+import './shell.css';
 
 const THEMES: readonly ThemePreference[] = ['light', 'dark', 'system'];
 

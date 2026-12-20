@@ -14,9 +14,30 @@ const npm = (names) => `(^|/node_modules/|^node_modules/)(${names})(/|$)`;
  */
 const workspace = (folder, name) => `^${folder}/|${npm(name)}`;
 
+/** A feature's public face: `features/<name>/index.ts`. */
+const FEATURE_INDEX = '^apps/[^/]+/src/features/[^/]+/index[.]tsx?$';
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
+    {
+      name: 'feature-through-its-index',
+      comment:
+        'A feature folder is private: another feature imports its index.ts. Move what two features share to shared code or a package.',
+      severity: 'error',
+      from: { path: '^apps/([^/]+)/src/features/([^/]+)/' },
+      to: {
+        path: '^apps/$1/src/features/',
+        pathNot: ['^apps/$1/src/features/$2/', FEATURE_INDEX],
+      },
+    },
+    {
+      name: 'feature-through-its-index',
+      comment: 'Routes, the shell and providers import a feature through its index.ts.',
+      severity: 'error',
+      from: { path: '^apps/([^/]+)/src/', pathNot: '^apps/[^/]+/src/features/' },
+      to: { path: '^apps/$1/src/features/', pathNot: FEATURE_INDEX },
+    },
     {
       name: 'no-app-to-app',
       comment: 'Apps never import each other. Move shared code to packages/*.',

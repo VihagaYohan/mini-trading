@@ -1,0 +1,110 @@
+.market-page {
+  min-height: 100%;
+}
+
+.market-page__list {
+  min-height: 100%;
+}
+
+/* `Web · Markets · 1440`: the title row, then the table and the stock side by side. */
+.market-page--desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--mt-space-20) var(--mt-space-24);
+  padding: var(--mt-space-20) calc(var(--mt-space-24) + var(--mt-space-4)) var(--mt-space-40);
+}
+
+.market-page__heading {
+  grid-column: 1 / -1;
+}
+
+.market-page--desktop .market-page__list-header {
+  align-items: center;
+}
+
+.market-page--desktop .market-page__list-content {
+  padding: 0;
+}
+
+.market-page--desktop .market-page__search {
+  max-width: none;
+}
+
+.market-page__table-head {
+  background: var(--mt-color-bg-canvas);
+}
+
+.market-page__detail-card {
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid var(--mt-color-border-subtle);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-color-bg-surface);
+}
+
+.market-page__list-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mt-space-16);
+  padding: var(--mt-space-24) calc(var(--mt-space-24) + var(--mt-space-4)) var(--mt-space-40);
+}
+
+.market-page__list-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--mt-space-16);
+}
+
+.market-page__search {
+  max-width: 520px;
+}
+
+.market-page__table-header {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(100px, 1fr) minmax(140px, 1fr) auto;
+  gap: var(--mt-space-12);
+  align-items: center;
+  padding: var(--mt-space-8) var(--mt-space-20);
+  color: var(--mt-color-text-muted);
+}
+
+.market-page__table-header > span:nth-child(2),
+.market-page__table-header > span:nth-child(3) {
+  text-align: end;
+}
+
+.market-page__table-header > span:last-child {
+  width: 44px;
+}
+
+.market-page__detail-card .detail-page,
+.market-page__detail-card .detail-page__content {
+  padding: 0;
+}
+
+.market-page__detail-card {
+  padding: var(--mt-space-24);
+}
+
+@media (max-width: 1024px) {
+  .market-page__list-content {
+    padding-inline: var(--mt-space-20);
+  }
+}
+
+@media (max-width: 599px) {
+  .market-page__list-content {
+    padding: var(--mt-space-16) var(--mt-space-16) var(--mt-space-24);
+  }
+
+  .market-page__list-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .market-page__table-header {
+    display: none;
+  }
+}
