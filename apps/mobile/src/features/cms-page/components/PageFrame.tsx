@@ -1,8 +1,10 @@
+import { darkTheme, lightTheme } from '@sarwa/tokens';
 import { Skeleton, Stack } from '@sarwa/ui';
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAppTheme } from '@/providers/theme';
 import { SCREEN_EDGES } from '@/shell/edges';
 import { useScreenPadding } from '@/shell/screen-padding';
 
@@ -19,13 +21,24 @@ export function Frame({
   testID?: string;
 }) {
   const padding = useScreenPadding();
+  const { theme } = useAppTheme();
+  const { color } = theme === 'dark' ? darkTheme : lightTheme;
   return (
     <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
       <ScrollView
         contentContainerStyle={padding}
         testID={testID}
         refreshControl={
-          onRefresh && <RefreshControl refreshing={Boolean(refreshing)} onRefresh={onRefresh} />
+          onRefresh && (
+            <RefreshControl
+              refreshing={Boolean(refreshing)}
+              onRefresh={onRefresh}
+              // The native spinner is grey on white by default: give it the theme's colours.
+              tintColor={color.textMuted}
+              colors={[color.brandPrimary]}
+              progressBackgroundColor={color.bgSurfaceRaised}
+            />
+          )
         }
       >
         <Stack gap={24}>{children}</Stack>

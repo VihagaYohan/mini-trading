@@ -40,7 +40,7 @@ export function Input({
   clearLabel,
   testID,
 }: InputProps) {
-  const { theme, language } = useTheme();
+  const { theme, scheme, language } = useTheme();
   const { color, space } = theme;
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
@@ -85,6 +85,8 @@ export function Input({
           maxLength={maxLength}
           placeholder={placeholder}
           placeholderTextColor={color.textMuted}
+          // The iOS keyboard follows the app's theme, not the device's.
+          keyboardAppearance={scheme}
           accessibilityLabel={label}
           // Native has no "invalid" state, so the message is part of the field.
           accessibilityHint={message}

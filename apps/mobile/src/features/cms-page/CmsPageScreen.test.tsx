@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { darkTheme } from '@sarwa/tokens';
 import { ThemeProvider } from '@sarwa/ui';
 import { beforeEach, expect, it, jest } from '@jest/globals';
+
+import { StyleSheet } from 'react-native';
 
 import { CmsPageScreen } from './CmsPageScreen';
 
@@ -10,6 +13,7 @@ const mocks = {
   online: { value: true },
   track: jest.fn(),
   refetch: jest.fn(),
+  theme: { value: 'light' as 'light' | 'dark' },
 };
 const mockMocks = mocks;
 jest.mock('@mini/core/page-client', () => ({
@@ -56,6 +60,9 @@ jest.mock('@/providers/i18n', () => ({
   useAppI18n: () => ({ locale: 'en', t: (key: string) => key }),
 }));
 jest.mock('@/providers/market', () => ({ useMarketClient: () => ({}) }));
+jest.mock('@/providers/theme', () => ({
+  useAppTheme: () => ({ theme: mockMocks.theme.value }),
+}));
 jest.mock('@/providers/page', () => ({ usePageClient: () => ({}) }));
 jest.mock('@/providers/query', () => ({
   useOnline: () => mockMocks.online.value,
@@ -116,15 +123,16 @@ const query = (overrides: object) => ({
   ...overrides,
 });
 
-const renderScreen = () =>
+const renderScreen = (theme: 'light' | 'dark' = 'light') =>
   render(
-    <ThemeProvider theme="light" language="en">
+    <ThemeProvider theme={theme} language="en">
       <CmsPageScreen slug="home" />
     </ThemeProvider>,
   );
 
 beforeEach(() => {
   mocks.online.value = true;
+  mocks.theme.value = 'light';
   mocks.track.mockClear();
   mocks.refetch.mockClear();
 });
@@ -174,4 +182,22 @@ it('says a page that is not published is not found', async () => {
   await renderScreen();
   expect(screen.getByText('errors.notFoundTitle')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'common.retry' })).toBeNull();
+});
+
+it('draws the error state and pull to refresh in the dark theme', async () => {
+  mocks.theme.value = 'dark';
+  mocks.page.mockReturnValue(query({ isError: true, error: new Error('network') }));
+  const { unmount } = await renderScreen('dark');
+  expect(StyleSheet.flatten(screen.getByText('errors.generic').props.style).color).toBe(
+    darkTheme.color.textPrimary,
+  );
+  await unmount();
+
+  mocks.page.mockReturnValue(query({ data: home }));
+  await renderScreen('dark');
+  expect(screen.getByTestId('cms-page-home').props.refreshControl.props).toMatchObject({
+    tintColor: darkTheme.color.textMuted,
+    colors: [darkTheme.color.brandPrimary],
+    progressBackgroundColor: darkTheme.color.bgSurfaceRaised,
+  });
 });
