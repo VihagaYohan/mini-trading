@@ -1,13 +1,14 @@
-import { Button, Card, GoogleSignInButton, Icon, Stack, Text } from '@sarwa/ui';
+import { Button, Card, GoogleSignInButton, Icon, Input, Stack, Text } from '@sarwa/ui';
 import { useState } from 'react';
 import { loadGoogleIdentity } from '@/auth';
 import { cmsConfig } from '@/config';
-import type { AuthClient } from '@mini/core/auth';
+import { ApiError, type AuthClient } from '@mini/core/auth';
 
-/** Google sign-in, and the local sign-in when the API allows it in development. */
+/** Google sign-in, and the local admin sign-in when the API allows it (with a password on a demo). */
 export function SignInPage({ auth }: { auth: AuthClient }) {
   const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [password, setPassword] = useState('');
 
   async function signIn() {
     setProblem(null);
@@ -41,9 +42,10 @@ export function SignInPage({ auth }: { auth: AuthClient }) {
     setProblem(null);
     setLoading(true);
     try {
-      await auth.signInLocal();
+      await auth.signInLocal(password || undefined);
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'Local sign-in failed.');
+      if (error instanceof ApiError && error.status === 401) setProblem('Wrong admin password.');
+      else setProblem(error instanceof Error ? error.message : 'Local sign-in failed.');
     } finally {
       setLoading(false);
     }
@@ -72,15 +74,25 @@ export function SignInPage({ auth }: { auth: AuthClient }) {
             />
           )}
           {cmsConfig.localAuthEnabled && (
-            <Button
-              label="Continue as local admin"
-              onPress={() => void signInLocal()}
-              loading={loading}
-            />
+            <Stack gap={12}>
+              <Input
+                type="password"
+                label="Admin password"
+                hint="Not needed in local development."
+                value={password}
+                onChange={setPassword}
+                onSubmit={() => void signInLocal()}
+              />
+              <Button
+                label="Continue as admin"
+                onPress={() => void signInLocal()}
+                loading={loading}
+              />
+            </Stack>
           )}
           {!cmsConfig.googleClientId && !cmsConfig.localAuthEnabled && (
             <Text tone="secondary" align="center">
-              Configure Google sign-in or enable the development-only local admin mode.
+              Configure Google sign-in or enable the local admin sign-in.
             </Text>
           )}
           {problem && (

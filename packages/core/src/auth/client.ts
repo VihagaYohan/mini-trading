@@ -260,8 +260,9 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
       return signInWith('/auth/google', body);
     },
 
-    async signInLocal(): Promise<void> {
-      const body = localAuthRequestSchema.parse({ platform });
+    /** The password is needed when the API sets one, as on a demo deployment. */
+    async signInLocal(password?: string): Promise<void> {
+      const body = localAuthRequestSchema.parse({ platform, ...(password ? { password } : {}) });
       return signInWith('/auth/local', body);
     },
 

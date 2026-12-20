@@ -53,6 +53,11 @@ const envSchema = z
       })
       .transform((value) => (value ? value.toLowerCase() : undefined)),
     LOCAL_AUTH_NAME: z.string().min(1).default('Local CMS Admin'),
+    /**
+     * Protects the local sign-in with a shared password, so a demo deployment can offer it.
+     * Production allows the local sign-in only with one.
+     */
+    LOCAL_AUTH_PASSWORD: z.string().min(16, 'Use at least 16 characters').max(256).optional(),
     HOST: z.string().min(1).default('0.0.0.0'),
     PORT: z.coerce.number().int().min(0).max(65_535).default(4000),
     LOG_LEVEL: z
@@ -101,11 +106,11 @@ const envSchema = z
       }
     }
     if (!config.LOCAL_AUTH_ENABLED) return;
-    if (config.NODE_ENV === 'production') {
+    if (config.NODE_ENV === 'production' && !config.LOCAL_AUTH_PASSWORD) {
       context.addIssue({
         code: 'custom',
         path: ['LOCAL_AUTH_ENABLED'],
-        message: 'Local authentication is disabled in production',
+        message: 'Local authentication needs LOCAL_AUTH_PASSWORD in production',
       });
     }
     if (!config.DATABASE_URL) {

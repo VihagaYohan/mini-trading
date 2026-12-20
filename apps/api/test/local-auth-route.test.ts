@@ -12,7 +12,7 @@ const identity = {
   pictureUrl: null,
 } as const;
 
-function setup() {
+function setup(password?: string) {
   const app = Fastify({ logger: false });
   app.register(cookie);
   registerErrorHandling(app);
@@ -31,6 +31,7 @@ function setup() {
     { signInIdentity } as unknown as Auth,
     ['http://localhost:5173'],
     identity,
+    password,
   );
   return { app, signInIdentity };
 }
@@ -89,6 +90,24 @@ describe('local authentication route', () => {
 
     expect(response.statusCode).toBe(400);
     expect(signInIdentity).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it('asks for the password when one is set', async () => {
+    const { app, signInIdentity } = setup('a demo password of some length');
+    const signIn = (payload: object) =>
+      app.inject({
+        method: 'POST',
+        url: '/auth/local',
+        headers: { origin: 'http://localhost:5173' },
+        payload: { platform: 'web', ...payload },
+      });
+
+    expect((await signIn({})).statusCode).toBe(401);
+    expect((await signIn({ password: 'a demo password' })).statusCode).toBe(401);
+    expect(signInIdentity).not.toHaveBeenCalled();
+    expect((await signIn({ password: 'a demo password of some length' })).statusCode).toBe(200);
+    expect(signInIdentity).toHaveBeenCalledOnce();
     await app.close();
   });
 });

@@ -8,7 +8,20 @@ import { Icon } from '../Icon';
 import { Text } from '../Text';
 import type { InputProps } from './Input.types';
 
-const KEYBOARD = { text: 'text', search: 'search', email: 'email', number: 'decimal' } as const;
+const KEYBOARD = {
+  text: 'text',
+  search: 'search',
+  email: 'email',
+  number: 'decimal',
+  password: 'text',
+} as const;
+const AUTOFILL = {
+  text: 'off',
+  search: 'off',
+  email: 'email',
+  number: 'off',
+  password: 'current-password',
+} as const;
 
 export function Input({
   label,
@@ -23,7 +36,7 @@ export function Input({
   icon = type === 'search' ? 'search' : undefined,
   disabled = false,
   maxLength,
-  ltr = type === 'email' || type === 'number',
+  ltr = type === 'email' || type === 'number' || type === 'password',
   clearLabel,
   testID,
 }: InputProps) {
@@ -80,7 +93,8 @@ export function Input({
           returnKeyType={type === 'search' ? 'search' : 'done'}
           autoCapitalize={type === 'text' ? 'sentences' : 'none'}
           autoCorrect={type === 'text'}
-          autoComplete={type === 'email' ? 'email' : 'off'}
+          autoComplete={AUTOFILL[type]}
+          secureTextEntry={type === 'password'}
           style={[
             styles.input,
             {

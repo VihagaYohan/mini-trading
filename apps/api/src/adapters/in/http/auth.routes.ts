@@ -5,6 +5,7 @@ import {
   sessionResponseSchema,
   type RefreshRequest,
 } from '@mini/contracts';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { type Auth, REFRESH_SECONDS } from '../../../application/auth';
 import { UnauthenticatedError } from '../../../application/errors';
@@ -73,17 +74,27 @@ export function registerAuthRoutes(
   });
 }
 
+/** Compares digests of equal length, so the time taken says nothing about the password. */
+function samePassword(given: string, expected: string) {
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(given), digest(expected));
+}
+
 export function registerLocalAuthRoutes(
   app: FastifyInstance,
   auth: Auth,
   origins: string[],
   identity: { subject: string; email: string; name: string; pictureUrl: null },
+  /** When set, the request must carry it. */
+  password?: string,
 ) {
   app.post('/auth/local', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
-    const { platform } = parseInput(localAuthRequestSchema, request.body);
+    const input = parseInput(localAuthRequestSchema, request.body);
     const origin = request.headers.origin;
     if (!origin || !origins.includes(origin)) throw new UnauthenticatedError();
-    return respond(reply, await auth.signInIdentity(identity, platform));
+    if (password && !(input.password && samePassword(input.password, password)))
+      throw new UnauthenticatedError();
+    return respond(reply, await auth.signInIdentity(identity, input.platform));
   });
 }

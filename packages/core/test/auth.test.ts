@@ -126,6 +126,18 @@ describe('session', () => {
     expect(api.post).toHaveBeenCalledWith('/auth/local', { platform: 'web' }, 'include');
   });
 
+  it('sends the demo password with the local sign-in when there is one', async () => {
+    const { auth, api } = setup('web');
+
+    await auth.signInLocal('a demo password of some length');
+
+    expect(api.post).toHaveBeenCalledWith(
+      '/auth/local',
+      { platform: 'web', password: 'a demo password of some length' },
+      'include',
+    );
+  });
+
   it('becomes a guest after a 401, but not without an answer', async () => {
     const { auth, api, disk } = setup('native', saved('old'));
     api.next.push(offline, offline);

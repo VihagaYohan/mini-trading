@@ -38,3 +38,6 @@ export const Search: Story = {
 export const Number: Story = {
   args: { type: 'number', label: 'Target price · السعر المستهدف', value: '189.20' },
 };
+export const Password: Story = {
+  args: { type: 'password', label: 'Password · كلمة المرور', value: 'correct horse' },
+};

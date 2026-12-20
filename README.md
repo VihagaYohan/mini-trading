@@ -94,7 +94,7 @@ Built with Claude Code using the repo's own skills, agents and hooks (`.claude/`
 
 ## Deploy
 
-Ready, not deployed. The API targets Cloud Run with Cloud SQL ([ADR 0009](docs/adr/0009-cloud-sql.md)), the web apps build to static files, and mobile builds with EAS.
+The API, the web app and the CMS run on free Render services (one Blueprint) with Postgres on Neon, and the CMS uses a password-protected admin sign-in instead of Google ([ADR 0021](docs/adr/0021-demo-hosting-on-render-and-neon.md)). Steps, values and the app variables to set: [docs/deploy-render.md](docs/deploy-render.md). The Cloud Run and Cloud SQL route stays available ([ADR 0009](docs/adr/0009-cloud-sql.md), [runbook](docs/api-deployment.md)). Mobile builds with EAS.
 
 ## What I'd do next
 

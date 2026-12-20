@@ -9,8 +9,11 @@ interface InputBase {
   onChange: (value: string) => void;
   /** Enter on the web, the return key on native. */
   onSubmit?: () => void;
-  /** Default: `text`. Sets the keyboard and the autofill. `number` keeps the value a string. */
-  type?: 'text' | 'search' | 'email' | 'number';
+  /**
+   * Default: `text`. Sets the keyboard and the autofill. `number` keeps the value a string.
+   * `password` hides what is typed.
+   */
+  type?: 'text' | 'search' | 'email' | 'number' | 'password';
   placeholder?: string;
   /** Below the field. An error replaces it. */
   hint?: string;

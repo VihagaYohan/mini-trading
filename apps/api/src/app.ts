@@ -98,12 +98,18 @@ export async function buildApp(
         });
       }
       if (config.LOCAL_AUTH_ENABLED) {
-        registerLocalAuthRoutes(scope, auth, config.CORS_ORIGINS, {
-          subject: `local:${config.LOCAL_AUTH_EMAIL}`,
-          email: config.LOCAL_AUTH_EMAIL!,
-          name: config.LOCAL_AUTH_NAME,
-          pictureUrl: null,
-        });
+        registerLocalAuthRoutes(
+          scope,
+          auth,
+          config.CORS_ORIGINS,
+          {
+            subject: `local:${config.LOCAL_AUTH_EMAIL}`,
+            email: config.LOCAL_AUTH_EMAIL!,
+            name: config.LOCAL_AUTH_NAME,
+            pictureUrl: null,
+          },
+          config.LOCAL_AUTH_PASSWORD,
+        );
       }
       registerWatchlistRoutes(scope, watchlist, sessions);
       registerPageRoutes(scope, pages, sessions, config.CMS_ADMIN_EMAILS, clock);

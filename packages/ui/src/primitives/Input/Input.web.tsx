@@ -6,6 +6,14 @@ import { Icon } from '../Icon';
 import { Text } from '../Text';
 import type { InputProps } from './Input.types';
 
+const AUTOFILL = {
+  text: 'off',
+  search: 'off',
+  email: 'email',
+  number: 'off',
+  password: 'current-password',
+} as const;
+
 export function Input({
   label,
   hideLabel,
@@ -20,7 +28,7 @@ export function Input({
   disabled,
   required,
   maxLength,
-  ltr = type === 'email' || type === 'number',
+  ltr = type === 'email' || type === 'number' || type === 'password',
   clearLabel,
   testID,
 }: InputProps) {
@@ -54,7 +62,7 @@ export function Input({
           // `type=number` drops what it cannot read and changes the value on scroll.
           type={type === 'number' ? 'text' : type}
           inputMode={type === 'number' ? 'decimal' : undefined}
-          autoComplete={type === 'email' ? 'email' : 'off'}
+          autoComplete={AUTOFILL[type]}
           dir={ltr ? 'ltr' : undefined}
           value={value}
           placeholder={placeholder}
