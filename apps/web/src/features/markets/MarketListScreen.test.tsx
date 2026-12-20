@@ -47,7 +47,7 @@ vi.mock('@/providers/watchlist', () => ({
   useWatchlistClient: () => ({}),
   useWatchlistToggle: () => ({ mutate: vi.fn(), isPending: false }),
 }));
-vi.mock('./StockDetailScreen', () => ({ StockDetailScreen: () => null }));
+vi.mock('@/features/stock-detail', () => ({ StockDetailScreen: () => null }));
 
 const stocksHook = vi.mocked(useStocks);
 const watchlistHook = vi.mocked(useWatchlist);

@@ -1,0 +1,137 @@
+.web-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--mt-color-bg-canvas);
+}
+
+.web-shell__content {
+  display: flex;
+  min-width: 0;
+  min-height: 100vh;
+  flex: 1;
+  flex-direction: column;
+}
+
+.web-shell__main {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.web-shell__topbar {
+  display: flex;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  min-height: 72px;
+  align-items: center;
+  gap: var(--mt-space-20);
+  border-block-end: 1px solid var(--mt-color-border-subtle);
+  background: var(--mt-color-bg-surface);
+  padding-inline: calc(var(--mt-space-24) + var(--mt-space-4));
+}
+
+.web-shell__mobile-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--mt-space-8);
+}
+
+.web-shell__mobile-brand > span {
+  color: var(--mt-color-brand-primary);
+  font-family: var(--mt-font-display);
+  font-size: var(--mt-font-size-title-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.web-shell__desktop-search {
+  width: min(350px, 35vw);
+}
+
+.web-shell__topbar-spacer {
+  flex: 1;
+}
+
+.web-shell__mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-4);
+}
+
+.web-shell__sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+}
+
+.web-shell__desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-space-20);
+}
+
+.web-shell__market-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mt-space-8);
+}
+
+.web-shell__market-dot {
+  width: var(--mt-space-8);
+  height: var(--mt-space-8);
+  border-radius: 50%;
+  background: var(--mt-color-price-up);
+}
+
+/* The sidebar carries the name on wider screens. */
+@media (min-width: 600px) {
+  .web-shell__mobile-brand,
+  .web-shell__mobile-actions {
+    display: none;
+  }
+}
+
+.web-shell__mobile-brand-mark {
+  color: var(--mt-color-brand-primary);
+}
+
+.web-shell__bottom-nav {
+  margin-block-start: auto;
+}
+
+.web-shell__page {
+  min-height: 100%;
+}
+
+@media (max-width: 1024px) {
+  .web-shell__topbar {
+    padding-inline: var(--mt-space-20);
+  }
+}
+
+@media (max-width: 599px) {
+  .web-shell {
+    display: block;
+  }
+
+  .web-shell__content {
+    min-height: 100vh;
+  }
+
+  .web-shell__topbar {
+    min-height: 64px;
+    padding-inline: var(--mt-space-16);
+  }
+
+  .web-shell__desktop-search,
+  .web-shell__desktop-actions {
+    display: none;
+  }
+
+  .web-shell__main {
+    min-height: calc(100vh - 148px);
+  }
+}

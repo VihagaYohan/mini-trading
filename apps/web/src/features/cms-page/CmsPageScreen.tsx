@@ -16,6 +16,7 @@ import { usePageListening } from '@/providers/socket';
 
 import { Frame, PageSkeleton } from './PageFrame';
 import { useSavedStocks, useWidgetRegistry } from './registry';
+import './cms-page.css';
 
 export interface CmsPageScreenProps {
   slug: string;

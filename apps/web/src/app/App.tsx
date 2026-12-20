@@ -1,11 +1,12 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
-import { AppShell } from './AppShell';
-import { CmsPageRoute, HomeScreen } from './HomeScreen';
-import { StockDetailScreen } from './StockDetailScreen';
-import { MarketsScreen } from './MarketsScreen';
-import { SettingsScreen } from './SettingsScreen';
-import { WatchlistScreen } from './WatchlistScreen';
+import { CmsPageRoute } from '@/features/cms-page';
+import { HomeScreen } from '@/features/home';
+import { MarketsScreen } from '@/features/markets';
+import { SettingsScreen } from '@/features/settings';
+import { StockDetailScreen } from '@/features/stock-detail';
+import { WatchlistScreen } from '@/features/watchlist';
+import { AppShell } from './shell/AppShell';
 
 export function App() {
   return (

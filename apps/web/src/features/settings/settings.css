@@ -1,0 +1,13 @@
+/* `Web · Settings · 1440`: the settings, and the account card beside them. */
+.settings-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mt-space-24);
+}
+
+@media (min-width: 1024px) {
+  .settings-page {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}

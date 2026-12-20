@@ -35,6 +35,13 @@ describe('layering rules', () => {
     ]);
   });
 
+  it('keeps feature folders private behind their index', () => {
+    expect(violationsOf('feature-through-its-index')).toEqual([
+      'apps/web/src/app/bad-deep.ts -> apps/web/src/features/markets/MarketRow.ts',
+      'apps/web/src/features/watchlist/bad-deep.ts -> apps/web/src/features/markets/MarketRow.ts',
+    ]);
+  });
+
   it('stops packages importing apps', () => {
     expect(violationsOf('no-package-to-app')).toEqual([
       'packages/contracts/src/bad-app-by-name.ts -> @mini/api',

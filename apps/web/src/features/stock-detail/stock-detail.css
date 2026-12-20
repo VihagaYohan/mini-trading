@@ -1,0 +1,70 @@
+.detail-page {
+  min-height: 100%;
+  padding: var(--mt-space-24) calc(var(--mt-space-24) + var(--mt-space-4)) var(--mt-space-40);
+}
+
+.detail-page__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-12);
+}
+
+.detail-page__ranges {
+  display: flex;
+  justify-content: center;
+}
+
+.detail-page__ranges > * {
+  width: min(350px, 100%);
+}
+
+/* `Web · Detail · 1440`: the stock and its statistics in two cards. */
+.detail-page--full {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mt-space-20);
+}
+
+.detail-page__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mt-space-24);
+}
+
+.detail-card {
+  border: 1px solid var(--mt-color-border-subtle);
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-color-bg-surface);
+  padding: var(--mt-space-24);
+}
+
+.detail-page__back {
+  margin-block-end: var(--mt-space-12);
+}
+
+.detail-page__content {
+  max-width: 1000px;
+  margin-inline: auto;
+}
+
+.detail-page__chart {
+  min-height: 320px;
+}
+
+@media (max-width: 1024px) {
+  .detail-page {
+    padding-inline: var(--mt-space-20);
+  }
+}
+
+@media (max-width: 599px) {
+  .detail-page {
+    padding: var(--mt-space-16) var(--mt-space-16) var(--mt-space-24);
+  }
+
+  .detail-page__chart {
+    min-height: 240px;
+  }
+}

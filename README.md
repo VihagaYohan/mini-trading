@@ -136,3 +136,13 @@ design/    OpenPencil export (.op.fig) + extracted frames/tokens
 tools/     design decoder
 docs/      plan, features, adr, ai-workflow
 ```
+
+Inside each frontend app (`apps/web`, `apps/mobile`, `apps/cms`), code is grouped by feature ([ADR 0020](docs/adr/0020-feature-folders-in-the-frontend-apps.md)):
+
+```
+src/app/        routes and the shell
+src/features/   markets, stock-detail, watchlist, settings, home, cms-page (each: index.ts, screen, components, hooks, utils, tests)
+src/providers/  API clients, socket, i18n, theme, query cache
+```
+
+`pnpm deps:check` stops one feature importing another's internals.
