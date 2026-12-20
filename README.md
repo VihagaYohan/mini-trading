@@ -18,6 +18,7 @@ The API is at <https://mini-trade-api.onrender.com/health>, with live prices on 
 
 - **Web and mobile.** Browse as a guest, or sign in (web: **Sign in**; mobile: Settings → Account) to sync your watchlist through the API. The sign-in dialog and screen also have a **Use demo account** button that fills the login in. The demo account is an ordinary user and can never be a CMS admin: the API refuses a demo email that is on the admin list ([ADR 0022](docs/adr/0022-shared-demo-account.md)).
 - **CMS.** The Content Studio uses a password-protected admin sign-in instead of Google. Its password is a throwaway shared for the review only; it is changed in Render after the review ([ADR 0023](docs/adr/0023-committed-demo-env-defaults.md#amendment-2026-12-20-the-live-cms-login-is-in-the-readme-for-the-review)). A published page reaches the open web and mobile apps over the quotes socket ([ADR 0018](docs/adr/0018-live-cms-pages-over-the-quotes-socket.md)).
+- **Live Demo.** https://drive.google.com/drive/folders/1lWKemsZL9S_tyjFEWDssYZYmiNhUaQhM?usp=sharing
 
 ## Quick start
 
