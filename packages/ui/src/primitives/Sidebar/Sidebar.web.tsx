@@ -12,9 +12,11 @@ export function Sidebar<Key extends string>({
   onSelect,
   variant = 'full',
   appName,
+  footer,
   testID,
 }: SidebarProps<Key>) {
-  const full = variant === 'full';
+  const web = variant === 'web';
+  const full = variant !== 'rail';
   return (
     <nav
       aria-label={accessibilityLabel}
@@ -22,33 +24,47 @@ export function Sidebar<Key extends string>({
       className="ui:box-border ui:flex ui:h-full ui:shrink-0 ui:flex-col ui:border-e ui:border-border-subtle ui:bg-bg-surface"
       style={{
         width: sidebarWidth[variant],
-        gap: 'var(--mt-space-12)',
-        paddingTop: 'var(--mt-space-32)',
-        paddingInline: 'var(--mt-space-8)',
+        paddingTop: web ? 0 : 'var(--mt-space-32)',
+        paddingBottom: web ? 'var(--mt-space-16)' : 0,
+        paddingInline: web ? 'var(--mt-space-16)' : 'var(--mt-space-8)',
+        gap: web ? 'var(--mt-space-8)' : 'var(--mt-space-12)',
       }}
     >
-      <div
-        data-testid={testID && `${testID}-brand`}
-        className={cn('ui:flex ui:flex-col', full ? 'ui:items-start' : 'ui:items-center')}
-        style={{
-          gap: full ? 0 : 'var(--mt-space-12)',
-          paddingInline: full ? 'var(--mt-space-4)' : 0,
-        }}
-      >
-        {/* Decoration: the name below it, or the label of the navigation, says it all. */}
-        <span
-          aria-hidden="true"
-          className="ui:flex ui:shrink-0 ui:items-center ui:justify-center ui:rounded-lg ui:bg-brand-surface"
-          style={{ width: MARK, height: MARK }}
+      {web ? (
+        <div
+          data-testid={testID && `${testID}-brand`}
+          className="ui:flex ui:min-h-18 ui:items-center"
+          style={{ gap: 'var(--mt-space-8)' }}
         >
-          <Icon name="leaf" tone="onBrandSurface" />
-        </span>
-        {full && (
-          <Text variant="titleMd" tone="brand">
+          <Icon name="leaf" tone="brand" size="md" />
+          <Text variant="titleMd" tone="brand" weight="semibold">
             {appName}
           </Text>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div
+          data-testid={testID && `${testID}-brand`}
+          className={cn('ui:flex ui:flex-col', full ? 'ui:items-start' : 'ui:items-center')}
+          style={{
+            gap: full ? 0 : 'var(--mt-space-12)',
+            paddingInline: full ? 'var(--mt-space-4)' : 0,
+          }}
+        >
+          {/* Decoration: the name below it, or the label of the navigation, says it all. */}
+          <span
+            aria-hidden="true"
+            className="ui:flex ui:shrink-0 ui:items-center ui:justify-center ui:rounded-lg ui:bg-brand-surface"
+            style={{ width: MARK, height: MARK }}
+          >
+            <Icon name="leaf" tone="onBrandSurface" />
+          </span>
+          {full && (
+            <Text variant="titleMd" tone="brand">
+              {appName}
+            </Text>
+          )}
+        </div>
+      )}
       <ul
         className="ui:m-0 ui:flex ui:list-none ui:flex-col ui:p-0"
         style={{ gap: 'var(--mt-space-4)' }}
@@ -64,18 +80,26 @@ export function Sidebar<Key extends string>({
                 ring="inside"
                 testID={testID && `${testID}-${item.key}`}
                 className={cn(
-                  'ui:flex ui:min-h-16 ui:w-full ui:min-w-0 ui:items-center ui:rounded-lg ui:border-0',
+                  'ui:flex ui:w-full ui:min-w-0 ui:items-center ui:rounded-lg ui:border-0',
+                  web ? 'ui:min-h-12' : 'ui:min-h-16',
                   full
                     ? 'ui:flex-row ui:gap-3 ui:px-3'
                     : 'ui:flex-col ui:justify-center ui:gap-1 ui:px-1',
-                  current ? 'ui:bg-nav-selected' : 'ui:bg-transparent ui:hover:bg-border-subtle',
+                  current
+                    ? web
+                      ? 'ui:bg-brand-primary'
+                      : 'ui:bg-nav-selected'
+                    : 'ui:bg-transparent ui:hover:bg-border-subtle',
                 )}
               >
-                <Icon name={item.icon} tone={current ? 'brand' : 'muted'} />
+                <Icon
+                  name={item.icon}
+                  tone={current ? (web ? 'onBrand' : 'brand') : web ? 'secondary' : 'muted'}
+                />
                 <Text
                   variant={full ? 'bodyMd' : 'caption'}
-                  weight={current ? 'bold' : 'medium'}
-                  tone={current ? 'brand' : 'muted'}
+                  weight={web ? 'semibold' : current ? 'bold' : 'medium'}
+                  tone={current ? (web ? 'onBrand' : 'brand') : web ? 'secondary' : 'muted'}
                   align={full ? 'start' : 'center'}
                   lines={1}
                 >
@@ -86,6 +110,15 @@ export function Sidebar<Key extends string>({
           );
         })}
       </ul>
+      {web && footer && (
+        <div
+          className="ui:mt-auto ui:flex ui:flex-col"
+          style={{ gap: 'var(--mt-space-4)' }}
+          data-testid={testID && `${testID}-footer`}
+        >
+          {footer}
+        </div>
+      )}
     </nav>
   );
 }

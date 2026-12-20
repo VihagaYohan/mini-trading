@@ -10,11 +10,12 @@ export function Sidebar<Key extends string>({
   items,
   selected,
   onSelect,
-  variant = 'full',
+  variant: requested = 'full',
   appName,
   testID,
 }: SidebarProps<Key>) {
   const { theme } = useTheme();
+  const variant = requested === 'web' ? 'full' : requested;
   const full = variant === 'full';
   return (
     <View

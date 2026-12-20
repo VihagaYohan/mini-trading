@@ -7,6 +7,7 @@ export const iconNames = [
   'back',
   'bell',
   'chart',
+  'chevronDown',
   'check',
   'clock',
   'close',

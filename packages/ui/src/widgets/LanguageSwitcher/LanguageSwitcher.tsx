@@ -1,7 +1,7 @@
 import { SegmentedControl } from '../../primitives/SegmentedControl';
 
 // Each language in itself, so that people find theirs. Never translated.
-const LANGUAGES = [
+export const LANGUAGES = [
   { value: 'en', label: 'English', lang: 'en' },
   { value: 'ar', label: 'العربية', lang: 'ar' },
 ] as const;

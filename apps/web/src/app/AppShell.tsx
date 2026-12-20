@@ -1,17 +1,32 @@
 import { adaptiveNavigationOf } from '@mini/core/shell';
 import { useSizeClass } from '@mini/core/size';
-import { Icon, IconButton, Input, Sidebar, TabBar, Text } from '@sarwa/ui';
+import {
+  Button,
+  Icon,
+  IconButton,
+  Input,
+  LANGUAGES,
+  Sidebar,
+  SidebarSelect,
+  TabBar,
+  Text,
+  type ThemePreference,
+} from '@sarwa/ui';
 import { useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAppI18n } from '@/providers/i18n';
+import { useAppTheme } from '@/providers/theme';
 
 import { navigationItems, navKeyForPath, ROUTES, type NavKey } from './navigation';
+
+const THEMES: readonly ThemePreference[] = ['light', 'dark', 'system'];
 
 export function AppShell() {
   const sizeClass = useSizeClass();
   const { surface } = adaptiveNavigationOf(sizeClass);
-  const { t } = useAppI18n();
+  const { t, locale, setLocale } = useAppI18n();
+  const { preference, setPreference } = useAppTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -29,15 +44,49 @@ export function AppShell() {
         {t('nav.skipToContent')}
       </a>
       {surface !== 'tabs' && (
-        <Sidebar
-          accessibilityLabel={t('nav.main')}
-          appName={t('common.appName')}
-          items={items}
-          onSelect={select}
-          selected={selected}
-          testID="web-sidebar"
-          variant={surface === 'sidebar' ? 'full' : 'rail'}
-        />
+        <div className="web-shell__sidebar">
+          <Sidebar
+            accessibilityLabel={t('nav.main')}
+            appName={t('common.appName')}
+            items={items}
+            onSelect={select}
+            selected={selected}
+            testID="web-sidebar"
+            variant={surface === 'sidebar' ? 'web' : 'rail'}
+            // `Web · Markets · 1440`: language, theme and account at the bottom.
+            footer={
+              <>
+                <SidebarSelect
+                  icon="language"
+                  accessibilityLabel={t('settings.language')}
+                  value={locale}
+                  options={LANGUAGES}
+                  onChange={(next) => void setLocale(next)}
+                  testID="web-sidebar-language"
+                />
+                <SidebarSelect<ThemePreference>
+                  icon={preference === 'dark' ? 'moon' : preference === 'light' ? 'sun' : 'monitor'}
+                  accessibilityLabel={t('settings.theme.label')}
+                  value={preference}
+                  options={THEMES.map((value) => ({ value, label: t(`settings.theme.${value}`) }))}
+                  onChange={setPreference}
+                  testID="web-sidebar-theme"
+                />
+                <SidebarSelect
+                  icon="user"
+                  accessibilityLabel={t('settings.account')}
+                  value="guest"
+                  options={[
+                    { value: 'guest', label: t('auth.guest') },
+                    { value: 'settings', label: t('nav.settings') },
+                  ]}
+                  onChange={(next) => next === 'settings' && navigate(ROUTES.settings)}
+                  testID="web-sidebar-account"
+                />
+              </>
+            }
+          />
+        </div>
       )}
       <div className="web-shell__content">
         <header className="web-shell__topbar">
@@ -60,9 +109,18 @@ export function AppShell() {
           </div>
           <div className="web-shell__topbar-spacer" />
           <div className="web-shell__desktop-actions">
-            <Text variant="label" tone="secondary">
-              {t('auth.guest')}
-            </Text>
+            <span className="web-shell__market-status">
+              <span className="web-shell__market-dot" aria-hidden="true" />
+              <Text variant="caption" tone="muted">
+                {t('common.simulatedMarket')}
+              </Text>
+            </span>
+            <Button
+              label={t('auth.signIn')}
+              variant="primary"
+              onPress={() => navigate(ROUTES.settings)}
+              testID="web-sign-in"
+            />
           </div>
           <div className="web-shell__mobile-actions">
             <IconButton
