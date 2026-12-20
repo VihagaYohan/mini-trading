@@ -17,7 +17,7 @@ export function SidebarSelect<Value extends string>({
   const current = options.find((option) => option.value === value);
   return (
     <div
-      className="ui:relative ui:flex ui:min-h-12 ui:items-center ui:rounded-lg ui:hover:bg-border-subtle ui:focus-within:outline-2 ui:focus-within:outline-focus-ring"
+      className="ui:relative ui:flex ui:min-h-12 ui:items-center ui:rounded-lg ui:hover:bg-border-subtle ui:focus-within:outline-2 ui:focus-within:outline-border-focus"
       style={{ gap: 'var(--mt-space-12)', paddingInline: 'var(--mt-space-16)' }}
     >
       <Icon name={icon} tone="secondary" />
