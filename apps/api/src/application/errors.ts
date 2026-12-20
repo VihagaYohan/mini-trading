@@ -17,3 +17,5 @@ export class PageReleaseValidationError extends Error {
 export class WatchlistFullError extends Error {}
 /** Something this API depends on does not answer. Trying again later can work. */
 export class UnavailableError extends Error {}
+/** Too many attempts: try again later. */
+export class RateLimitedError extends Error {}

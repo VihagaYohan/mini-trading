@@ -41,3 +41,11 @@ it('starts at the right in Arabic, but keeps numbers left to right', async () =>
   expect(screen.getByTestId('price')).toHaveStyle({ textAlign: 'right', writingDirection: 'ltr' });
   expect(screen.getByTestId('title')).toHaveStyle({ textAlign: 'right', writingDirection: 'rtl' });
 });
+
+it('hides a password and lets the password manager fill it', async () => {
+  await render(<Input label="Password" type="password" value="secret" onChange={jest.fn()} />);
+  const input = screen.getByLabelText('Password');
+  expect(input.props.secureTextEntry).toBe(true);
+  expect(input.props.autoComplete).toBe('current-password');
+  expect(input.props.autoCorrect).toBe(false);
+});

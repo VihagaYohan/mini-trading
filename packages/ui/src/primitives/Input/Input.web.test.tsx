@@ -49,3 +49,13 @@ it('keeps numbers as they were typed, left to right', async () => {
   expect(input.dir).toBe('ltr');
   expect(input.inputMode).toBe('decimal');
 });
+
+it('hides a password and lets the password manager fill it', async () => {
+  render(<Field type="password" label="Password" />);
+  const input = screen.getByLabelText<HTMLInputElement>('Password');
+  await userEvent.type(input, 'secret');
+  expect(input.value).toBe('secret');
+  expect(input.type).toBe('password');
+  expect(input.autocomplete).toBe('current-password');
+  expect(input.dir).toBe('ltr');
+});

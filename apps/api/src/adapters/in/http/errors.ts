@@ -9,6 +9,7 @@ import {
   PageConflictError,
   PageReleaseValidationError,
   PageNotFoundError,
+  RateLimitedError,
   UnavailableError,
   WatchlistFullError,
 } from '../../../application/errors';
@@ -43,6 +44,8 @@ function describe(error: FastifyError | Error): Failure {
     return { status: 403, code: 'forbidden', message: 'Admin access required' };
   if (error instanceof PageConflictError)
     return { status: 409, code: 'conflict', message: error.message };
+  if (error instanceof RateLimitedError)
+    return { status: 429, code: 'rate_limited', message: 'Too many attempts, try again later' };
   if (error instanceof UnavailableError)
     return { status: 503, code: 'internal', message: 'Try again in a moment' };
   if (error instanceof WatchlistFullError)

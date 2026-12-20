@@ -92,8 +92,32 @@ describe('config', () => {
       },
       'LOCAL_AUTH_ENABLED',
     ],
+    [
+      {
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        LOCAL_AUTH_ENABLED: 'true',
+        LOCAL_AUTH_EMAIL: 'admin@example.org',
+        CMS_ADMIN_EMAILS: 'admin@example.org',
+        NODE_ENV: 'production',
+        LOCAL_AUTH_PASSWORD: 'too short',
+      },
+      'LOCAL_AUTH_PASSWORD',
+    ],
   ] as const)('rejects unsafe local auth configuration (%s)', (env, path) => {
     expect(() => loadConfig(env)).toThrow(new RegExp(path));
+  });
+
+  it('allows the local sign-in in production behind a password', () => {
+    expect(
+      loadConfig({
+        DATABASE_URL: 'postgres://mini:password@localhost:5432/mini',
+        LOCAL_AUTH_ENABLED: 'true',
+        LOCAL_AUTH_EMAIL: 'admin@example.org',
+        CMS_ADMIN_EMAILS: 'admin@example.org',
+        NODE_ENV: 'production',
+        LOCAL_AUTH_PASSWORD: 'a demo password of some length',
+      }),
+    ).toMatchObject({ LOCAL_AUTH_ENABLED: true, NODE_ENV: 'production' });
   });
 
   it('rejects paths in Cloud SQL connection names', () => {

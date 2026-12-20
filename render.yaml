@@ -1,0 +1,89 @@
+# Render Blueprint: the API (Docker), the trading web app and the CMS (static sites), free plans.
+# Postgres is on Neon.
+# Steps and values: docs/deploy-render.md. Cloud Run stays possible: docs/api-deployment.md.
+services:
+  - type: web
+    name: mini-trade-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # One instance, so it migrates at start (ADR 0021). Both steps are safe to run again.
+    dockerCommand: >-
+      sh -c "node --import tsx src/database.ts migrate &&
+      node --import tsx src/database.ts seed-cms &&
+      exec node --import tsx src/main.ts"
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      # Neon's direct connection string, without `channel_binding=require`.
+      - key: DATABASE_URL
+        sync: false
+      - key: LOCAL_AUTH_ENABLED
+        value: 'true'
+      - key: LOCAL_AUTH_NAME
+        value: Demo Admin
+      - key: LOCAL_AUTH_EMAIL
+        sync: false
+      # The same email, lower case. More admins only matter with Google sign-in.
+      - key: CMS_ADMIN_EMAILS
+        sync: false
+      # Render makes a random one. Read it in the dashboard; it is the CMS admin password.
+      - key: LOCAL_AUTH_PASSWORD
+        generateValue: true
+      # Exact HTTPS origins of the web app and the CMS, comma separated, such as
+      # https://mini-trade-web.onrender.com,https://mini-trade-cms.onrender.com
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: mini-trade-web
+    runtime: static
+    branch: main
+    autoDeploy: true
+    buildCommand: >-
+      corepack enable && pnpm install --frozen-lockfile --filter @mini/web... &&
+      pnpm turbo run build --filter=@mini/web
+    staticPublishPath: ./apps/web/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      # The API service URL, such as https://mini-trade-api.onrender.com
+      - key: VITE_API_URL
+        sync: false
+      # The same host with wss:// and /ws, such as wss://mini-trade-api.onrender.com/ws
+      - key: VITE_WS_URL
+        sync: false
+      - key: VITE_CMS_HOME
+        value: 'true'
+
+  - type: web
+    name: mini-trade-cms
+    runtime: static
+    branch: main
+    autoDeploy: true
+    buildCommand: >-
+      corepack enable && pnpm install --frozen-lockfile --filter @mini/cms... &&
+      pnpm turbo run build --filter=@mini/cms
+    staticPublishPath: ./apps/cms/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_LOCAL_AUTH_ENABLED
+        value: 'true'

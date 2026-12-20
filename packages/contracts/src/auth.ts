@@ -26,6 +26,8 @@ export type GoogleSignInRequest = z.infer<typeof googleSignInRequestSchema>;
 
 export const localAuthRequestSchema = z.object({
   platform: z.literal('web'),
+  /** Required when the API sets LOCAL_AUTH_PASSWORD, as on a demo deployment. */
+  password: z.string().min(1).max(256).optional(),
 });
 export type LocalAuthRequest = z.infer<typeof localAuthRequestSchema>;
 

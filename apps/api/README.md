@@ -42,7 +42,7 @@ and Investing Basics pages. The local `.env` file is ignored by Git and must not
 ## Development-only local CMS login
 
 Google OAuth is the normal CMS authentication path. To inspect the seeded pages before a Google
-client ID is available, enable the guarded local admin login in `apps/api/.env`:
+client ID is available, enable the guarded local admin login in `apps/api/.env`. A deployment also sets `LOCAL_AUTH_PASSWORD`, which the CMS then asks for ([deploy guide](../../docs/deploy-render.md)):
 
 ```dotenv
 NODE_ENV=development
@@ -61,8 +61,9 @@ VITE_GOOGLE_CLIENT_ID=
 ```
 
 Restart both the API and CMS, then choose **Continue as local admin**. This mode uses the same
-database-backed session, refresh, logout, and CMS authorization flow, but is rejected when
-`NODE_ENV=production`. Disable it before deploying and configure Google OAuth instead.
+database-backed session, refresh, logout, and CMS authorization flow. With
+`NODE_ENV=production` it is rejected unless `LOCAL_AUTH_PASSWORD` is set (16 characters or more),
+as on the demo deployment ([deploy guide](../../docs/deploy-render.md)).
 
 # Account routes
 
