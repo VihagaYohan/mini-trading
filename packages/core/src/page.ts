@@ -68,6 +68,8 @@ export interface RenderedPageSection<TView> {
   id: string;
   widget: WidgetName;
   view: TView;
+  /** How wide the section is per size class, as the CMS set it. */
+  layout: Layout | undefined;
 }
 
 export type PageRenderResult<TView> =
@@ -143,6 +145,7 @@ export class PageRenderer<TView = unknown> {
         rendered.push({
           id: section.id,
           widget: section.widget,
+          layout: section.layout,
           view: widget({
             page,
             section,

@@ -27,5 +27,6 @@ export const appConfig = {
   wsUrl: parsed.VITE_WS_URL ?? local('VITE_WS_URL', 'ws://localhost:4000/ws'),
   posthogApiKey: parsed.VITE_POSTHOG_API_KEY,
   posthogHost: parsed.VITE_POSTHOG_HOST,
-  cmsHome: parsed.VITE_CMS_HOME,
+  // Home comes from the CMS in development unless `VITE_CMS_HOME` says otherwise.
+  cmsHome: import.meta.env.VITE_CMS_HOME === undefined ? import.meta.env.DEV : parsed.VITE_CMS_HOME,
 } as const;

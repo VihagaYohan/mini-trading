@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 // Outside the lazy CMS chunk: the skeleton shows while that chunk loads, too.
 export function Frame({ children, testID }: { children: ReactNode; testID?: string }) {
   return (
-    <div className="screen-frame screen-frame--narrow" data-testid={testID}>
+    <div className="screen-frame" data-testid={testID}>
       <Stack gap={24}>{children}</Stack>
     </div>
   );

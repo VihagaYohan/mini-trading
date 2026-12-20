@@ -161,6 +161,26 @@ input {
   margin-inline: auto;
 }
 
+/* CMS pages: sections in a 12-column grid, as wide as the CMS says. */
+.cms-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--mt-space-24);
+}
+
+.cms-grid__cell--full {
+  grid-column: span 12;
+}
+
+.cms-grid__cell--half {
+  grid-column: span 6;
+}
+
+.cms-grid__cell--third {
+  grid-column: span 4;
+}
+
 .screen-heading {
   display: flex;
   align-items: flex-start;

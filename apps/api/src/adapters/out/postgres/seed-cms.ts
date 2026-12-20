@@ -46,21 +46,6 @@ export const CMS_SEED_PAGES: readonly {
       title: text('Home', 'الرئيسية'),
       sections: [
         {
-          id: 'welcome',
-          widget: 'heroBanner',
-          version: 1,
-          props: {
-            title: text('Build your portfolio', 'ابنِ محفظتك'),
-            body: text(
-              'Explore simulated markets and learn as you invest.',
-              'استكشف الأسواق الافتراضية وتعلم أثناء الاستثمار.',
-            ),
-            ctaLabel: text('View markets', 'عرض الأسواق'),
-          },
-          data: null,
-          actions: { onCtaPress: { type: 'navigate', route: { name: 'markets' } } },
-        },
-        {
           id: 'market-overview',
           widget: 'marketSummary',
           version: 1,
@@ -69,12 +54,22 @@ export const CMS_SEED_PAGES: readonly {
           actions: { onPress: { type: 'navigate', route: { name: 'markets' } } },
         },
         {
+          id: 'your-watchlist',
+          widget: 'watchlistSummary',
+          version: 1,
+          props: { title: text('Your watchlist', 'قائمة المتابعة') },
+          data: { source: 'watchlist', params: { limit: 5 } },
+          actions: { onItemPress: { type: 'openStock', symbol: '$item.symbol' } },
+          layout: { expanded: { width: 'half' } },
+        },
+        {
           id: 'top-movers',
           widget: 'marketMovers',
           version: 1,
           props: { title: text('Top movers', 'الأكثر تحركاً') },
           data: { source: 'topMovers', params: { limit: 5, direction: 'gainers' } },
           actions: { onItemPress: { type: 'openStock', symbol: '$item.symbol' } },
+          layout: { expanded: { width: 'half' } },
         },
         {
           id: 'learn-more',
@@ -91,6 +86,7 @@ export const CMS_SEED_PAGES: readonly {
           },
           data: null,
           actions: { onCtaPress: { type: 'navigate', route: { name: 'markets' } } },
+          layout: { expanded: { width: 'half' } },
         },
         {
           id: 'home-note',
@@ -104,6 +100,7 @@ export const CMS_SEED_PAGES: readonly {
           },
           data: null,
           actions: {},
+          layout: { expanded: { width: 'half' } },
         },
       ],
     },
