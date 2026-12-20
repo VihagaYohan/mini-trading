@@ -1,4 +1,4 @@
-import { lightTheme } from '@sarwa/tokens';
+import { darkTheme, lightTheme } from '@sarwa/tokens';
 import type { ExpoConfig, ConfigContext } from 'expo/config';
 import { z } from 'zod';
 
@@ -49,12 +49,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/images/icon.png',
   ios: {
     ...config.ios,
+    // iOS 18 home screen appearances: the dark icon uses the dark theme's lime leaf.
+    icon: {
+      light: './assets/images/icon.png',
+      dark: './assets/images/icon-dark.png',
+      tinted: './assets/images/icon-tinted.png',
+    },
     bundleIdentifier: 'com.vihagayohan.minitrade',
   },
   android: {
     ...config.android,
     package: 'com.vihagayohan.minitrade',
     adaptiveIcon: {
+      backgroundColor: lightTheme.color.brandSurface,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -73,10 +80,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        // As in "Splash · 390": the leaf on the brand green (`brand.primary`), in both themes.
-        image: './assets/images/splash-icon.png',
-        imageWidth: 72,
-        backgroundColor: lightTheme.color.brandPrimary,
+        // "Splash · 390": the leaf on the brand green. Dark mode switches to the dark canvas with the
+        // dark theme's lime brand colour, so the splash hands over to the app without a flash.
+        // Android 12+ masks the splash icon to a circle, so it shows the leaf alone; iOS shows the
+        // full lockup with the wordmark, as in the design.
+        backgroundColor: lightTheme.color.brandSurface,
+        dark: { backgroundColor: darkTheme.color.bgCanvas },
+        android: {
+          image: './assets/images/splash-icon.png',
+          imageWidth: 72,
+          dark: { image: './assets/images/splash-icon-dark.png' },
+        },
+        ios: {
+          image: './assets/images/splash-lockup.png',
+          imageWidth: 215,
+          dark: { image: './assets/images/splash-lockup-dark.png' },
+        },
       },
     ],
   ],

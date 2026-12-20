@@ -1,67 +1,46 @@
 # Mini Trade: Sarwa take-home
 
-Full-stack mini trading platform for the Sarwa Frontend Engineer take-home.
+Full-stack mini trading platform for the Sarwa Frontend Engineer take-home: live stock prices, a stock page with a live price and a 1D to 5Y chart, and a watchlist, in English and Arabic, light and dark, on phone, tablet and desktop. A Content Studio changes the apps' pages without a release. Prices come from our own simulator.
 
-**Live demo** (free hosting: after 15 idle minutes the first visit takes about a minute to wake the API)
+![The web app's Markets page with Apple selected: live prices and sparklines on the left, the live price and 1D chart on the right](docs/images/web-markets.png)
 
-- Trading web app: <https://mini-trade-web.onrender.com>. Browse as a guest, or sign in with the shared **demo account** to sync your watchlist through the API:
-  - Email: `demo@example.com`
-  - Password: `MiniTrade-Demo-2026`
-
-  The password is public on purpose and also shown on the sign-in dialog. The demo account is an ordinary user, never a CMS admin ([ADR 0022](docs/adr/0022-shared-demo-account.md)).
-
-- Content Studio (CMS): <https://mini-trade-cms.onrender.com>, admin password on request
-- API: <https://mini-trade-api.onrender.com/health>, live prices on `wss://mini-trade-api.onrender.com/ws`
-
-## Docs
-
-- [Project plan](docs/PROJECT_PLAN.md): scope, architecture, decisions, cut list
-- [Execution plan](docs/EXECUTION_PLAN.md): order of work, phase by phase
-- [Design map](design/out/frames.md) and [design tokens](design/out/tokens.json) extracted from the OpenPencil design
-- Feature specs (input for the UI design in OpenPencil):
-  - [Shared foundations: design tokens, global states, widget catalogue, routes](docs/features/00-shared-foundations.md)
-  - [Mobile app (Expo React Native)](docs/features/01-mobile-app.md)
-  - [Web trading app (React)](docs/features/02-web-trading-app.md)
-  - [CMS app (React)](docs/features/03-cms-app.md)
-
-## How this repo works with AI
-
-Rules for humans and agents are in [AGENTS.md](AGENTS.md) (Claude Code loads it via [CLAUDE.md](CLAUDE.md)). Skills, subagents, commands and hooks live in [.claude/](.claude). The workflow and a running log are in [docs/ai-workflow.md](docs/ai-workflow.md). Decisions are recorded as [ADRs](docs/adr).
+## Quick start
 
 ```bash
+git clone https://github.com/VihagaYohan/mini-trading.git && cd mini-trading
+nvm use && corepack enable   # Node 22 and the repo's pnpm
 pnpm install
-pnpm design:extract   # decode design/design.op.fig into design/out/
-pnpm lint && pnpm typecheck && pnpm test
+pnpm db:up                   # optional, needs Docker: sign-in, watchlist sync, CMS editing
+pnpm dev                     # API on :4000, web app and CMS (Vite prints their URLs)
 ```
 
-## Set up a Mac
+Or skip all of it and open the live demo below. The mobile app: [Run the apps](#run-the-apps).
 
-Needs Node 22 (`nvm install 22`), pnpm through Corepack, and for the mobile app Xcode (iOS Simulator) or Android Studio (emulator).
+## Live demo
 
-```bash
-nvm use                  # reads .nvmrc
-corepack enable          # pnpm version from package.json
-pnpm install             # also installs the git hooks
-```
+Free Render services, so **after 15 idle minutes the first visit takes about a minute** while the API wakes up. Open <https://mini-trade-api.onrender.com/health> first and wait for `{"status":"ok"}`; until then the apps show their loading and offline states.
 
-In Claude Code, run `/mcp` once to sign in to Expo (the Expo plugin is enabled in `.claude/settings.json`) and to turn on the OpenPencil server.
+| What                 | URL                                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| Trading web app      | <https://mini-trade-web.onrender.com>                                                               |
+| Content Studio (CMS) | <https://mini-trade-cms.onrender.com>                                                               |
+| API                  | <https://mini-trade-api.onrender.com/health>, live prices on `wss://mini-trade-api.onrender.com/ws` |
 
-## Agents on GitHub
+**Reviewer demo account.** Browse as a guest, or sign in to the web app to sync your watchlist through the API:
 
-Every ready pull request gets a review from the repo's agents, and an issue labelled `agent` becomes a pull request ([spec](docs/specs/ai-github-agents.md), [ADR 0014](docs/adr/0014-agents-on-github-without-expo-simulators.md)). Setup once: run `/install-github-app` in Claude Code (installs the Claude GitHub App and saves `CLAUDE_CODE_OAUTH_TOKEN`), then `gh label create agent`.
+- Email: `demo@example.com`
+- Password: `MiniTrade-Demo-2026`
+
+The password is public on purpose and also shown on the sign-in dialog. The demo account is an ordinary user and can never be a CMS admin: the API refuses a demo email that is on the admin list ([ADR 0022](docs/adr/0022-shared-demo-account.md)).
+
+**CMS admin sign-in.** The live Content Studio uses a password-protected admin sign-in instead of Google. Its password is generated by Render and kept private, so it is **available on request**. To try the CMS without it, run it locally (below), where the local admin signs in with no password.
 
 ## Run everything locally with no setup
 
-```bash
-pnpm install
-pnpm dev        # API, web app and CMS (Vite prints their URLs)
-pnpm db:up      # optional, needs Docker: Postgres for sign-in, watchlist sync and CMS editing
-```
-
-No `.env` files to create, and the mobile app (`cd apps/mobile && npx expo run:ios`) also points at the local API by default. Prices, charts and live quotes work straight away from the built-in
+The [Quick start](#quick-start) is all it takes. No `.env` files to create. Prices, charts and live quotes work straight away from the built-in
 simulator. After `pnpm db:up`, sign in to the web app with `demo@example.com` /
-`MiniTrade-Demo-2026` and to the CMS as the local admin (leave the password empty). `pnpm db:down` stops
-Postgres.
+`MiniTrade-Demo-2026` and to the CMS as the local admin `admin@example.com` (leave the password
+empty). `pnpm db:down` stops Postgres.
 
 **Why there are committed env files.** To spare reviewers any setup, the repo commits demo-only
 values in `apps/*/.env.development` (local database URL, local admin, public demo account) and
@@ -120,11 +99,59 @@ EXPO_PUBLIC_CMS_HOME=true   # render Home from the CMS
 
 For a build that runs without Metro, use `npx expo run:ios --configuration Release` or `npx expo run:android --variant release`, or an EAS preview build with the same variables set in the EAS environment ([deploy notes](docs/deploy-render.md#4-mobile)).
 
+App icon and splash (light and dark) are drawn from the design's leaf mark and the brand tokens: `node apps/mobile/scripts/brand-assets.mjs` regenerates them.
+
 Optional: Google sign-in (`GOOGLE_CLIENT_IDS` in the API, `VITE_GOOGLE_CLIENT_ID` in the CMS, `EXPO_PUBLIC_GOOGLE_*` in mobile) and PostHog flags and analytics (`VITE_POSTHOG_API_KEY`, `EXPO_PUBLIC_POSTHOG_API_KEY`). Without them the apps run as guests with safe flag defaults.
 
 ## Tests
 
 `pnpm test` runs about 150 test files: the API (use cases, routes, socket; Postgres adapters with Testcontainers through `test:integration`), `@sarwa/ui` (web and native component tests for every component), core (stores, i18n, page renderer, widget bindings), contracts, and the three apps. `pnpm --filter @mini/web test:e2e` runs the Playwright flows. CI also runs lint, typecheck, `check:ui-rules`, `i18n:check`, `deps:check` and `tokens:check`.
+
+## Deploy
+
+The API, the web app and the CMS run on free Render services from one Blueprint, [`render.yaml`](render.yaml), with Postgres on Neon ([ADR 0021](docs/adr/0021-demo-hosting-on-render-and-neon.md)). Values marked `sync: false` are entered in the Render dashboard and never committed:
+
+- API: `DATABASE_URL` (Neon), `CORS_ORIGINS` (the web and CMS URLs), `LOCAL_AUTH_EMAIL` and `CMS_ADMIN_EMAILS` (the CMS admin). Render generates `LOCAL_AUTH_PASSWORD`. The demo account (`DEMO_AUTH_*`) is in the Blueprint because it is public.
+- Web: `VITE_API_URL`, `VITE_WS_URL`. CMS: `VITE_API_URL`.
+
+Steps, values and the free-plan limits: [docs/deploy-render.md](docs/deploy-render.md). The Cloud Run and Cloud SQL route stays available ([ADR 0009](docs/adr/0009-cloud-sql.md), [runbook](docs/api-deployment.md)). Mobile builds with EAS ([deploy notes](docs/deploy-render.md#4-mobile)).
+
+## Docs
+
+- [Project plan](docs/PROJECT_PLAN.md): scope, architecture, decisions, cut list
+- [Execution plan](docs/EXECUTION_PLAN.md): order of work, phase by phase
+- [Design map](design/out/frames.md) and [design tokens](design/out/tokens.json) extracted from the OpenPencil design
+- Feature specs (input for the UI design in OpenPencil):
+  - [Shared foundations: design tokens, global states, widget catalogue, routes](docs/features/00-shared-foundations.md)
+  - [Mobile app (Expo React Native)](docs/features/01-mobile-app.md)
+  - [Web trading app (React)](docs/features/02-web-trading-app.md)
+  - [CMS app (React)](docs/features/03-cms-app.md)
+
+## How this repo works with AI
+
+Rules for humans and agents are in [AGENTS.md](AGENTS.md) (Claude Code loads it via [CLAUDE.md](CLAUDE.md)). Skills, subagents, commands and hooks live in [.claude/](.claude). The workflow and a running log are in [docs/ai-workflow.md](docs/ai-workflow.md). Decisions are recorded as [ADRs](docs/adr).
+
+```bash
+pnpm install
+pnpm design:extract   # decode design/design.op.fig into design/out/
+pnpm lint && pnpm typecheck && pnpm test
+```
+
+## Set up a Mac
+
+Needs Node 22 (`nvm install 22`), pnpm through Corepack, and for the mobile app Xcode (iOS Simulator) or Android Studio (emulator).
+
+```bash
+nvm use                  # reads .nvmrc
+corepack enable          # pnpm version from package.json
+pnpm install             # also installs the git hooks
+```
+
+In Claude Code, run `/mcp` once to sign in to Expo (the Expo plugin is enabled in `.claude/settings.json`) and to turn on the OpenPencil server.
+
+## Agents on GitHub
+
+Every ready pull request gets a review from the repo's agents, and an issue labelled `agent` becomes a pull request ([spec](docs/specs/ai-github-agents.md), [ADR 0014](docs/adr/0014-agents-on-github-without-expo-simulators.md)). Setup once: run `/install-github-app` in Claude Code (installs the Claude GitHub App and saves `CLAUDE_CODE_OAUTH_TOKEN`), then `gh label create agent`.
 
 ## Key decisions
 
@@ -141,17 +168,13 @@ All decisions: [`docs/adr`](docs/adr).
 
 Built with Claude Code using the repo's own skills, agents and hooks (`.claude/`). Every meaningful piece of AI work, and what was corrected, is logged in [`docs/ai-workflow.md`](docs/ai-workflow.md). See also [ADR 0002](docs/adr/0002-ai-assisted-workflow.md).
 
-## Deploy
-
-The API, the web app and the CMS run on free Render services (one Blueprint) with Postgres on Neon, and the CMS uses a password-protected admin sign-in instead of Google ([ADR 0021](docs/adr/0021-demo-hosting-on-render-and-neon.md)). Steps, values and the app variables to set: [docs/deploy-render.md](docs/deploy-render.md). The Cloud Run and Cloud SQL route stays available ([ADR 0009](docs/adr/0009-cloud-sql.md), [runbook](docs/api-deployment.md)). Mobile builds with EAS.
-
 ## What I'd do next
 
 - Demo sign-in in the mobile app (the API already accepts it for native), then Google sign-in on web and mobile.
 - Undo on watchlist removal and per-page titles on web; error reporting to PostHog.
 - Price alerts behind the Notifications setting.
 - The later-phase extras: a ⌘K command palette and keyboard shortcuts on Markets.
-- Deploy, with Lighthouse and device checks in CI.
+- Lighthouse and device checks in CI.
 
 ## Local market database (optional)
 
