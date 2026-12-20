@@ -24,3 +24,10 @@ export const HideIfNarrow = ({ width, height, children }: HideIfNarrowProps) => 
 export const KeepWidth = ({ children }: { children: ReactNode }) => (
   <span className="ui:shrink-0">{children}</span>
 );
+
+/** A table cell of a fixed width, so a header above lines up. Its content sits at the end. */
+export const Column = ({ width, children }: { width: number; children?: ReactNode }) => (
+  <span className="ui:flex ui:shrink-0 ui:justify-end" style={{ width }}>
+    {children}
+  </span>
+);

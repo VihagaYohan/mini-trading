@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { samplePrices } from '../samples';
-import { List, StockRow, StockRowSkeleton } from '../..';
+import { List, StockRow, StockRowSkeleton, StockTableHeader } from '../..';
 
 const meta = {
   title: 'Widgets/StockRow',
@@ -54,6 +54,34 @@ export const Loading: Story = {
       <StockRowSkeleton />
       <StockRowSkeleton />
       <StockRowSkeleton />
+    </List>
+  ),
+};
+
+/** `Web · Markets · 1440`: columns under a header. */
+export const Table: Story = {
+  render: (args) => (
+    <List accessibilityLabel="Stocks">
+      <StockTableHeader
+        labels={{
+          symbol: 'Symbol',
+          sparkline: '1D',
+          price: 'Price',
+          change: 'Change',
+          percent: '% Change',
+        }}
+      />
+      <StockRow {...args} layout="table" changeAbsText="+2.24" />
+      <StockRow
+        {...args}
+        symbol="MSFT"
+        name="Microsoft"
+        direction="down"
+        changeText="−0.84%"
+        changeAbsText="−3.52"
+        layout="table"
+        accessibilityLabel="MSFT, Microsoft, $189.20, down 0.84%"
+      />
     </List>
   ),
 };

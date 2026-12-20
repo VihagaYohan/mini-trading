@@ -35,3 +35,10 @@ export const KeepWidth = ({ children }: { children: ReactNode }) => (
     <InsideRow value={false}>{children}</InsideRow>
   </View>
 );
+
+/** A table cell of a fixed width, so a header above lines up. Its content sits at the end. */
+export const Column = ({ width, children }: { width: number; children?: ReactNode }) => (
+  <View style={{ width, flexShrink: 0, alignItems: 'flex-end' }}>
+    <InsideRow value={false}>{children}</InsideRow>
+  </View>
+);

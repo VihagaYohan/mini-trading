@@ -5,17 +5,17 @@ import {
   useStocks,
   type MarketSort,
 } from '@mini/core/market';
-import { formatPercentChange, formatPrice } from '@mini/core/i18n';
+import { formatPercentChange, formatPointsChange, formatPrice } from '@mini/core/i18n';
 import {
   EmptyState,
   ErrorState,
   Input,
   List,
   SegmentedControl,
-  SplitView,
   Stack,
   StockRow,
   StockRowSkeleton,
+  StockTableHeader,
   Text,
   ConnectionStatus,
   Button,
@@ -49,6 +49,8 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
   const socket = useSocketStatus();
   const navigate = useNavigate();
   const sizeClass = useSizeClass();
+  // `Web · Markets · 1440`: columns in a card, the stock in a card beside it.
+  const table = sizeClass === 'expanded';
   const { symbol } = useParams<{ symbol?: string }>();
   const [params] = useSearchParams();
   const analytics = useAnalytics();
@@ -80,26 +82,48 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
     [mode, navigate],
   );
 
+  const title = (
+    <Text variant="titleLg" tone="brand" heading={1}>
+      {t(`${mode}.title` as const)}
+    </Text>
+  );
+  const subtitle = (
+    <Text variant="caption" tone={table ? 'muted' : 'secondary'}>
+      {mode === 'markets' ? t('markets.subtitle') : t('watchlist.guest')}
+    </Text>
+  );
+  const sortButton = (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon="sort"
+      label={t('markets.sort.title')}
+      onPress={() => setSortOpen((open) => !open)}
+    />
+  );
+  // On a computer the subtitle sits at the end of the title row, as in `Web · Markets · 1440`.
+  const header = table ? (
+    <div className="market-page__list-header">
+      {title}
+      <Stack direction="row" align="center" gap={12}>
+        {subtitle}
+        {sortButton}
+      </Stack>
+    </div>
+  ) : (
+    <div className="market-page__list-header">
+      <Stack gap={4}>
+        {title}
+        {subtitle}
+      </Stack>
+      {sortButton}
+    </div>
+  );
+
   const list = (
     <div className="market-page__list">
       <div className="market-page__list-content">
-        <div className="market-page__list-header">
-          <Stack gap={4}>
-            <Text variant="titleLg" heading={1}>
-              {t(`${mode}.title` as const)}
-            </Text>
-            <Text variant="caption" tone="secondary">
-              {mode === 'markets' ? t('markets.subtitle') : t('watchlist.guest')}
-            </Text>
-          </Stack>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon="sort"
-            label={t('markets.sort.title')}
-            onPress={() => setSortOpen((open) => !open)}
-          />
-        </div>
+        {!table && header}
         {mode === 'markets' && (
           <div className="market-page__search">
             <Input
@@ -168,13 +192,28 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
           />
         ) : (
           <>
-            <div className="market-page__table-header" aria-hidden="true">
-              <span>{t('markets.column.symbol')}</span>
-              <span>{t('markets.column.price')}</span>
-              <span>{t('markets.column.percentChange')}</span>
-              <span />
-            </div>
+            {!table && (
+              <div className="market-page__table-header" aria-hidden="true">
+                <span>{t('markets.column.symbol')}</span>
+                <span>{t('markets.column.price')}</span>
+                <span>{t('markets.column.percentChange')}</span>
+                <span />
+              </div>
+            )}
             <List accessibilityLabel={t('markets.pane.list')} testID="markets-list">
+              {table && (
+                <div aria-hidden="true" className="market-page__table-head">
+                  <StockTableHeader
+                    labels={{
+                      symbol: t('markets.column.symbol'),
+                      sparkline: t('markets.column.day'),
+                      price: t('markets.column.price'),
+                      change: t('markets.column.change'),
+                      percent: t('markets.column.percentChange'),
+                    }}
+                  />
+                </div>
+              )}
               {items.map((item) => (
                 <WebMarketRow
                   key={item.stock.symbol}
@@ -191,6 +230,7 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
                   href={`/${mode}/${item.stock.symbol}`}
                   selected={symbol === item.stock.symbol}
                   stale={socket !== 'connected'}
+                  table={table}
                 />
               ))}
             </List>
@@ -205,15 +245,24 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
     return symbol ? <StockDetailScreen symbol={symbol} /> : list;
   }
   return (
-    <div className="market-page">
-      <SplitView
-        list={list}
-        detail={detail}
-        empty={{ title: t('markets.select.title'), body: t('markets.select.body') }}
-        listLabel={t('markets.pane.list')}
-        detailLabel={t('markets.pane.detail')}
-        testID="markets-split-view"
-      />
+    <div className="market-page market-page--desktop" data-testid="markets-split-view">
+      <div className="market-page__heading">{header}</div>
+      <section className="market-page__pane" aria-label={t('markets.pane.list')}>
+        {list}
+      </section>
+      <section
+        className="market-page__pane market-page__detail-card"
+        aria-label={t('markets.pane.detail')}
+      >
+        {detail ?? (
+          <EmptyState
+            icon="markets"
+            title={t('markets.select.title')}
+            body={t('markets.select.body')}
+            layout="page"
+          />
+        )}
+      </section>
     </div>
   );
 }
@@ -227,6 +276,7 @@ function WebMarketRow({
   href,
   selected,
   stale,
+  table,
 }: {
   item: NonNullable<ReturnType<typeof useStocks>['data']>['items'][number];
   saved: boolean;
@@ -236,6 +286,7 @@ function WebMarketRow({
   href: string;
   selected: boolean;
   stale: boolean;
+  table: boolean;
 }) {
   const { t } = useAppI18n();
   const live = useLiveQuote(item.stock.symbol);
@@ -267,6 +318,8 @@ function WebMarketRow({
       href={href}
       selected={selected}
       stale={stale || !live}
+      layout={table ? 'table' : 'list'}
+      changeAbsText={formatPointsChange(change.absolute)}
       testID={`market-row-${item.stock.symbol}`}
     />
   );

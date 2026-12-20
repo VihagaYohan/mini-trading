@@ -58,3 +58,9 @@ it('does not show the change of an old price', async () => {
   rerender(<StockRow {...props} stale />);
   expect(screen.queryAllByText(/1\.20%/)).toHaveLength(0);
 });
+
+it('the table layout shows the change in points and in percent, in columns', () => {
+  render(<StockRow {...props} layout="table" changeAbsText="+2.24" />);
+  expect(screen.getByText('+2.24')).toBeTruthy();
+  expect(screen.getByText(props.changeText)).toBeTruthy();
+});
