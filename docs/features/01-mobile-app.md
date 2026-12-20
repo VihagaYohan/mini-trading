@@ -22,7 +22,12 @@
 - Splash → Home directly (no forced onboarding). Optional one-time tooltip on the star: "Star stocks to build your watchlist".
 - Language follows the device; can be changed in Settings.
 
-### 2.2 Sign in with Google [T1]
+### 2.2 Sign in [T1]
+
+**Built (20 Dec): demo account sign-in** ([ADR 0022](../adr/0022-shared-demo-account.md)). The sign-in screen (`/sign-in`, a modal) has a value line, a "Demo account" card with the public email and password and a **Use demo account** button that fills the fields, email and password fields, **Sign in** (spinner while it runs) and **Continue as guest**. Errors stay on the screen: wrong email or password (401), too many attempts (429), or sign-in unavailable (outage). On success the guest stars merge into the account, a toast says "Signed in as …" and how many stocks were added, and the screen closes. The refresh token is kept in SecureStore; the session is restored at launch and when the app returns to the foreground. Settings → Account shows the signed-in name and email with Sign out (confirm dialog, the device goes back to its guest list). The demo values come from `EXPO_PUBLIC_DEMO_EMAIL` / `EXPO_PUBLIC_DEMO_PASSWORD`.
+
+**Not built yet: Google sign-in** (below), which needs real client IDs and the Nitro module.
+
 - Entry points: Settings → Account, Watchlist guest banner, (T3) creating a price alert.
 - Sign-in sheet: short value line ("Sync your watchlist across devices"), `GoogleSignInButton`, "Continue as guest".
 - States: loading, cancelled (silent), error (toast with retry), success (toast "Signed in as …").

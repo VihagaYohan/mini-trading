@@ -42,7 +42,7 @@ app/
   (tabs)/watchlist/index.tsx /watchlist
   (tabs)/watchlist/[symbol].tsx /watchlist/AAPL: the same detail screen as /markets/AAPL
   (tabs)/settings.tsx       /settings
-  sign-in.tsx               sheet (formSheet presentation)
+  sign-in.tsx               modal: demo account sign-in (Google sign-in still to come)
   +not-found.tsx
 src/
   platform/                 adapters that import native modules (see core section)

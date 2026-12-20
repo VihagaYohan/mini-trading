@@ -37,10 +37,17 @@ a password ([ADR 0021](adr/0021-demo-hosting-on-render-and-neon.md)). One Bluepr
    passwords a minute in all). Read it under mini-trade-api → **Environment**: it
    is the CMS admin password.
 
-   `render.yaml` also sets the shared demo account of the trading web app, which is public on
+   `render.yaml` also sets the shared demo account of the trading web and mobile apps, which is public on
    purpose: `DEMO_AUTH_EMAIL`, `DEMO_AUTH_PASSWORD` and `DEMO_AUTH_NAME` on mini-trade-api, and the
    same email and password as `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` on mini-trade-web, which
-   shows them on the sign-in dialog. Never use an admin email for it: the API refuses to start.
+   shows them on the sign-in dialog. The mobile preview build gets them from `apps/mobile/eas.json`.
+   Never use an admin email for it: the API refuses to start.
+
+   On a Blueprint created before these values were added, Render may not have them yet: check
+   mini-trade-api and mini-trade-web → **Environment**. If `POST /auth/demo` answers "No route",
+   the API is missing `DEMO_AUTH_*`; if the web Settings still says "Coming in the next mobile
+   delivery", the web build is older than the demo sign-in. Add the values, then redeploy (the web
+   with **Clear build cache & deploy**).
 
 4. **Apply**. The API runs the migrations, adds the stock rows and the demo CMS pages if they are
    missing, then starts. The static sites build in a few minutes. Later pushes to `main` deploy all

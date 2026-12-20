@@ -19,6 +19,7 @@
 
 ## 2. Sign-in [T1]
 
+- **Built:** the dialog signs in with the shared demo account (a "Demo account" card with **Use demo account**, email and password, errors for 401/429/outage), as on mobile ([ADR 0022](../adr/0022-shared-demo-account.md)). Google sign-in is still to come.
 - "Sign in" button in the top bar / sidebar opens a dialog with `GoogleSignInButton` and a short value line.
 - Signed in: `AccountMenu` (avatar, name, email, Settings, Sign out).
 - Session: httpOnly refresh cookie; silent refresh; expired session shows a toast and keeps guest mode.
