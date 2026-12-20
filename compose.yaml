@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: mini
       POSTGRES_DB: mini
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in apps/api/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mini-local-demo}
     ports:
       - '127.0.0.1:5432:5432'
     volumes:

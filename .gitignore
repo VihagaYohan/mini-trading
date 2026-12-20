@@ -6,6 +6,8 @@ build/
 .env
 .env.*
 !.env.example
+# Demo-only local defaults, committed on purpose (ADR 0023). Never put secrets in them.
+!.env.development
 *.log
 .DS_Store
 coverage/

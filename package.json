@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "db:up": "docker compose up -d --wait && pnpm --filter @mini/api db:migrate && pnpm --filter @mini/api db:seed-cms",
+    "db:down": "docker compose down",
     "build": "turbo run build",
     "lint": "turbo run lint && pnpm lint:root",
     "lint:root": "eslint scripts tools .claude",

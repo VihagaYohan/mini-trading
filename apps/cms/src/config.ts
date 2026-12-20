@@ -16,8 +16,16 @@ const parsed = z
   })
   .parse(import.meta.env);
 
+// In development an unset address means the local API (`pnpm dev`), so a fresh clone needs no .env.
+// An empty one stays off; a build never guesses.
+const apiUrl =
+  parsed.VITE_API_URL ??
+  (import.meta.env.DEV && import.meta.env.VITE_API_URL === undefined
+    ? 'http://localhost:4000'
+    : undefined);
+
 export const cmsConfig = {
-  apiUrl: parsed.VITE_API_URL?.replace(/\/$/, ''),
+  apiUrl: apiUrl?.replace(/\/$/, ''),
   googleClientId: parsed.VITE_GOOGLE_CLIENT_ID,
   localAuthEnabled: parsed.VITE_LOCAL_AUTH_ENABLED,
 } as const;
