@@ -138,6 +138,29 @@ describe('session', () => {
     );
   });
 
+  it('signs in to the demo account with its email and password', async () => {
+    const { auth, api } = setup('web');
+
+    await auth.signInDemo(' demo@example.com ', 'MiniTrade-Demo-2026');
+
+    expect(auth.getState()).toMatchObject({ status: 'signed_in', user: { id: ALICE } });
+    expect(api.post).toHaveBeenCalledWith(
+      '/auth/demo',
+      { platform: 'web', email: 'demo@example.com', password: 'MiniTrade-Demo-2026' },
+      'include',
+    );
+  });
+
+  it('stays a guest when the demo sign-in is refused', async () => {
+    const { auth, api } = setup('web');
+    api.next.push(() => reply(401, { error: { code: 'unauthenticated' } }));
+
+    await expect(auth.signInDemo('demo@example.com', 'wrong')).rejects.toMatchObject({
+      status: 401,
+    });
+    expect(auth.getState().status).toBe('unknown');
+  });
+
   it('becomes a guest after a 401, but not without an answer', async () => {
     const { auth, api, disk } = setup('native', saved('old'));
     api.next.push(offline, offline);

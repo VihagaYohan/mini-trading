@@ -15,6 +15,8 @@ import {
 import { useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
+import { SignInDialog } from '@/features/auth';
+import { useAuthState } from '@/providers/auth';
 import { useAppI18n } from '@/providers/i18n';
 import { useAppTheme } from '@/providers/theme';
 
@@ -31,6 +33,8 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+  const { user } = useAuthState();
   const items = useMemo(() => navigationItems(t), [t]);
   const selected = navKeyForPath(location.pathname);
 
@@ -76,9 +80,9 @@ export function AppShell() {
                 <SidebarSelect
                   icon="user"
                   accessibilityLabel={t('settings.account')}
-                  value="guest"
+                  value="account"
                   options={[
-                    { value: 'guest', label: t('auth.guest') },
+                    { value: 'account', label: user?.name ?? t('auth.guest') },
                     { value: 'settings', label: t('nav.settings') },
                   ]}
                   onChange={(next) => next === 'settings' && navigate(ROUTES.settings)}
@@ -116,12 +120,22 @@ export function AppShell() {
                 {t('common.simulatedMarket')}
               </Text>
             </span>
-            <Button
-              label={t('auth.signIn')}
-              variant="primary"
-              onPress={() => navigate(ROUTES.settings)}
-              testID="web-sign-in"
-            />
+            {user ? (
+              <Button
+                label={user.name}
+                variant="secondary"
+                icon="user"
+                onPress={() => navigate(ROUTES.settings)}
+                testID="web-account"
+              />
+            ) : (
+              <Button
+                label={t('auth.signIn')}
+                variant="primary"
+                onPress={() => setSigningIn(true)}
+                testID="web-sign-in"
+              />
+            )}
           </div>
           <div className="web-shell__mobile-actions">
             <IconButton
@@ -153,6 +167,7 @@ export function AppShell() {
           </div>
         )}
       </div>
+      <SignInDialog open={signingIn} onClose={() => setSigningIn(false)} />
     </div>
   );
 }

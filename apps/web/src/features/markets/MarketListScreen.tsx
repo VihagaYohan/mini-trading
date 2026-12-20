@@ -20,6 +20,7 @@ import { useAnalytics } from '@/providers/analytics';
 import { useAppI18n } from '@/providers/i18n';
 import { useQuoteSubscription, useSocketStatus } from '@/providers/socket';
 import { useMarketClient } from '@/providers/market';
+import { useAuthState } from '@/providers/auth';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 import { useSizeClass } from '@mini/core/size';
 
@@ -37,6 +38,8 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
   const watchlistClient = useWatchlistClient();
   const watchlist = useWatchlist(watchlistClient);
   const toggle = useWatchlistToggle(watchlistClient);
+  const signedIn = useAuthState().status === 'signed_in';
+  const whereSaved = signedIn ? t('watchlist.inAccount') : t('watchlist.guest');
   const socket = useSocketStatus();
   const navigate = useNavigate();
   const sizeClass = useSizeClass();
@@ -80,7 +83,7 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
   );
   const subtitle = (
     <Text variant="caption" tone={table ? 'muted' : 'secondary'}>
-      {mode === 'markets' || table ? t('markets.subtitle') : t('watchlist.guest')}
+      {mode === 'markets' || table ? t('markets.subtitle') : whereSaved}
     </Text>
   );
   const sortButton = (
@@ -117,13 +120,7 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
         {!table && header}
         {/* `Web · Watchlist · 1440`: on a computer, where the watchlist is kept is a note above it. */}
         {table && mode === 'watchlist' && (
-          <Banner
-            message={t('watchlist.guest')}
-            tone="success"
-            icon="info"
-            quiet
-            testID="watchlist-guest"
-          />
+          <Banner message={whereSaved} tone="success" icon="info" quiet testID="watchlist-guest" />
         )}
         {mode === 'markets' && (
           <div className="market-page__search">

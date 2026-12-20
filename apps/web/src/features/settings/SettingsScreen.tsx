@@ -14,6 +14,8 @@ import {
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { SignInDialog } from '@/features/auth';
+import { useAuth, useAuthState } from '@/providers/auth';
 import { useAppI18n } from '@/providers/i18n';
 import { useAppTheme } from '@/providers/theme';
 import { ChoiceSheet } from './components/ChoiceSheet';
@@ -21,13 +23,15 @@ import { SettingValue } from './components/SettingValue';
 import { ABOUT_PAGES, THEMES } from './constants';
 import './settings.css';
 
-type Sheet = 'language' | 'theme' | 'signIn' | null;
+type Sheet = 'language' | 'theme' | 'signIn' | 'signOut' | null;
 
 /** `Web · Settings · 1440`: grouped rows, with the account card beside them on a computer. */
 export function SettingsScreen() {
   const { t, locale, setLocale } = useAppI18n();
   const { preference, setPreference } = useAppTheme();
   const navigate = useNavigate();
+  const auth = useAuth();
+  const { user } = useAuthState();
   const [sheet, setSheet] = useState<Sheet>(null);
   const close = () => setSheet(null);
 
@@ -56,15 +60,24 @@ export function SettingsScreen() {
         </Text>
         <div className="settings-page">
           <Stack gap={16}>
-            <AccountMenu
-              accessibilityLabel={t('settings.account')}
-              // Signed-in accounts come with the auth adapter; until then everyone is a guest.
-              user={null}
-              guestTitle={t('settings.guestAccount')}
-              guestHint={t('settings.guestAccountHint')}
-              onSignIn={() => setSheet('signIn')}
-              testID="settings-account-menu"
-            />
+            {user ? (
+              <AccountMenu
+                accessibilityLabel={t('settings.account')}
+                user={user}
+                signOutLabel={t('auth.signOut')}
+                onSignOut={() => setSheet('signOut')}
+                testID="settings-account-menu"
+              />
+            ) : (
+              <AccountMenu
+                accessibilityLabel={t('settings.account')}
+                user={null}
+                guestTitle={t('settings.guestAccount')}
+                guestHint={t('settings.guestAccountHint')}
+                onSignIn={() => setSheet('signIn')}
+                testID="settings-account-menu"
+              />
+            )}
             <Text variant="titleMd" heading={2}>
               {t('settings.preferences')}
             </Text>
@@ -114,14 +127,23 @@ export function SettingsScreen() {
                 {t('settings.account')}
               </Text>
               <Text variant="label" tone="secondary">
-                {t('auth.benefitTitle')}
+                {user ? t('auth.signedInAs', { name: user.name }) : t('auth.benefitTitle')}
               </Text>
               <div>
-                <Button
-                  label={t('auth.signIn')}
-                  onPress={() => setSheet('signIn')}
-                  testID="settings-sign-in"
-                />
+                {user ? (
+                  <Button
+                    label={t('auth.signOut')}
+                    variant="secondary"
+                    onPress={() => setSheet('signOut')}
+                    testID="settings-sign-out"
+                  />
+                ) : (
+                  <Button
+                    label={t('auth.signIn')}
+                    onPress={() => setSheet('signIn')}
+                    testID="settings-sign-in"
+                  />
+                )}
               </div>
             </Stack>
           </Card>
@@ -151,20 +173,31 @@ export function SettingsScreen() {
         }}
         testID="settings-theme"
       />
+      <SignInDialog open={sheet === 'signIn'} onClose={close} />
       <Dialog
-        open={sheet === 'signIn'}
+        open={sheet === 'signOut'}
         onClose={close}
         closeLabel={t('common.close')}
-        title={t('auth.signInTitle')}
+        title={t('auth.signOutTitle')}
+        testID="settings-sign-out-dialog"
+        actions={
+          <>
+            <Button
+              label={t('auth.signOut')}
+              variant="destructive"
+              onPress={() => {
+                close();
+                void auth.signOut();
+              }}
+              testID="settings-sign-out-confirm"
+            />
+            <Button label={t('common.cancel')} variant="secondary" onPress={close} />
+          </>
+        }
       >
-        <Stack gap={12}>
-          <Text variant="label" tone="secondary">
-            {t('auth.benefitBody')}
-          </Text>
-          <Text variant="caption" tone="muted">
-            {t('common.comingSoon')}
-          </Text>
-        </Stack>
+        <Text variant="label" tone="secondary">
+          {t('auth.signOutSyncedBody')}
+        </Text>
       </Dialog>
     </div>
   );

@@ -58,6 +58,16 @@ const envSchema = z
      * Production allows the local sign-in only with one.
      */
     LOCAL_AUTH_PASSWORD: z.string().min(16, 'Use at least 16 characters').max(256).optional(),
+    /**
+     * A shared reviewer account for the trading apps, signed in with email and password. The
+     * password is public on purpose (README, sign-in dialog), so the account is never a CMS admin.
+     */
+    DEMO_AUTH_EMAIL: z
+      .email()
+      .transform((value) => value.toLowerCase())
+      .optional(),
+    DEMO_AUTH_PASSWORD: z.string().min(8, 'Use at least 8 characters').max(256).optional(),
+    DEMO_AUTH_NAME: z.string().min(1).default('Demo Reviewer'),
     HOST: z.string().min(1).default('0.0.0.0'),
     PORT: z.coerce.number().int().min(0).max(65_535).default(4000),
     LOG_LEVEL: z
@@ -103,6 +113,25 @@ const envSchema = z
         if (url && URL.canParse(url) && new URL(url).protocol !== 'https:') {
           context.addIssue({ code: 'custom', path: [key], message: 'Use HTTPS in production' });
         }
+      }
+    }
+    if (config.DEMO_AUTH_EMAIL || config.DEMO_AUTH_PASSWORD) {
+      for (const key of ['DEMO_AUTH_EMAIL', 'DEMO_AUTH_PASSWORD', 'DATABASE_URL'] as const) {
+        if (!config[key]) {
+          context.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'Required for the demo account',
+          });
+        }
+      }
+      const email = config.DEMO_AUTH_EMAIL;
+      if (email && (config.CMS_ADMIN_EMAILS.includes(email) || email === config.LOCAL_AUTH_EMAIL)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['DEMO_AUTH_EMAIL'],
+          message: 'The demo account has a public password: it must not be a CMS admin',
+        });
       }
     }
     if (!config.LOCAL_AUTH_ENABLED) return;

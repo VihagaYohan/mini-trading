@@ -1,8 +1,10 @@
 import {
+  demoSignInRequestSchema,
   googleSignInRequestSchema,
   localAuthRequestSchema,
   refreshRequestSchema,
   sessionResponseSchema,
+  type DemoSignInRequest,
   type GoogleSignInRequest,
   type LocalAuthRequest,
   type RefreshRequest,
@@ -10,6 +12,11 @@ import {
   type User,
 } from '@mini/contracts';
 import { ApiError, requestJson, type HttpResponse } from '../http';
+
+type SignInPath = '/auth/google' | '/auth/local' | '/auth/demo';
+type SignInBody = GoogleSignInRequest | LocalAuthRequest | DemoSignInRequest;
+export type AuthPath = SignInPath | '/auth/refresh' | '/auth/logout';
+export type AuthBody = SignInBody | RefreshRequest;
 
 /** One value that survives a restart: SecureStore on native, `localStorage` on web. */
 export interface AuthStorage {
@@ -32,11 +39,7 @@ export interface AuthOptions {
   platform: 'web' | 'native';
   /** On web it never receives a token, only the fact that a sign-out is unfinished. */
   storage: AuthStorage;
-  post(
-    path: '/auth/google' | '/auth/local' | '/auth/refresh' | '/auth/logout',
-    body: GoogleSignInRequest | LocalAuthRequest | RefreshRequest,
-    credentials: 'include' | 'omit',
-  ): HttpCall;
+  post(path: AuthPath, body: AuthBody, credentials: 'include' | 'omit'): HttpCall;
   /** Runs something later and returns how to cancel it. */
   after(ms: number, run: () => void): () => void;
   /** Failures that the person does not need to act on. Never contains a token. */
@@ -119,10 +122,7 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
   }
 
   /** The time limit includes the body, which can stall after the headers arrived. */
-  async function send(
-    path: Parameters<typeof post>[0],
-    body: GoogleSignInRequest | LocalAuthRequest | RefreshRequest,
-  ): Promise<HttpResponse> {
+  async function send(path: AuthPath, body: AuthBody): Promise<HttpResponse> {
     const call = post(path, body, credentials);
     let stopTimer = () => {};
     const timeout = new Promise<never>((_, reject) => {
@@ -145,8 +145,8 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
   }
 
   async function exchange(
-    path: '/auth/google' | '/auth/local' | '/auth/refresh',
-    body: GoogleSignInRequest | LocalAuthRequest | RefreshRequest,
+    path: SignInPath | '/auth/refresh',
+    body: AuthBody,
   ): Promise<SessionResponse> {
     const result = await requestJson(() => send(path, body), sessionResponseSchema);
     if (result.platform !== platform) throw new ApiError('invalid_response');
@@ -216,10 +216,7 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
     return run;
   }
 
-  async function signInWith(
-    path: '/auth/google' | '/auth/local',
-    body: GoogleSignInRequest | LocalAuthRequest,
-  ): Promise<void> {
+  async function signInWith(path: SignInPath, body: SignInBody): Promise<void> {
     const started = epoch;
     return enqueue(async () => {
       if (started !== epoch) throw new ApiError('signed_out');
@@ -264,6 +261,12 @@ export function createAuthClient({ platform, storage, post, after, onProblem }: 
     async signInLocal(password?: string): Promise<void> {
       const body = localAuthRequestSchema.parse({ platform, ...(password ? { password } : {}) });
       return signInWith('/auth/local', body);
+    },
+
+    /** The shared reviewer account of a demo deployment. A wrong email or password is a 401. */
+    async signInDemo(email: string, password: string): Promise<void> {
+      const body = demoSignInRequestSchema.parse({ platform, email, password });
+      return signInWith('/auth/demo', body);
     },
 
     /**
