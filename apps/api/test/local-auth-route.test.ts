@@ -12,7 +12,7 @@ const identity = {
   pictureUrl: null,
 } as const;
 
-function setup(password?: string) {
+function setup(password?: string, now?: () => number) {
   const app = Fastify({ logger: false });
   app.register(cookie);
   registerErrorHandling(app);
@@ -32,6 +32,7 @@ function setup(password?: string) {
     ['http://localhost:5173'],
     identity,
     password,
+    now,
   );
   return { app, signInIdentity };
 }
@@ -108,6 +109,28 @@ describe('local authentication route', () => {
     expect(signInIdentity).not.toHaveBeenCalled();
     expect((await signIn({ password: 'a demo password of some length' })).statusCode).toBe(200);
     expect(signInIdentity).toHaveBeenCalledOnce();
+    await app.close();
+  });
+
+  it('stops guessing after ten wrong passwords a minute', async () => {
+    let time = 0;
+    const { app, signInIdentity } = setup('a demo password of some length', () => time);
+    const signIn = (password: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/auth/local',
+        headers: { origin: 'http://localhost:5173' },
+        payload: { platform: 'web', password },
+      });
+
+    for (let attempt = 0; attempt < 10; attempt++)
+      expect((await signIn('guess')).statusCode).toBe(401);
+    const blocked = await signIn('a demo password of some length');
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json()).toMatchObject({ error: { code: 'rate_limited' } });
+    expect(signInIdentity).not.toHaveBeenCalled();
+    time = 60_000;
+    expect((await signIn('a demo password of some length')).statusCode).toBe(200);
     await app.close();
   });
 });

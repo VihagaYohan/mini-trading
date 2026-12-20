@@ -44,7 +44,12 @@ export function SignInPage({ auth }: { auth: AuthClient }) {
     try {
       await auth.signInLocal(password || undefined);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) setProblem('Wrong admin password.');
+      if (error instanceof ApiError && error.status === 401)
+        setProblem(
+          'Sign-in was refused. Check the password, and that this site is in CORS_ORIGINS.',
+        );
+      else if (error instanceof ApiError && error.status === 429)
+        setProblem('Too many wrong passwords. Try again in a minute.');
       else setProblem(error instanceof Error ? error.message : 'Local sign-in failed.');
     } finally {
       setLoading(false);
@@ -78,7 +83,7 @@ export function SignInPage({ auth }: { auth: AuthClient }) {
               <Input
                 type="password"
                 label="Admin password"
-                hint="Not needed in local development."
+                {...(import.meta.env.DEV && { hint: 'Not needed in local development.' })}
                 value={password}
                 onChange={setPassword}
                 onSubmit={() => void signInLocal()}
