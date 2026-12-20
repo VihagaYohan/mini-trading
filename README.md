@@ -77,6 +77,23 @@ Start the API first (above). Each app reads its settings from an `.env` file nex
 | CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database. For a local login without Google, set `LOCAL_AUTH_ENABLED=true`, `LOCAL_AUTH_EMAIL` (also listed in `CMS_ADMIN_EMAILS`) in `apps/api/.env`, and `VITE_LOCAL_AUTH_ENABLED=true` in `apps/cms/.env`. Then `pnpm --filter @mini/api db:seed-cms` adds the demo pages. |
 | Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` (ending in `/ws`); on an Android emulator use `10.0.2.2` instead of `localhost`.                                                                                |
 
+### Run mobile against the live backend
+
+No local API or database needed: point the app at the Render API. Put this in `apps/mobile/.env` (git ignores it):
+
+```bash
+EXPO_PUBLIC_API_URL=https://mini-trade-api.onrender.com
+EXPO_PUBLIC_WS_URL=wss://mini-trade-api.onrender.com/ws
+EXPO_PUBLIC_CMS_HOME=true   # render Home from the CMS
+```
+
+1. Wake the API first: open <https://mini-trade-api.onrender.com/health> and wait for `{"status":"ok"}` (free plan, about a minute after 15 idle minutes). Until then the app shows its loading and offline states.
+2. iOS Simulator: `cd apps/mobile && npx expo run:ios`. Android emulator: start one in Android Studio, then `npx expo run:android`. A phone over USB: add `--device`. The live URLs work everywhere, so the `10.0.2.2` swap is not needed.
+3. After changing `.env`, restart Metro with `npx expo start --dev-client --clear`. `EXPO_PUBLIC_*` values are baked into the JavaScript bundle, so no native rebuild is needed.
+4. Publish a page in the [Content Studio](https://mini-trade-cms.onrender.com): the open app gets `layout.updated` over the socket and refetches the page within a second or two ([ADR 0018](docs/adr/0018-live-cms-pages-over-the-quotes-socket.md)). An app that was in the background checks every cached page when it comes back.
+
+For a build that runs without Metro, use `npx expo run:ios --configuration Release` or `npx expo run:android --variant release`, or an EAS preview build with the same variables set in the EAS environment ([deploy notes](docs/deploy-render.md#4-mobile)).
+
 Optional: Google sign-in (`GOOGLE_CLIENT_IDS` in the API, `VITE_GOOGLE_CLIENT_ID` in the CMS, `EXPO_PUBLIC_GOOGLE_*` in mobile) and PostHog flags and analytics (`VITE_POSTHOG_API_KEY`, `EXPO_PUBLIC_POSTHOG_API_KEY`). Without them the apps run as guests with safe flag defaults.
 
 ## Tests
