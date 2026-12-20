@@ -1,5 +1,5 @@
-import { EmptyRoute } from '@/components/empty-route';
+import { SignInScreen } from '@/features/auth';
 
 export default function SignInRoute() {
-  return <EmptyRoute title="Sign in" />;
+  return <SignInScreen />;
 }

@@ -1,5 +1,17 @@
 import type { Locale } from '@mini/core/i18n';
-import { AccountMenu, Icon, LANGUAGES, List, ListItem, PageHeader, Stack, Text } from '@sarwa/ui';
+import {
+  AccountMenu,
+  Button,
+  Dialog,
+  Icon,
+  LANGUAGES,
+  List,
+  ListItem,
+  PageHeader,
+  Stack,
+  Text,
+  useToast,
+} from '@sarwa/ui';
 import * as Application from 'expo-application';
 import { useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -8,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { syncLayoutDirection } from '@/providers/direction';
 import { useAppI18n } from '@/providers/i18n';
+import { useAuth, useSession } from '@/providers/session';
 import { useAppTheme } from '@/providers/theme';
 import { SCREEN_EDGES } from '@/shell/edges';
 import { useScreenPadding } from '@/shell/screen-padding';
@@ -15,7 +28,7 @@ import { ChoiceSheet } from './components/ChoiceSheet';
 import { SettingValue } from './components/SettingValue';
 import { ABOUT_PAGES, THEMES } from './constants';
 
-type Sheet = 'language' | 'theme' | null;
+type Sheet = 'language' | 'theme' | 'signOut' | null;
 
 /** `Settings · 390`: account, then grouped rows for preferences and about. */
 export function SettingsScreen() {
@@ -23,6 +36,9 @@ export function SettingsScreen() {
   const { preference, setPreference } = useAppTheme();
   const router = useRouter();
   const padding = useScreenPadding();
+  const auth = useAuth();
+  const { user } = useSession();
+  const showToast = useToast();
   const [sheet, setSheet] = useState<Sheet>(null);
   const close = useCallback(() => setSheet(null), []);
 
@@ -54,15 +70,24 @@ export function SettingsScreen() {
       <ScrollView style={styles.scroll} contentContainerStyle={padding}>
         <Stack gap={16}>
           <PageHeader title={t('settings.title')} />
-          <AccountMenu
-            accessibilityLabel={t('settings.account')}
-            // Signed-in accounts come with the auth adapter; until then everyone is a guest.
-            user={null}
-            guestTitle={t('settings.guestAccount')}
-            guestHint={t('settings.guestAccountHint')}
-            onSignIn={() => router.push('/sign-in')}
-            testID="settings-account"
-          />
+          {user ? (
+            <AccountMenu
+              accessibilityLabel={t('settings.account')}
+              user={user}
+              signOutLabel={t('auth.signOut')}
+              onSignOut={() => setSheet('signOut')}
+              testID="settings-account"
+            />
+          ) : (
+            <AccountMenu
+              accessibilityLabel={t('settings.account')}
+              user={null}
+              guestTitle={t('settings.guestAccount')}
+              guestHint={t('settings.guestAccountHint')}
+              onSignIn={() => router.push('/sign-in')}
+              testID="settings-account"
+            />
+          )}
           <Text variant="titleMd" heading={2}>
             {t('settings.preferences')}
           </Text>
@@ -135,6 +160,32 @@ export function SettingsScreen() {
         }}
         testID="settings-theme"
       />
+      <Dialog
+        open={sheet === 'signOut'}
+        onClose={close}
+        closeLabel={t('common.close')}
+        title={t('auth.signOutTitle')}
+        testID="settings-sign-out-dialog"
+        actions={
+          <>
+            <Button
+              label={t('auth.signOut')}
+              variant="destructive"
+              onPress={() => {
+                close();
+                void auth.signOut();
+                showToast({ message: t('auth.signedOut'), tone: 'info' });
+              }}
+              testID="settings-sign-out-confirm"
+            />
+            <Button label={t('common.cancel')} variant="secondary" onPress={close} />
+          </>
+        }
+      >
+        <Text variant="label" tone="secondary">
+          {t('auth.signOutDeviceBody')}
+        </Text>
+      </Dialog>
     </SafeAreaView>
   );
 }

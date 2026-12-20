@@ -43,11 +43,11 @@ export function AppProviders({ children }: PropsWithChildren) {
                     <DesignSystemProvider>
                       <MarketProvider>
                         <PageProvider>
-                          <WatchlistProvider>
-                            <SessionProvider>
+                          <SessionProvider>
+                            <WatchlistProvider>
                               <SocketProvider>{children}</SocketProvider>
-                            </SessionProvider>
-                          </WatchlistProvider>
+                            </WatchlistProvider>
+                          </SessionProvider>
                         </PageProvider>
                       </MarketProvider>
                     </DesignSystemProvider>

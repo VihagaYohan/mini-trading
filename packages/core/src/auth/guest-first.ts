@@ -1,19 +1,20 @@
-import { ApiError, type AuthClient, type AuthState } from '@mini/core/auth';
+import { ApiError } from '../http';
+import type { AuthClient, AuthState } from './client';
 
 const GUEST: AuthState = { status: 'guest', user: null };
 
-/** Remembers that this browser had a session, so a guest never waits for the API at launch. */
+/** Remembers that this browser or device had a session, so a guest never waits for the API at launch. */
 export interface SessionHint {
   has(): boolean;
   set(signedIn: boolean): void;
 }
 
 /**
- * The session as the web app shows it. Guests stay guests without asking the API, and a session
+ * The session as the apps show it. Guests stay guests without asking the API, and a session
  * that cannot be restored (API asleep or without accounts) reads as a guest instead of `unknown`,
  * so the local watchlist keeps working.
  */
-export function createWebAuth(client: AuthClient | null, hint: SessionHint) {
+export function createGuestFirstAuth(client: AuthClient | null, hint: SessionHint) {
   let unreachable = false;
   const listeners = new Set<() => void>();
   const emit = () => {
@@ -67,4 +68,4 @@ export function createWebAuth(client: AuthClient | null, hint: SessionHint) {
     },
   };
 }
-export type WebAuth = ReturnType<typeof createWebAuth>;
+export type GuestFirstAuth = ReturnType<typeof createGuestFirstAuth>;

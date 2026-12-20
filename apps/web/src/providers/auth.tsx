@@ -1,4 +1,10 @@
-import { createAuthClient, type AuthState, type AuthStorage } from '@mini/core/auth';
+import {
+  createAuthClient,
+  createGuestFirstAuth,
+  type AuthState,
+  type AuthStorage,
+  type GuestFirstAuth,
+} from '@mini/core/auth';
 import {
   createContext,
   useContext,
@@ -9,7 +15,6 @@ import {
 } from 'react';
 
 import { appConfig } from '@/config';
-import { createWebAuth, type WebAuth } from './web-auth';
 
 const STORAGE_KEY = 'mini-trade-web-auth';
 const HINT_KEY = 'mini-trade-web-signed-in';
@@ -29,7 +34,7 @@ const storage: AuthStorage = {
   clear: async () => localStorage.removeItem(STORAGE_KEY),
 };
 
-function createAppAuth(): WebAuth {
+function createAppAuth(): GuestFirstAuth {
   const apiUrl = appConfig.apiUrl;
   const client = apiUrl
     ? createAuthClient({
@@ -52,7 +57,7 @@ function createAppAuth(): WebAuth {
         },
       })
     : null;
-  return createWebAuth(client, {
+  return createGuestFirstAuth(client, {
     has: () => safely(() => localStorage.getItem(HINT_KEY) === '1', false),
     set: (signedIn) =>
       safely(() => {
@@ -62,7 +67,7 @@ function createAppAuth(): WebAuth {
   });
 }
 
-const AuthContext = createContext<WebAuth | null>(null);
+const AuthContext = createContext<GuestFirstAuth | null>(null);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const auth = useMemo(createAppAuth, []);
@@ -72,7 +77,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   return <AuthContext value={auth}>{children}</AuthContext>;
 }
 
-export function useAuth(): WebAuth {
+export function useAuth(): GuestFirstAuth {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error('useAuth must be used below AuthProvider');
   return auth;
