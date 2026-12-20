@@ -41,9 +41,11 @@ const calls = () =>
 beforeEach(() => {
   mockStore.clear();
   fetchMock.mockReset();
-  globalThis.fetch = fetchMock;
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 it('is a guest at launch without asking the API when this device never signed in', async () => {
   const auth = createNativeAuth(API);

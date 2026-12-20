@@ -23,11 +23,13 @@ export default {
   'auth.unavailable': 'تسجيل الدخول غير متاح الآن. يمكنك متابعة استخدام Mini Trade كزائر.',
   'auth.signOutSyncedBody': 'تبقى المفضلة محفوظة في حسابك. ويعود هذا المتصفح إلى مفضلة الزائر.',
   'auth.signOutDeviceBody': 'تبقى المفضلة محفوظة في حسابك. ويعود هذا الجهاز إلى مفضلة الزائر.',
-  'auth.merged_zero': 'لم تتم إضافة أي سهم إلى المفضلة.',
-  'auth.merged_one': 'تمت إضافة سهم واحد إلى المفضلة.',
-  'auth.merged_two': 'تمت إضافة سهمين إلى المفضلة.',
-  'auth.merged_few': 'تمت إضافة {{count}} أسهم إلى المفضلة.',
-  'auth.merged_many': 'تمت إضافة {{count}} سهمًا إلى المفضلة.',
-  'auth.merged_other': 'تمت إضافة {{count}} سهم إلى المفضلة.',
+  'auth.signedInMerged_zero': 'تم تسجيل الدخول باسم {{name}}. لم تتم إضافة أي سهم إلى المفضلة.',
+  'auth.signedInMerged_one': 'تم تسجيل الدخول باسم {{name}}. تمت إضافة سهم واحد إلى المفضلة.',
+  'auth.signedInMerged_two': 'تم تسجيل الدخول باسم {{name}}. تمت إضافة سهمين إلى المفضلة.',
+  'auth.signedInMerged_few': 'تم تسجيل الدخول باسم {{name}}. تمت إضافة {{count}} أسهم إلى المفضلة.',
+  'auth.signedInMerged_many':
+    'تم تسجيل الدخول باسم {{name}}. تمت إضافة {{count}} سهمًا إلى المفضلة.',
+  'auth.signedInMerged_other':
+    'تم تسجيل الدخول باسم {{name}}. تمت إضافة {{count}} سهم إلى المفضلة.',
   'auth.signedOut': 'تم تسجيل الخروج. يعود هذا الجهاز إلى مفضلة الزائر.',
 } as const;

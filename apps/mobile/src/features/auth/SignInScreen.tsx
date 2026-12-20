@@ -81,9 +81,11 @@ export function SignInScreen({ demoAccount = appConfig.demoAccount }: SignInScre
       .catch(() => 0);
     void queryClient.invalidateQueries({ queryKey: WATCHLIST_QUERY_KEY });
     const name = auth.getState().user?.name ?? email.trim();
-    const signedIn = t('auth.signedInAs', { name });
     showToast({
-      message: added > 0 ? `${signedIn}. ${t('auth.merged', { count: added })}` : signedIn,
+      message:
+        added > 0
+          ? t('auth.signedInMerged', { name, count: added })
+          : t('auth.signedInAs', { name }),
     });
     if (!mounted.current) return;
     setBusy(false);

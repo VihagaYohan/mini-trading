@@ -27,7 +27,7 @@ export default {
     'Your watchlist stays in your account. This browser goes back to its guest watchlist.',
   'auth.signOutDeviceBody':
     'Your watchlist stays in your account. This device goes back to its guest watchlist.',
-  'auth.merged_one': '{{count}} stock added to your watchlist.',
-  'auth.merged_other': '{{count}} stocks added to your watchlist.',
+  'auth.signedInMerged_one': 'Signed in as {{name}}. {{count}} stock added to your watchlist.',
+  'auth.signedInMerged_other': 'Signed in as {{name}}. {{count}} stocks added to your watchlist.',
   'auth.signedOut': 'Signed out. This device uses its guest watchlist again.',
 } as const;

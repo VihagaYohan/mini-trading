@@ -60,9 +60,15 @@ export function createNativeAuth(apiUrl: string | undefined = appConfig.apiUrl):
         },
       })
     : null;
+  // Read once: `has` runs on every session read while the status is unknown.
+  let signedInBefore = safely(() => SecureStore.getItem(HINT_KEY) === '1', false);
   return createGuestFirstAuth(client, {
-    has: () => safely(() => SecureStore.getItem(HINT_KEY) === '1', false),
-    set: (signedIn) => safely(() => SecureStore.setItem(HINT_KEY, signedIn ? '1' : '0'), undefined),
+    has: () => signedInBefore,
+    set(signedIn) {
+      if (signedIn === signedInBefore) return;
+      signedInBefore = signedIn;
+      safely(() => SecureStore.setItem(HINT_KEY, signedIn ? '1' : '0'), undefined);
+    },
   });
 }
 

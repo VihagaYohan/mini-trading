@@ -75,7 +75,7 @@ it('fills in the demo account, signs in, merges guest stars and closes', async (
   await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
   expect(mockSignInDemo).toHaveBeenCalledWith(DEMO.email, DEMO.password);
   expect(mockMerge).toHaveBeenCalledTimes(1);
-  expect(await screen.findByText('auth.signedInAs Demo Reviewer. auth.merged 3')).toBeTruthy();
+  expect(await screen.findByText('auth.signedInMerged Demo Reviewer 3')).toBeTruthy();
 });
 
 it('says the email or password is wrong on a 401 and stays open', async () => {
