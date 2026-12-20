@@ -2,6 +2,12 @@
 
 Full-stack mini trading platform for the Sarwa Frontend Engineer take-home.
 
+**Live demo** (free hosting: after 15 idle minutes the first visit takes about a minute to wake the API)
+
+- Trading web app: <https://mini-trade-web.onrender.com>
+- Content Studio (CMS): <https://mini-trade-cms.onrender.com>, admin password on request
+- API: <https://mini-trade-api.onrender.com/health>, live prices on `wss://mini-trade-api.onrender.com/ws`
+
 ## Docs
 
 - [Project plan](docs/PROJECT_PLAN.md): scope, architecture, decisions, cut list
