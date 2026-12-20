@@ -33,6 +33,19 @@ export function I18nProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
+  // Translations published from the CMS arrive while the app runs: show them at once.
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    if (!i18n) return undefined;
+    const update = () => refresh((value) => value + 1);
+    i18n.instance.on('languageChanged', update);
+    i18n.instance.store.on('added', update);
+    return () => {
+      i18n.instance.off('languageChanged', update);
+      i18n.instance.store.off('added', update);
+    };
+  }, [i18n]);
+
   return <I18nContext value={i18n}>{i18n ? children : null}</I18nContext>;
 }
 

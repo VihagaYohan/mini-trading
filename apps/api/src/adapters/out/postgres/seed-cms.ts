@@ -243,6 +243,90 @@ export const CMS_SEED_PAGES: readonly {
       ],
     },
   },
+  {
+    id: '99999999-9999-4999-8999-999999999999',
+    note: 'Initial Mini Trade Privacy policy page',
+    editorId: OMAR_R.id,
+    draftVersion: 1,
+    publishedVersion: 1,
+    content: {
+      schemaVersion: 1,
+      slug: 'privacy-policy',
+      kind: 'custom',
+      title: text('Privacy policy', 'سياسة الخصوصية'),
+      sections: [
+        {
+          id: 'privacy-policy-copy',
+          widget: 'richText',
+          version: 1,
+          props: {
+            markdown: text(
+              'Mini Trade is a demo. Your watchlist stays on this device; when you sign in, it is saved to your account so it follows you. We do not sell data or show ads.',
+              'ميني تريد تطبيق تجريبي. تبقى قائمة المتابعة على هذا الجهاز، وعند تسجيل الدخول تُحفظ في حسابك لتنتقل معك. لا نبيع البيانات ولا نعرض إعلانات.',
+            ),
+          },
+          data: null,
+          actions: {},
+        },
+      ],
+    },
+  },
+  {
+    id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    note: 'Initial Mini Trade Terms of use page',
+    editorId: OMAR_R.id,
+    draftVersion: 1,
+    publishedVersion: 1,
+    content: {
+      schemaVersion: 1,
+      slug: 'terms-of-use',
+      kind: 'custom',
+      title: text('Terms of use', 'شروط الاستخدام'),
+      sections: [
+        {
+          id: 'terms-of-use-copy',
+          widget: 'richText',
+          version: 1,
+          props: {
+            markdown: text(
+              'Prices in Mini Trade are simulated and are not investment advice. The app is a take-home project and is not an official Sarwa product.',
+              'الأسعار في ميني تريد افتراضية وليست نصيحة استثمارية. التطبيق مشروع تقييم وليس منتجًا رسميًا من صروة.',
+            ),
+          },
+          data: null,
+          actions: {},
+        },
+      ],
+    },
+  },
+  {
+    id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    note: 'Initial Mini Trade Open-source licences page',
+    editorId: OMAR_R.id,
+    draftVersion: 1,
+    publishedVersion: 1,
+    content: {
+      schemaVersion: 1,
+      slug: 'open-source-licences',
+      kind: 'custom',
+      title: text('Open-source licences', 'تراخيص البرمجيات المفتوحة'),
+      sections: [
+        {
+          id: 'open-source-licences-copy',
+          widget: 'richText',
+          version: 1,
+          props: {
+            markdown: text(
+              'Mini Trade is built with open-source software, including React, React Native, Expo, TanStack Query, Redux Toolkit, Fastify, zod and Lucide icons. Each is used under its own licence, such as MIT or ISC.',
+              'بُني ميني تريد ببرمجيات مفتوحة المصدر، منها React وReact Native وExpo وTanStack Query وRedux Toolkit وFastify وzod وأيقونات Lucide، وكلٌّ منها مستخدم وفق ترخيصه مثل MIT أو ISC.',
+            ),
+          },
+          data: null,
+          actions: {},
+        },
+      ],
+    },
+  },
 ];
 
 /** Seeds demo pages once and never overwrites content edited through the CMS. */

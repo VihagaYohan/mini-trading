@@ -39,7 +39,7 @@ import {
   watchlistItem,
 } from '../src/adapters/out/postgres/schema';
 import { seedMarket, seedStocks } from '../src/adapters/out/postgres/seed';
-import { seedCmsPages } from '../src/adapters/out/postgres/seed-cms';
+import { CMS_SEED_PAGES, seedCmsPages } from '../src/adapters/out/postgres/seed-cms';
 import { SEED_STOCKS } from '../src/adapters/out/seed-stocks';
 import { PriceModel, REFERENCE_DAY } from '../src/domain/price-model';
 import { MINUTE, HOUR, DAY, startOfDay } from '../src/domain/time';
@@ -115,7 +115,7 @@ it('preserves edited CMS drafts and published history when demo pages are reseed
     await migrate(db, { migrationsFolder: './drizzle' });
     await seedCmsPages(db);
     const store = new PostgresPages(db);
-    expect(await store.list()).toHaveLength(5);
+    expect(await store.list()).toHaveLength(CMS_SEED_PAGES.length);
     const home = await store.get('home');
     if (!home) throw new Error('Missing seeded home page');
 
@@ -139,7 +139,7 @@ it('preserves edited CMS drafts and published history when demo pages are reseed
     await seedCmsPages(db);
 
     expect(await store.get('home')).toEqual(before);
-    expect(await store.list()).toHaveLength(5);
+    expect(await store.list()).toHaveLength(CMS_SEED_PAGES.length);
 
     if (!before?.summary.draftVersion) throw new Error('Missing draft revision');
     const revision = {
