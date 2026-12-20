@@ -12,7 +12,7 @@ Open a link and sign in with the logins below. The apps run on free Render servi
 | -------------------- | ------------------------------------------------ | --------------------- | --------------------------------- |
 | Trading web app      | <https://mini-trade-web.onrender.com>            | `demo@example.com`    | `MiniTrade-Demo-2026`             |
 | Mobile app           | Needs a dev build: [Run the apps](#run-the-apps) | `demo@example.com`    | `MiniTrade-Demo-2026`             |
-| Content Studio (CMS) | <https://mini-trade-cms.onrender.com>            | `admin@minitrade.dev` | `CMS_PASSWORD_HERE` (review only) |
+| Content Studio (CMS) | <https://mini-trade-cms.onrender.com>            | `admin@minitrade.dev` | `AzD8nGIzMCGToHN+8FpXYjVYVVvm5jlrA4dlX5TYZDs=` (review only) |
 
 The API is at <https://mini-trade-api.onrender.com/health>, with live prices on `wss://mini-trade-api.onrender.com/ws`.
 
