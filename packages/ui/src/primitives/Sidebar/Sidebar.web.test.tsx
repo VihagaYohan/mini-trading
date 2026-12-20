@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Sidebar } from '.';
+import { Sidebar, SidebarSelect } from '.';
 import type { NavItem } from '../TabBar';
 
 afterEach(cleanup);
@@ -47,4 +47,34 @@ it('is narrow and without the name as a rail', () => {
   expect(screen.queryByText('Mini Trade')).toBeNull();
   expect(screen.getByTestId('side').style.width).toBe('104px');
   expect(screen.getByRole('button', { name: 'Home' })).toBeTruthy();
+});
+
+it('the web sidebar keeps its settings at the bottom, each a native select', async () => {
+  const onChange = vi.fn();
+  render(
+    <Sidebar
+      accessibilityLabel="Main"
+      appName="Mini Trade"
+      items={items}
+      selected="home"
+      onSelect={() => {}}
+      variant="web"
+      testID="nav"
+      footer={
+        <SidebarSelect
+          icon="language"
+          accessibilityLabel="Language"
+          value="en"
+          options={[
+            { value: 'en', label: 'English' },
+            { value: 'ar', label: 'العربية', lang: 'ar' },
+          ]}
+          onChange={onChange}
+        />
+      }
+    />,
+  );
+  expect(screen.getByTestId('nav-footer')).toBeTruthy();
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ar');
+  expect(onChange).toHaveBeenCalledWith('ar');
 });
