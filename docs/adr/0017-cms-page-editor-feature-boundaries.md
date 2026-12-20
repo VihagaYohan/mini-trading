@@ -1,6 +1,6 @@
 # ADR 0017: CMS Page Editor Feature Boundaries
 
-- Status: accepted
+- Status: accepted; the route wrappers in `src/pages` moved into `src/features` with ADR 0020
 - Date: 2026-12-19
 
 ## Context

@@ -1,4 +1,3 @@
-import { useSession } from '@mini/core/auth';
 import {
   ChevronDown,
   CircleHelp,
@@ -12,210 +11,17 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import {
-  ThemeProvider,
-  Badge,
-  Button,
-  Card,
-  ErrorState,
-  GoogleSignInButton,
-  Icon,
-  Skeleton,
-  Stack,
-  Text,
-} from '@sarwa/ui';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type PropsWithChildren,
-} from 'react';
-import { createCmsApi } from '@/api/client';
-import { createCmsAuth, loadGoogleIdentity } from '@/auth';
-import { cmsConfig } from '@/config';
-import { PageEditorPage } from '@/pages/page-editor';
-import { PageListPage } from '@/pages/page-list';
-import { TranslationsPage } from '@/pages/translations';
-import { NavigationPage } from '@/pages/navigation';
-import { ActivityPage } from '@/pages/activity';
-import { SettingsPage } from '@/pages/settings';
+import { Badge, Button, Text } from '@sarwa/ui';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { PageEditorPage } from '@/features/page-editor';
+import { PageListPage } from '@/features/page-list';
+import { TranslationsPage } from '@/features/translations';
+import { NavigationPage } from '@/features/navigation';
+import { ActivityPage } from '@/features/activity';
+import { SettingsPage } from '@/features/settings';
+import { auth, useCms } from '../providers';
 
-const queryClient = new QueryClient();
-const auth = createCmsAuth();
-
-type CmsContextValue = { api: ReturnType<typeof createCmsApi> };
-const CmsContext = createContext<CmsContextValue | null>(null);
-
-function useCms() {
-  const value = useContext(CmsContext);
-  if (!value) throw new Error('useCms must be used below CmsContext');
-  return value;
-}
-
-function AppProviders({ children }: PropsWithChildren) {
-  const api = useMemo(() => createCmsApi(auth), []);
-  return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme="light" language="en">
-        <CmsContext value={{ api }}>{children}</CmsContext>
-      </ThemeProvider>
-    </QueryClientProvider>
-  );
-}
-
-export function App() {
-  return (
-    <AppProviders>
-      <AuthGate />
-    </AppProviders>
-  );
-}
-
-function AuthGate() {
-  const session = useSession(auth);
-  const [problem, setProblem] = useState<string | null>(null);
-  const authConfigured = Boolean(cmsConfig.googleClientId || cmsConfig.localAuthEnabled);
-
-  const restore = useCallback(() => {
-    setProblem(null);
-    void auth.restore().catch((error: unknown) => {
-      setProblem(error instanceof Error ? error.message : 'The CMS could not connect to the API.');
-    });
-  }, []);
-
-  useEffect(() => {
-    if (authConfigured) void restore();
-  }, [authConfigured, restore]);
-
-  if (!authConfigured) return <SignInPage />;
-
-  if (problem) {
-    return (
-      <ErrorState
-        layout="page"
-        title="CMS unavailable"
-        body={problem}
-        action={{ label: 'Retry', onPress: restore }}
-      />
-    );
-  }
-  if (session.status === 'unknown') return <LoadingPage />;
-  if (session.status !== 'signed_in') return <SignInPage />;
-  return <CmsWorkspace user={session.user} />;
-}
-
-function LoadingPage() {
-  return (
-    <div className="cms-auth-page">
-      <Card variant="raised" padding={24}>
-        <Stack gap={20} align="center">
-          <Skeleton shape="circle" width={52} />
-          <Skeleton width={220} />
-          <Skeleton width={280} />
-        </Stack>
-      </Card>
-    </div>
-  );
-}
-
-function SignInPage() {
-  const [loading, setLoading] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  async function signIn() {
-    setProblem(null);
-    if (!cmsConfig.googleClientId) {
-      setProblem('Set VITE_GOOGLE_CLIENT_ID to enable Google sign-in for this environment.');
-      return;
-    }
-    setLoading(true);
-    try {
-      await loadGoogleIdentity();
-      await new Promise<void>((resolve, reject) => {
-        const google = window.google;
-        if (!google) return reject(new Error('Google sign-in could not be loaded.'));
-        google.accounts.id.initialize({
-          client_id: cmsConfig.googleClientId!,
-          callback: (response) => {
-            if (!response.credential) reject(new Error('Google did not return an ID token.'));
-            else void auth.signIn(response.credential).then(resolve).catch(reject);
-          },
-        });
-        google.accounts.id.prompt();
-      });
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'Sign-in failed.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function signInLocal() {
-    setProblem(null);
-    setLoading(true);
-    try {
-      await auth.signInLocal();
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'Local sign-in failed.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="cms-auth-page">
-      <Card variant="raised" padding={24}>
-        <Stack gap={24} align="center">
-          <div className="cms-brand-mark">
-            <Icon name="leaf" size="lg" tone="onBrand" />
-          </div>
-          <Stack gap={8} align="center">
-            <Text variant="titleLg" heading={1} align="center">
-              Mini Trade CMS
-            </Text>
-            <Text tone="secondary" align="center">
-              Manage the pages used by the trading clients.
-            </Text>
-          </Stack>
-          {cmsConfig.googleClientId && (
-            <GoogleSignInButton
-              label="Sign in with Google"
-              onPress={() => void signIn()}
-              loading={loading}
-            />
-          )}
-          {cmsConfig.localAuthEnabled && (
-            <Button
-              label="Continue as local admin"
-              onPress={() => void signInLocal()}
-              loading={loading}
-            />
-          )}
-          {!cmsConfig.googleClientId && !cmsConfig.localAuthEnabled && (
-            <Text tone="secondary" align="center">
-              Configure Google sign-in or enable the development-only local admin mode.
-            </Text>
-          )}
-          {problem && (
-            <div role="alert">
-              <Text tone="danger">{problem}</Text>
-            </div>
-          )}
-          <Text variant="caption" tone="muted" align="center">
-            Access is restricted to the configured CMS admin allowlist.
-          </Text>
-        </Stack>
-      </Card>
-    </div>
-  );
-}
-
-function CmsWorkspace({
+export function CmsWorkspace({
   user,
 }: {
   user: { name: string; email: string; pictureUrl: string | null };
@@ -467,8 +273,7 @@ function CmsWorkspace({
     </>
   );
 }
-
-function NavButton({
+export function NavButton({
   active,
   icon: Glyph,
   label,
