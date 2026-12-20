@@ -340,24 +340,18 @@ input {
   min-height: 320px;
 }
 
-.settings-page__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mt-space-12);
-  border-block-start: 1px solid var(--mt-color-border-subtle);
-  padding-block: var(--mt-space-20);
+/* `Web · Settings · 1440`: the settings, and the account card beside them. */
+.settings-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mt-space-24);
 }
 
-.settings-page__control {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mt-space-8);
-}
-
-.settings-page__control-label {
-  color: var(--mt-color-text-secondary);
-  font-size: var(--mt-font-size-label);
-  font-weight: 600;
+@media (min-width: 1024px) {
+  .settings-page {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
 }
 
 .home-page__cards {

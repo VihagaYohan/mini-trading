@@ -128,7 +128,12 @@ export function useSocketStatus() {
 export function useQuoteSubscription(symbols: Subscription) {
   const { subscribe } = useContext(SocketContext);
   const key = useId();
-  useEffect(() => subscribe(key, symbols), [key, symbols, subscribe]);
+  // Keyed by the symbols, not the array: a caller that builds a new array on every render
+  // (every tick) would otherwise unsubscribe and resubscribe, and with no other subscriber
+  // the socket closes and reopens in a loop.
+  const joined = symbols.join(',');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `joined` stands for `symbols`.
+  useEffect(() => subscribe(key, symbols), [key, joined, subscribe]);
 }
 
 /** Several symbols at once; re-renders only when one of their quotes changes. */
