@@ -8,3 +8,4 @@
 !packages/config/package.json
 !packages/contracts/package.json
 !packages/contracts/src/**
+!apps/api/bin/**

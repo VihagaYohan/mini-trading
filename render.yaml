@@ -11,11 +11,9 @@ services:
     autoDeploy: true
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
-    # One instance, so it migrates at start (ADR 0021). Both steps are safe to run again.
-    dockerCommand: >-
-      sh -c "node --import tsx src/database.ts migrate &&
-      node --import tsx src/database.ts seed-cms &&
-      exec node --import tsx src/main.ts"
+    # One instance, so it migrates at start (ADR 0021). A script, because Render does not run the
+    # command through a shell.
+    dockerCommand: sh bin/migrate-and-start.sh
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
