@@ -9,6 +9,7 @@ export default {
   'stock.stats.high': 'الأعلى',
   'stock.stats.low': 'الأدنى',
   'stock.stats.dayRange': 'نطاق اليوم',
+  'stock.stats.dayRangeSpoken': 'نطاق اليوم: الأدنى {{low}}، الأعلى {{high}}، الآن {{price}}',
   'stock.stats.volume': 'حجم التداول',
   'stock.range.label': 'الفترة الزمنية',
   'stock.range.1D': 'يوم واحد',

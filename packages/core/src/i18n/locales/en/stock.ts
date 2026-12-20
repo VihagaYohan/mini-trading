@@ -9,6 +9,7 @@ export default {
   'stock.stats.high': 'Day high',
   'stock.stats.low': 'Day low',
   'stock.stats.dayRange': 'Day range',
+  'stock.stats.dayRangeSpoken': 'Day range: low {{low}}, high {{high}}, now {{price}}',
   'stock.stats.volume': 'Volume',
   'stock.range.label': 'Time range',
   'stock.range.1D': '1 day',

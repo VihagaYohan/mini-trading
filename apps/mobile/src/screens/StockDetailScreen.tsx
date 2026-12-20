@@ -29,6 +29,7 @@ import { useMarketClient } from '@/providers/market';
 import { useLiveQuote, useQuoteSubscription, useSocketStatus } from '@/providers/socket';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 import { SCREEN_EDGES } from '@/shell/edges';
+import { useScreenPadding } from '@/shell/screen-padding';
 
 type ChartRange = '1D' | '1W' | '1M' | '1Y' | '5Y';
 
@@ -207,7 +208,11 @@ export function StockDetailScreen({ symbol: propSymbol }: { symbol?: string }) {
                     low: quote.low,
                     high: quote.high,
                     current: quote.price,
-                    accessibilityLabel: `${t('stock.stats.dayRange')}: ${formatPrice(quote.low)}–${formatPrice(quote.high)}, ${formatPrice(quote.price)}`,
+                    accessibilityLabel: t('stock.stats.dayRangeSpoken', {
+                      low: formatPrice(quote.low),
+                      high: formatPrice(quote.high),
+                      price: formatPrice(quote.price),
+                    }),
                   }
                 : undefined
             }
@@ -229,10 +234,11 @@ function DetailFrame({
   onBack: () => void;
   showBack: boolean;
 }) {
+  const padding = useScreenPadding();
   const { t } = useAppI18n();
   return (
     <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={padding}>
         <Stack gap={16}>
           {showBack && (
             <IconButton icon="back" accessibilityLabel={t('common.back')} onPress={onBack} />
@@ -247,5 +253,4 @@ function DetailFrame({
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   scroll: { flex: 1 },
-  content: { padding: 20 },
 });

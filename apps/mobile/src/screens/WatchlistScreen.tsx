@@ -23,6 +23,7 @@ import { useSession } from '@/providers/session';
 import { useQuoteSubscription, useSocketStatus } from '@/providers/socket';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 import { SCREEN_EDGES } from '@/shell/edges';
+import { useScreenPadding } from '@/shell/screen-padding';
 
 import { MarketRow, type MarketItem } from './MarketRow';
 
@@ -31,6 +32,7 @@ import { MarketRow, type MarketItem } from './MarketRow';
  * Undo, so a mistaken tap on the star costs nothing. Guests see where their list lives.
  */
 export function WatchlistScreen() {
+  const padding = useScreenPadding();
   const { t } = useAppI18n();
   const router = useRouter();
   const analytics = useAnalytics();
@@ -74,7 +76,7 @@ export function WatchlistScreen() {
 
   const openStock = useCallback(
     (symbol: string) => {
-      const route = { pathname: '/markets/[symbol]', params: { symbol } } as const;
+      const route = { pathname: '/watchlist/[symbol]', params: { symbol } } as const;
       // As on Markets: on a tablet the detail pane changes in place, with no history to go back through.
       if (sizeClass === 'expanded') router.replace(route);
       else router.push(route);
@@ -88,7 +90,7 @@ export function WatchlistScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={padding}>
         <Stack gap={16}>
           <Text variant="titleLg" heading={1}>
             {t('watchlist.title')}
@@ -160,5 +162,4 @@ export function WatchlistScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   scroll: { flex: 1 },
-  content: { padding: 20 },
 });

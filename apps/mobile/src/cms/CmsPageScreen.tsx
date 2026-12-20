@@ -24,6 +24,7 @@ import { useOnline, useRestoringCache } from '@/providers/query';
 import { useSession } from '@/providers/session';
 import { usePageListening } from '@/providers/socket';
 import { SCREEN_EDGES } from '@/shell/edges';
+import { useScreenPadding } from '@/shell/screen-padding';
 
 import { useSavedStocks, useWidgetRegistry } from './registry';
 
@@ -201,10 +202,11 @@ function Frame({
   onRefresh?: () => void;
   testID?: string;
 }) {
+  const padding = useScreenPadding();
   return (
     <SafeAreaView style={styles.safeArea} edges={SCREEN_EDGES}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={padding}
         testID={testID}
         refreshControl={
           onRefresh && <RefreshControl refreshing={Boolean(refreshing)} onRefresh={onRefresh} />
@@ -229,5 +231,4 @@ function PageSkeleton() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
-  content: { padding: 20, paddingBottom: 32 },
 });
