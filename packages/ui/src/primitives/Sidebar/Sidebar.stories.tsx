@@ -68,3 +68,8 @@ export const ArabicRail: Story = {
 export const Web: Story = {
   render: () => <Demo items={english} label="Main navigation" variant="web" />,
 };
+
+/** The same in Arabic: the list opens under its row and lines up with the start (right) edge. */
+export const WebArabic: Story = {
+  render: () => <Demo items={arabic} label="التنقل الرئيسي" variant="web" />,
+};
