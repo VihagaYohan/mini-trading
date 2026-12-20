@@ -33,8 +33,8 @@ it('signs in without a password in local development', async () => {
   expect(signInLocal).toHaveBeenCalledWith(undefined);
 });
 
-it('says when the sign-in is refused', async () => {
+it('says when the password is wrong', async () => {
   setup(vi.fn().mockRejectedValue(new ApiError('http', 401)));
   await userEvent.click(screen.getByRole('button', { name: 'Continue as admin' }));
-  expect((await screen.findByRole('alert')).textContent).toContain('Check the password');
+  expect((await screen.findByRole('alert')).textContent).toContain('Wrong admin password');
 });
