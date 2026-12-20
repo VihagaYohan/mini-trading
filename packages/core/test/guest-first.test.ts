@@ -1,7 +1,7 @@
-import type { AuthClient, AuthState } from '@mini/core/auth';
+import type { AuthClient, AuthState } from '../src/auth';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createWebAuth } from './web-auth';
+import { createGuestFirstAuth } from '../src/auth';
 
 const USER = {
   id: '00000000-0000-4000-8000-000000000002',
@@ -37,10 +37,10 @@ function hint(initial: boolean) {
   return { value, has: () => value.on, set: (on: boolean) => void (value.on = on) };
 }
 
-describe('web session', () => {
+describe('guest-first session', () => {
   it('is a guest without asking the API when this browser never signed in', async () => {
     const { client, fake } = fakeClient(async () => ({ status: 'guest', user: null }));
-    const auth = createWebAuth(client, hint(false));
+    const auth = createGuestFirstAuth(client, hint(false));
 
     expect(auth.getState().status).toBe('guest');
     expect((await auth.restore()).status).toBe('guest');
@@ -49,7 +49,7 @@ describe('web session', () => {
 
   it('restores a remembered session, and reads as a guest when the API cannot answer', async () => {
     const { client, fake } = fakeClient(() => Promise.reject(new Error('offline')));
-    const auth = createWebAuth(client, hint(true));
+    const auth = createGuestFirstAuth(client, hint(true));
     const listener = vi.fn();
     auth.subscribe(listener);
 
@@ -62,7 +62,7 @@ describe('web session', () => {
   it('remembers a sign-in and forgets it on sign-out', async () => {
     const { client } = fakeClient(async () => ({ status: 'guest', user: null }));
     const remembered = hint(false);
-    const auth = createWebAuth(client, remembered);
+    const auth = createGuestFirstAuth(client, remembered);
 
     await auth.signInDemo('demo@example.com', 'MiniTrade-Demo-2026');
     expect(auth.getState()).toMatchObject({ status: 'signed_in', user: { name: 'Demo Reviewer' } });
@@ -74,7 +74,7 @@ describe('web session', () => {
   });
 
   it('stays a guest and refuses account requests without an API', async () => {
-    const auth = createWebAuth(null, hint(true));
+    const auth = createGuestFirstAuth(null, hint(true));
     expect(auth.available).toBe(false);
     expect((await auth.restore()).status).toBe('guest');
     await expect(auth.authorized(async () => ({ status: 200 }))).rejects.toMatchObject({

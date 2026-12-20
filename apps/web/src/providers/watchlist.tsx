@@ -1,3 +1,4 @@
+import type { GuestFirstAuth } from '@mini/core/auth';
 import {
   createWatchlistClient,
   useWatchlist,
@@ -10,13 +11,12 @@ import { createContext, useContext, useEffect, useMemo, type PropsWithChildren }
 
 import { appConfig } from '@/config';
 import { useAuth } from './auth';
-import type { WebAuth } from './web-auth';
 
 const GUEST_KEY = 'watchlist.guest';
 const WatchlistContext = createContext<WatchlistClient | null>(null);
 
 /** Guests keep their stars in this browser; a signed-in person's list lives on the API. */
-function createWebWatchlistClient(auth: WebAuth) {
+function createWebWatchlistClient(auth: GuestFirstAuth) {
   return createWatchlistClient({
     auth,
     storage: {
