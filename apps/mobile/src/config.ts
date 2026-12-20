@@ -44,4 +44,9 @@ export const appConfig = {
   cmsHome: parsedConfig.EXPO_PUBLIC_CMS_HOME,
 } as const;
 
+// Which API a dev bundle talks to, so a stale `.env.local` or a missed `--clear` shows at once.
+if (__DEV__ && process.env.NODE_ENV !== 'test') {
+  console.info(`[config] API ${appConfig.apiUrl ?? 'unset'}, socket ${appConfig.wsUrl ?? 'unset'}`);
+}
+
 export type AppConfig = typeof appConfig;

@@ -105,7 +105,7 @@ Start the API first (above). Each app works without an `.env` file (see [above](
 
 ### Run mobile against the live backend
 
-No local API or database needed: point the app at the Render API. Put this in `apps/mobile/.env` (git ignores it):
+No local API or database needed: point the app at the Render API. Put this in `apps/mobile/.env` (git ignores it). If `apps/mobile/.env.local` exists, delete it or put the same lines there: Expo reads `.env.local` after `.env`, so its values win.
 
 ```bash
 EXPO_PUBLIC_API_URL=https://mini-trade-api.onrender.com
@@ -115,7 +115,7 @@ EXPO_PUBLIC_CMS_HOME=true   # render Home from the CMS
 
 1. Wake the API first: open <https://mini-trade-api.onrender.com/health> and wait for `{"status":"ok"}` (free plan, about a minute after 15 idle minutes). Until then the app shows its loading and offline states.
 2. iOS Simulator: `cd apps/mobile && npx expo run:ios`. Android emulator: start one in Android Studio, then `npx expo run:android`. A phone over USB: add `--device`. The live URLs work everywhere, so the `10.0.2.2` swap is not needed.
-3. After changing `.env`, restart Metro with `npx expo start --dev-client --clear`. `EXPO_PUBLIC_*` values are baked into the JavaScript bundle, so no native rebuild is needed.
+3. After changing `.env`, restart Metro with `npx expo start --dev-client --clear`. `EXPO_PUBLIC_*` values are baked into the JavaScript bundle, so no native rebuild is needed. Metro's log prints `[config] API …` at start: check it shows the Render URL.
 4. Publish a page in the [Content Studio](https://mini-trade-cms.onrender.com): the open app gets `layout.updated` over the socket and refetches the page within a second or two ([ADR 0018](docs/adr/0018-live-cms-pages-over-the-quotes-socket.md)). An app that was in the background checks every cached page when it comes back.
 
 For a build that runs without Metro, use `npx expo run:ios --configuration Release` or `npx expo run:android --variant release`, or an EAS preview build with the same variables set in the EAS environment ([deploy notes](docs/deploy-render.md#4-mobile)).
