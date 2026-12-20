@@ -31,6 +31,17 @@ export const localAuthRequestSchema = z.object({
 });
 export type LocalAuthRequest = z.infer<typeof localAuthRequestSchema>;
 
+/**
+ * The shared reviewer account of a demo deployment (DEMO_AUTH_*). Its password is public on
+ * purpose, so this account is never a CMS admin.
+ */
+export const demoSignInRequestSchema = z.object({
+  platform: authPlatformSchema,
+  email: z.string().trim().min(1).max(320),
+  password: z.string().min(1).max(256),
+});
+export type DemoSignInRequest = z.infer<typeof demoSignInRequestSchema>;
+
 const refreshTokenSchema = z.string().min(1);
 
 /** Also used for sign-out. Web sends no token: the cookie carries it. */

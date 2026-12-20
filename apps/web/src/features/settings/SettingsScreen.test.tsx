@@ -16,12 +16,29 @@ vi.mock('@/providers/i18n', () => ({
       values ? `${key} ${Object.values(values).join(' ')}` : key,
   }),
 }));
+const auth = vi.hoisted(() => ({
+  state: { status: 'guest', user: null } as {
+    status: string;
+    user: null | { id: string; name: string; email: string; pictureUrl: null; role: 'user' };
+  },
+  signOut: vi.fn(async () => undefined),
+}));
+vi.mock('@/providers/auth', () => ({
+  useAuth: () => auth,
+  useAuthState: () => auth.state,
+}));
+vi.mock('@/features/auth', () => ({
+  SignInDialog: ({ open }: { open: boolean }) =>
+    open ? <div data-testid="sign-in-dialog" /> : null,
+}));
 vi.mock('@/providers/theme', () => ({
   useAppTheme: () => ({ preference: 'system', setPreference }),
 }));
 
 afterEach(() => {
   cleanup();
+  auth.state = { status: 'guest', user: null };
+  auth.signOut.mockClear();
   setLocale.mockClear();
   setPreference.mockClear();
 });
@@ -47,4 +64,30 @@ it('opens the legal pages from the CMS', () => {
   expect(
     within(screen.getByTestId('settings-privacy-policy')).getByRole('link').getAttribute('href'),
   ).toBe('/page/privacy-policy');
+});
+
+it('opens the sign-in dialog for a guest', () => {
+  renderScreen();
+  expect(screen.queryByTestId('sign-in-dialog')).toBeNull();
+  fireEvent.click(screen.getByTestId('settings-sign-in'));
+  expect(screen.getByTestId('sign-in-dialog')).toBeTruthy();
+});
+
+it('shows the signed-in person and signs out after confirming', () => {
+  auth.state = {
+    status: 'signed_in',
+    user: {
+      id: '00000000-0000-4000-8000-000000000002',
+      name: 'Demo Reviewer',
+      email: 'demo@example.com',
+      pictureUrl: null,
+      role: 'user',
+    },
+  };
+  renderScreen();
+  expect(screen.getByTestId('settings-account-menu').textContent).toContain('demo@example.com');
+  fireEvent.click(screen.getByTestId('settings-sign-out'));
+  expect(auth.signOut).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId('settings-sign-out-confirm'));
+  expect(auth.signOut).toHaveBeenCalledOnce();
 });

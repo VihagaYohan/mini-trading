@@ -35,6 +35,14 @@ services:
       # Render makes a random one. Read it in the dashboard; it is the CMS admin password.
       - key: LOCAL_AUTH_PASSWORD
         generateValue: true
+      # The reviewer account of the trading apps. Its password is public on purpose (README and the
+      # sign-in dialog), so this is never a CMS admin email.
+      - key: DEMO_AUTH_EMAIL
+        value: demo@example.com
+      - key: DEMO_AUTH_PASSWORD
+        value: MiniTrade-Demo-2026
+      - key: DEMO_AUTH_NAME
+        value: Demo Reviewer
       # Exact HTTPS origins of the web app and the CMS, comma separated, such as
       # https://mini-trade-web.onrender.com,https://mini-trade-cms.onrender.com
       - key: CORS_ORIGINS
@@ -64,6 +72,11 @@ services:
         sync: false
       - key: VITE_CMS_HOME
         value: 'true'
+      # Shown on the sign-in dialog as the demo account; the same values as the API's DEMO_AUTH_*.
+      - key: VITE_DEMO_EMAIL
+        value: demo@example.com
+      - key: VITE_DEMO_PASSWORD
+        value: MiniTrade-Demo-2026
 
   - type: web
     name: mini-trade-cms

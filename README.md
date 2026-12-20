@@ -4,7 +4,12 @@ Full-stack mini trading platform for the Sarwa Frontend Engineer take-home.
 
 **Live demo** (free hosting: after 15 idle minutes the first visit takes about a minute to wake the API)
 
-- Trading web app: <https://mini-trade-web.onrender.com>
+- Trading web app: <https://mini-trade-web.onrender.com>. Browse as a guest, or sign in with the shared **demo account** to sync your watchlist through the API:
+  - Email: `demo@example.com`
+  - Password: `MiniTrade-Demo-2026`
+
+  The password is public on purpose and also shown on the sign-in dialog. The demo account is an ordinary user, never a CMS admin ([ADR 0022](docs/adr/0022-shared-demo-account.md)).
+
 - Content Studio (CMS): <https://mini-trade-cms.onrender.com>, admin password on request
 - API: <https://mini-trade-api.onrender.com/health>, live prices on `wss://mini-trade-api.onrender.com/ws`
 
@@ -71,11 +76,11 @@ To change the port, the market or anything else, copy [`apps/api/.env.example`](
 
 Start the API first (above). Each app reads its settings from an `.env` file next to its `.env.example`; with none, it uses the defaults below. Vite prints each web URL when it starts (5173, then 5174).
 
-| App    | Command                                                 | Notes                                                                                                                                                                                                                                                                                  |
-| ------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web    | `pnpm --filter @mini/web dev`                           | `VITE_API_URL=http://localhost:4000`, `VITE_WS_URL=ws://localhost:4000/ws`. `VITE_CMS_HOME=true` renders Home from the CMS.                                                                                                                                                            |
-| CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database. For a local login without Google, set `LOCAL_AUTH_ENABLED=true`, `LOCAL_AUTH_EMAIL` (also listed in `CMS_ADMIN_EMAILS`) in `apps/api/.env`, and `VITE_LOCAL_AUTH_ENABLED=true` in `apps/cms/.env`. Then `pnpm --filter @mini/api db:seed-cms` adds the demo pages. |
-| Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` (ending in `/ws`); on an Android emulator use `10.0.2.2` instead of `localhost`.                                                                                |
+| App    | Command                                                 | Notes                                                                                                                                                                                                                                                                                                                         |
+| ------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web    | `pnpm --filter @mini/web dev`                           | `VITE_API_URL=http://localhost:4000`, `VITE_WS_URL=ws://localhost:4000/ws`. `VITE_CMS_HOME=true` renders Home from the CMS. To sign in, set `DEMO_AUTH_EMAIL` and `DEMO_AUTH_PASSWORD` in `apps/api/.env` (needs the database), and the same values as `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` to show them on the dialog. |
+| CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database. For a local login without Google, set `LOCAL_AUTH_ENABLED=true`, `LOCAL_AUTH_EMAIL` (also listed in `CMS_ADMIN_EMAILS`) in `apps/api/.env`, and `VITE_LOCAL_AUTH_ENABLED=true` in `apps/cms/.env`. Then `pnpm --filter @mini/api db:seed-cms` adds the demo pages.                                        |
+| Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` (ending in `/ws`); on an Android emulator use `10.0.2.2` instead of `localhost`.                                                                                                                       |
 
 ### Run mobile against the live backend
 
@@ -121,7 +126,7 @@ The API, the web app and the CMS run on free Render services (one Blueprint) wit
 
 ## What I'd do next
 
-- Finish Google sign-in in the web and mobile apps, with the guest watchlist merged on sign-in.
+- Demo sign-in in the mobile app (the API already accepts it for native), then Google sign-in on web and mobile.
 - Undo on watchlist removal and per-page titles on web; error reporting to PostHog.
 - Price alerts behind the Notifications setting.
 - The later-phase extras: a ⌘K command palette and keyboard shortcuts on Markets.
