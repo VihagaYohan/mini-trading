@@ -2,8 +2,6 @@
 
 Full-stack mini trading platform for the Sarwa Frontend Engineer take-home.
 
-> Work in progress. Scope frozen on 17 Dec 2026. Run instructions will be added as the apps land.
-
 ## Docs
 
 - [Project plan](docs/PROJECT_PLAN.md): scope, architecture, decisions, cut list
@@ -63,6 +61,49 @@ pnpm --filter @mini/api dev      # http://localhost:4000, restarts on changes
 
 To change the port, the market or anything else, copy [`apps/api/.env.example`](apps/api/.env.example) to `apps/api/.env`. How it works: [spec](docs/specs/api-skeleton.md), [ADR 0007](docs/adr/0007-hexagonal-api-and-simulated-prices.md).
 
+## Run the apps
+
+Start the API first (above). Each app reads its settings from an `.env` file next to its `.env.example`; with none, it uses the defaults below. Vite prints each web URL when it starts (5173, then 5174).
+
+| App    | Command                                                 | Notes                                                                                                                                                                                                                                                                                  |
+| ------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web    | `pnpm --filter @mini/web dev`                           | `VITE_API_URL=http://localhost:4000`, `VITE_WS_URL=ws://localhost:4000/ws`. `VITE_CMS_HOME=true` renders Home from the CMS.                                                                                                                                                            |
+| CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database. For a local login without Google, set `LOCAL_AUTH_ENABLED=true`, `LOCAL_AUTH_EMAIL` (also listed in `CMS_ADMIN_EMAILS`) in `apps/api/.env`, and `VITE_LOCAL_AUTH_ENABLED=true` in `apps/cms/.env`. Then `pnpm --filter @mini/api db:seed-cms` adds the demo pages. |
+| Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` (ending in `/ws`); on an Android emulator use `10.0.2.2` instead of `localhost`.                                                                                |
+
+Optional: Google sign-in (`GOOGLE_CLIENT_IDS` in the API, `VITE_GOOGLE_CLIENT_ID` in the CMS, `EXPO_PUBLIC_GOOGLE_*` in mobile) and PostHog flags and analytics (`VITE_POSTHOG_API_KEY`, `EXPO_PUBLIC_POSTHOG_API_KEY`). Without them the apps run as guests with safe flag defaults.
+
+## Tests
+
+`pnpm test` runs about 150 test files: the API (use cases, routes, socket; Postgres adapters with Testcontainers through `test:integration`), `@sarwa/ui` (web and native component tests for every component), core (stores, i18n, page renderer, widget bindings), contracts, and the three apps. `pnpm --filter @mini/web test:e2e` runs the Playwright flows. CI also runs lint, typecheck, `check:ui-rules`, `i18n:check`, `deps:check` and `tokens:check`.
+
+## Key decisions
+
+- One pnpm and Turborepo monorepo, with layers enforced by dependency-cruiser ([ADR 0001](docs/adr/0001-monorepo-turborepo-pnpm.md), [0003](docs/adr/0003-enforce-layering-with-dependency-cruiser.md)).
+- zod contracts shared by the API and every client, with versioned CMS pages ([0005](docs/adr/0005-zod-contracts-and-page-versioning.md)).
+- A hexagonal API with a built-in price simulator ([0007](docs/adr/0007-hexagonal-api-and-simulated-prices.md)).
+- One cross-platform UI package with design tokens from the design file ([0004](docs/adr/0004-design-tokens-with-style-dictionary.md), [0012](docs/adr/0012-one-cross-platform-ui-package.md), [0015](docs/adr/0015-shadcn-web-implementations-inside-ui.md)), and our own SVG charts ([0013](docs/adr/0013-own-svg-charts.md)).
+- Server-driven UI: widget bindings live in core, and published pages reach open apps over the quotes socket ([0018](docs/adr/0018-live-cms-pages-over-the-quotes-socket.md), [0019](docs/adr/0019-cms-widget-bindings-in-core.md)).
+- Opaque sessions with refresh families ([0008](docs/adr/0008-opaque-sessions.md), [0010](docs/adr/0010-session-families.md)).
+
+All decisions: [`docs/adr`](docs/adr).
+
+## AI workflow
+
+Built with Claude Code using the repo's own skills, agents and hooks (`.claude/`). Every meaningful piece of AI work, and what was corrected, is logged in [`docs/ai-workflow.md`](docs/ai-workflow.md). See also [ADR 0002](docs/adr/0002-ai-assisted-workflow.md).
+
+## Deploy
+
+Ready, not deployed. The API targets Cloud Run with Cloud SQL ([ADR 0009](docs/adr/0009-cloud-sql.md)), the web apps build to static files, and mobile builds with EAS.
+
+## What I'd do next
+
+- Finish Google sign-in in the web and mobile apps, with the guest watchlist merged on sign-in.
+- Undo on watchlist removal and per-page titles on web; error reporting to PostHog.
+- Price alerts behind the Notifications setting.
+- The later-phase extras: a ⌘K command palette and keyboard shortcuts on Markets.
+- Deploy, with Lighthouse and device checks in CI.
+
 ## Local market database (optional)
 
 Install Docker with Compose. In `apps/api/.env` uncomment the two database lines and set
@@ -86,7 +127,7 @@ candles ending just before 2026-12-17 00:00 UTC, the simulator reference day.
 Rerunning replaces those buckets using the configured `SIMULATOR_SEED`.
 The HTTP and WebSocket APIs still use the simulator directly.
 
-## Planned layout
+## Layout
 
 ```
 apps/      api (Node), mobile (Expo), web (React), cms (React)
