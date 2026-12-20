@@ -18,6 +18,7 @@ import {
   StockTableHeader,
   Text,
   ConnectionStatus,
+  Banner,
   Button,
 } from '@sarwa/ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -89,7 +90,7 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
   );
   const subtitle = (
     <Text variant="caption" tone={table ? 'muted' : 'secondary'}>
-      {mode === 'markets' ? t('markets.subtitle') : t('watchlist.guest')}
+      {mode === 'markets' || table ? t('markets.subtitle') : t('watchlist.guest')}
     </Text>
   );
   const sortButton = (
@@ -124,6 +125,16 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
     <div className="market-page__list">
       <div className="market-page__list-content">
         {!table && header}
+        {/* `Web · Watchlist · 1440`: on a computer, where the watchlist is kept is a note above it. */}
+        {table && mode === 'watchlist' && (
+          <Banner
+            message={t('watchlist.guest')}
+            tone="success"
+            icon="info"
+            quiet
+            testID="watchlist-guest"
+          />
+        )}
         {mode === 'markets' && (
           <div className="market-page__search">
             <Input
@@ -150,7 +161,10 @@ export function MarketListScreen({ mode }: { mode: 'markets' | 'watchlist' }) {
         )}
         {(stocks.data || stocks.isError) && (
           <ConnectionStatus
-            status={connectionStatus(socket, Boolean(stocks.data))}
+            // With no stock on screen the socket stays closed on purpose: nothing to warn about.
+            status={
+              symbols.length === 0 ? 'connected' : connectionStatus(socket, Boolean(stocks.data))
+            }
             message={t('common.connection.reconnecting')}
             retry={{ label: t('common.retry'), onPress: () => void stocks.refetch() }}
           />
