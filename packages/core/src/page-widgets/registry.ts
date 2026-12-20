@@ -16,7 +16,14 @@ import {
 } from 'react';
 
 import type { I18n } from '../i18n';
-import { formatPercentChange, formatPrice, formatPriceChange } from '../i18n/format';
+import {
+  formatPercentChange,
+  formatPoints,
+  formatPointsChange,
+  formatPrice,
+  formatPriceChange,
+} from '../i18n/format';
+import { priceIndexOf } from '../market/price-index';
 import { quoteChangeOf } from '../market/presentation';
 import type { PageWidgetContext, PageWidgetRegistry } from '../page';
 import type { SizeClass } from '../size';
@@ -36,6 +43,8 @@ export interface PageWidgetServices {
   };
   useWatchlist(): { saved: ReadonlySet<string>; toggle(symbol: string): void; pending: boolean };
   useLiveQuote(symbol: string): Quote | undefined;
+  /** Live quotes of several stocks, in the same order; one update per flush, not per stock. */
+  useLiveQuotes(symbols: readonly string[]): readonly (Quote | undefined)[];
   /** Live prices for these symbols while the caller is mounted. */
   useQuoteSubscription(symbols: readonly string[]): void;
   /** True while the price stream is down: prices on screen may be old. */
@@ -366,14 +375,17 @@ function MarketSummaryBinding({
 }: Bindings & { context: Context<'marketSummary'> }) {
   const { t, locale } = services.useI18n();
   const stocks = services.useStocks();
-  const first = stocks.data?.items[0];
-  const symbols = useMemo(() => (first ? [first.stock.symbol] : []), [first]);
+  const items = stocks.data?.items;
+  const symbols = useMemo(() => items?.map(({ stock }) => stock.symbol) ?? [], [items]);
   services.useQuoteSubscription(symbols);
-  const live = services.useLiveQuote(first?.stock.symbol ?? '');
-  const quote = live ?? first?.quote;
-  const change = quote ? quoteChangeOf(quote) : undefined;
-  const name = t('home.simulatedIndex');
-  const value = quote ? formatPrice(quote.price) : '';
+  const live = services.useLiveQuotes(symbols);
+  // The design's "Mini 500": every simulated stock, price-weighted.
+  const index = items ? priceIndexOf(items, live) : undefined;
+  const change = index
+    ? quoteChangeOf({ price: index.value, previousClose: index.previousClose })
+    : undefined;
+  const name = t('home.indexName');
+  const value = index ? formatPoints(index.value) : '';
   const percent = change ? formatPercentChange(change.ratio) : '';
   const word = { up: 'Up', down: 'Down', flat: 'Flat' }[change?.direction ?? 'flat'];
   const spoken = t(`home.summary.spoken${word}` as 'home.summary.spokenUp', {
@@ -383,12 +395,12 @@ function MarketSummaryBinding({
   });
   const card = {
     title: context.section.props.title?.[locale] ?? t('home.marketOverview'),
-    subtitle: t('home.summary.subtitle', { name, market: t('common.simulatedMarket') }),
+    subtitle: t('home.summary.subtitle', { name, market: t('home.simulatedIndex') }),
     valueText: value,
     direction: change?.direction ?? 'flat',
-    changeText: change ? `${formatPriceChange(change.absolute)} (${percent})` : '',
+    changeText: change ? `${formatPointsChange(change.absolute)} (${percent})` : '',
     changeLabel: spoken,
-    prices: first?.sparkline ?? [],
+    prices: index?.sparkline ?? [],
     loading: stocks.isPending,
     testID: `cms-${context.section.id}`,
   };

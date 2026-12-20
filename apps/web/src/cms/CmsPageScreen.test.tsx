@@ -59,6 +59,7 @@ vi.mock('@/providers/query', () => ({
 }));
 vi.mock('@/providers/socket', () => ({
   useLiveQuote: () => undefined,
+  useLiveQuotes: (symbols: string[]) => symbols.map(() => undefined),
   useQuoteSubscription: vi.fn(),
   useSocketStatus: () => 'connected',
   usePageListening: vi.fn(),
@@ -127,7 +128,7 @@ afterEach(cleanup);
 it('renders the page from its sections, and reports the widget it cannot show', async () => {
   mocks.page.mockReturnValue(query({ data: home }));
   renderScreen();
-  expect(screen.getByRole('heading', { level: 1, name: 'Discover' })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: /^home\.greeting\./ })).toBeTruthy();
   expect(screen.getByText('Investing basics')).toBeTruthy();
   expect(screen.getByTestId('cms-stock-AAPL')).toBeTruthy();
   expect(mocks.track).toHaveBeenCalledWith(

@@ -132,10 +132,10 @@ describe('CMS page editor', () => {
 
   it('switches the preview language, adds a registered widget, and guards unsaved edits', async () => {
     const { user, leave } = setup();
-    await screen.findByText('Discover the market', { selector: 'h3' });
+    await screen.findByText('Discover the market', { selector: 'h2' });
     await user.selectOptions(screen.getByRole('combobox', { name: 'Preview language' }), 'ar');
     expect(screen.getByTestId('editor-device').getAttribute('dir')).toBe('rtl');
-    expect(screen.getByText('اكتشف السوق', { selector: 'h3' })).toBeTruthy();
+    expect(screen.getByText('اكتشف السوق', { selector: 'h2' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Add section' }));
     const library = await screen.findByRole('dialog', { name: 'Add section' });
     await user.type(

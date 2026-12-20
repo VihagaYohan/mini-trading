@@ -5,6 +5,7 @@ export default {
   'home.greeting.evening': 'Good evening',
   'home.marketOverview': 'Market overview',
   'home.simulatedIndex': 'Simulated index',
+  'home.indexName': 'Mini 500',
   // Values without a sign: the words say the direction.
   'home.summary.subtitle': '{{name}} · {{market}}',
   'home.summary.changeUp': 'Up {{change}}, {{percent}} today',
