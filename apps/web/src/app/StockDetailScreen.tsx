@@ -8,6 +8,7 @@ import {
   formatPriceChange,
 } from '@mini/core/i18n';
 import {
+  Button,
   ConnectionStatus,
   ErrorState,
   IconButton,
@@ -17,6 +18,7 @@ import {
   Stack,
   StockHeader,
   Text,
+  WatchlistStar,
 } from '@sarwa/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -113,45 +115,147 @@ export function StockDetailScreen({
       )
     : t('stock.chart.loading', { range: t(`stock.range.${range}` as const) });
 
-  return (
-    <DetailFrame showBack={!embedded && sizeClass !== 'expanded'} onBack={() => navigate(-1)}>
-      <div className="detail-page__content">
-        <Stack gap={16}>
-          <ConnectionStatus
-            status={socket === 'connected' ? 'connected' : 'offline'}
-            message={t('common.connection.reconnecting')}
-            retry={{ label: t('common.retry'), onPress: () => void stock.refetch() }}
+  const star = {
+    saved,
+    onToggle: () => toggle.mutate({ symbol, enabled: !saved }),
+    accessibilityLabel: t('watchlist.starLabel', { symbol }),
+    disabled: toggle.isPending || !symbol,
+  };
+  // On a computer the stock sits in cards, as in `Web · Markets · 1440` and `Web · Detail · 1440`.
+  const card = embedded || sizeClass === 'expanded';
+  const toolbar = card && (
+    <div className="detail-page__toolbar">
+      {embedded ? (
+        <Button
+          variant="link"
+          label={t('stock.openFullPage')}
+          href={`/stocks/${symbol}`}
+          onPress={() => navigate(`/stocks/${symbol}`)}
+          testID="stock-open-full-page"
+        />
+      ) : (
+        <Stack direction="row" align="center" gap={8}>
+          <IconButton
+            icon="back"
+            accessibilityLabel={t('common.back')}
+            onPress={() => navigate(-1)}
           />
-          <StockHeader
-            symbol={symbol}
-            name={detail?.stock.name ?? symbol}
-            exchange={detail?.stock.exchange ?? '—'}
-            logoUrl={detail?.stock.logoUrl}
-            price={price}
-            priceText={formatPrice(price)}
-            direction={direction}
-            changeText={`${formatPriceChange(absoluteChange)} (${formatPercentChange(percentChange)})`}
-            changeLabel={
-              change
-                ? t(`stock.spoken.${direction}` as const, {
-                    symbol,
-                    name: detail?.stock.name ?? symbol,
-                    price: formatPrice(price),
-                    percent: formatPercentChange(percentChange),
-                  })
-                : undefined
-            }
-            periodLabel={t('stock.today')}
-            staleLabel={stale ? t('common.connection.reconnecting') : undefined}
-            loading={stock.isPending}
-            star={{
-              saved,
-              onToggle: () => toggle.mutate({ symbol, enabled: !saved }),
-              accessibilityLabel: t('watchlist.starLabel', { symbol }),
-              disabled: toggle.isPending || !symbol,
-            }}
-            testID="stock-header"
-          />
+          <Text variant="label" tone="secondary">
+            {t('stock.title')}
+          </Text>
+        </Stack>
+      )}
+      <WatchlistStar {...star} testID="stock-star" />
+    </div>
+  );
+  const stats = (
+    <Stack gap={12}>
+      <Text variant="titleMd" heading={2}>
+        {t('stock.stats.title')}
+      </Text>
+      <KeyStats
+        items={[
+          { label: t('stock.stats.open'), value: formatPrice(quote?.open ?? Number.NaN) },
+          {
+            label: t('stock.stats.previousClose'),
+            value: formatPrice(quote?.previousClose ?? Number.NaN),
+          },
+          { label: t('stock.stats.high'), value: formatPrice(quote?.high ?? Number.NaN) },
+          { label: t('stock.stats.low'), value: formatPrice(quote?.low ?? Number.NaN) },
+          {
+            label: t('stock.stats.volume'),
+            value: formatCompactNumber(quote?.volume ?? Number.NaN, locale),
+          },
+        ]}
+        range={
+          quote
+            ? {
+                low: quote.low,
+                high: quote.high,
+                current: quote.price,
+                accessibilityLabel: `${t('stock.stats.dayRange')}: ${formatPrice(quote.low)}–${formatPrice(quote.high)}, ${formatPrice(quote.price)}`,
+              }
+            : undefined
+        }
+        loading={stock.isPending}
+        columns={card ? 2 : undefined}
+        testID="stock-stats"
+      />
+    </Stack>
+  );
+  const main = (
+    <Stack gap={16}>
+      <ConnectionStatus
+        status={socket === 'connected' ? 'connected' : 'offline'}
+        message={t('common.connection.reconnecting')}
+        retry={{ label: t('common.retry'), onPress: () => void stock.refetch() }}
+      />
+      {toolbar}
+      <StockHeader
+        symbol={symbol}
+        name={detail?.stock.name ?? symbol}
+        exchange={detail?.stock.exchange ?? '—'}
+        logoUrl={detail?.stock.logoUrl}
+        price={price}
+        priceText={formatPrice(price)}
+        direction={direction}
+        changeText={`${formatPriceChange(absoluteChange)} (${formatPercentChange(percentChange)})`}
+        changeLabel={
+          change
+            ? t(`stock.spoken.${direction}` as const, {
+                symbol,
+                name: detail?.stock.name ?? symbol,
+                price: formatPrice(price),
+                percent: formatPercentChange(percentChange),
+              })
+            : undefined
+        }
+        periodLabel={t('stock.today')}
+        staleLabel={stale ? t('common.connection.reconnecting') : undefined}
+        loading={stock.isPending}
+        layout={card ? 'stacked' : 'inline'}
+        star={card ? undefined : star}
+        testID="stock-header"
+      />
+      {card ? (
+        <>
+          <div className="detail-page__chart">
+            <PriceChart
+              points={points}
+              state={history.isPending ? 'loading' : history.isError ? 'error' : 'ready'}
+              live={range === '1D'}
+              accessibilityLabel={chartSummary}
+              formatPrice={formatPrice}
+              formatTime={(time) => dateText(time, locale, true)}
+              formatAxis={(time) => dateText(time, locale, false)}
+              texts={{
+                loading: t('stock.chart.loading', { range: t(`stock.range.${range}` as const) }),
+                errorTitle: t('stock.chart.errorTitle'),
+                errorBody: t('stock.chart.errorBody'),
+                retry: t('common.retry'),
+                emptyTitle: t('stock.chart.emptyTitle'),
+                emptyBody: t('stock.chart.emptyBody'),
+              }}
+              onRetry={() => void history.refetch()}
+              testID="stock-chart"
+            />
+          </div>
+          <div className="detail-page__ranges">
+            <RangeSelector
+              accessibilityLabel={t('stock.range.label')}
+              names={rangeNames}
+              value={range}
+              onChange={(next) => {
+                setRange(next);
+                analytics.track('range_changed', { symbol, range: next });
+              }}
+              disabled={history.isFetching && !history.data}
+              testID="stock-ranges"
+            />
+          </div>
+        </>
+      ) : (
+        <>
           <RangeSelector
             accessibilityLabel={t('stock.range.label')}
             names={rangeNames}
@@ -184,38 +288,31 @@ export function StockDetailScreen({
               testID="stock-chart"
             />
           </div>
-          <Stack gap={12}>
-            <Text variant="titleMd" heading={2}>
-              {t('stock.stats.title')}
-            </Text>
-            <KeyStats
-              items={[
-                { label: t('stock.stats.open'), value: formatPrice(quote?.open ?? Number.NaN) },
-                {
-                  label: t('stock.stats.previousClose'),
-                  value: formatPrice(quote?.previousClose ?? Number.NaN),
-                },
-                { label: t('stock.stats.high'), value: formatPrice(quote?.high ?? Number.NaN) },
-                { label: t('stock.stats.low'), value: formatPrice(quote?.low ?? Number.NaN) },
-                {
-                  label: t('stock.stats.volume'),
-                  value: formatCompactNumber(quote?.volume ?? Number.NaN, locale),
-                },
-              ]}
-              range={
-                quote
-                  ? {
-                      low: quote.low,
-                      high: quote.high,
-                      current: quote.price,
-                      accessibilityLabel: `${t('stock.stats.dayRange')}: ${formatPrice(quote.low)}–${formatPrice(quote.high)}, ${formatPrice(quote.price)}`,
-                    }
-                  : undefined
-              }
-              loading={stock.isPending}
-              testID="stock-stats"
-            />
-          </Stack>
+        </>
+      )}
+    </Stack>
+  );
+
+  if (card && !embedded) {
+    return (
+      <div className="detail-page detail-page--full">
+        <Text variant="titleLg" tone="brand" heading={1}>
+          {`${t('markets.title')} / ${symbol}`}
+        </Text>
+        <div className="detail-page__columns">
+          <div className="detail-card">{main}</div>
+          <div className="detail-card">{stats}</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <DetailFrame showBack={!embedded && sizeClass !== 'expanded'} onBack={() => navigate(-1)}>
+      <div className="detail-page__content">
+        <Stack gap={16}>
+          {main}
+          {(!card || embedded) && stats}
         </Stack>
       </div>
     </DetailFrame>

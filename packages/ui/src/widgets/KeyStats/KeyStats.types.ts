@@ -11,6 +11,8 @@ export interface KeyStatsProps {
   };
   /** Keeps the labels and their places. */
   loading?: boolean;
+  /** Web: a fixed number of columns, such as 2 in a narrow card. Default: as many as fit. */
+  columns?: number;
   testID?: string;
 }
 

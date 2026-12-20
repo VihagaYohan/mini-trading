@@ -17,10 +17,15 @@ test('moves from markets to detail, saves a stock, and finds it in watchlist', a
 
   await expect(page).toHaveURL(/\/markets\/AAPL$/);
   await expect(page.getByTestId('stock-header')).toBeVisible();
+  // On a computer the star sits in the card's toolbar, as in the design.
   await page
-    .getByTestId('stock-header')
+    .getByRole('region', { name: 'Stock details' })
     .getByRole('button', { name: 'AAPL in watchlist', exact: true })
     .click();
+
+  await page.getByTestId('stock-open-full-page').click();
+  await expect(page).toHaveURL(/\/stocks\/AAPL$/);
+  await expect(page.getByRole('heading', { name: 'Markets / AAPL' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Watchlist', exact: true }).click();
 

@@ -26,6 +26,11 @@ export interface StockHeaderProps {
   staleLabel?: string;
   /** The company is known, but not the price. */
   loading?: boolean;
+  /**
+   * Default: `inline`, the price at the end of the name row. `stacked` puts the price under the
+   * name, as in the stock card of `Web · Markets · 1440`.
+   */
+  layout?: 'inline' | 'stacked';
   testID?: string;
 }
 
@@ -47,10 +52,19 @@ export function StockHeader({
   star,
   staleLabel,
   loading,
+  layout = 'inline',
   testID,
 }: StockHeaderProps) {
+  const stacked = layout === 'stacked';
   return (
-    <Stack direction="row" gap={16} justify="between" align="center" wrap testID={testID}>
+    <Stack
+      direction={stacked ? 'column' : 'row'}
+      gap={16}
+      justify="between"
+      align={stacked ? 'start' : 'center'}
+      wrap={!stacked}
+      testID={testID}
+    >
       <Stack direction="row" gap={12} align="center">
         <Avatar name={symbol} imageUrl={logoUrl} size="md" />
         <Stack>

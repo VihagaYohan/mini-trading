@@ -12,7 +12,7 @@ export const ROUTES: Record<NavKey, string> = {
 };
 
 export function navKeyForPath(pathname: string): NavKey {
-  if (pathname.startsWith('/markets')) return 'markets';
+  if (pathname.startsWith('/markets') || pathname.startsWith('/stocks')) return 'markets';
   if (pathname.startsWith('/watchlist')) return 'watchlist';
   if (pathname.startsWith('/settings')) return 'settings';
   return 'home';

@@ -2,14 +2,18 @@ import { Skeleton } from '../../primitives/Skeleton';
 import { Text } from '../../primitives/Text';
 import { COLUMN_WIDTH, rangePosition, type KeyStatsProps } from './KeyStats.types';
 
-export function KeyStats({ items, range, loading, testID }: KeyStatsProps) {
+export function KeyStats({ items, range, loading, columns, testID }: KeyStatsProps) {
   const position = range && `${rangePosition(range) * 100}%`;
   return (
     <div data-testid={testID} className="ui:flex ui:flex-col ui:gap-5">
       <dl
         aria-busy={loading || undefined}
         className="ui:m-0 ui:grid ui:gap-5"
-        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${COLUMN_WIDTH}px, 1fr))` }}
+        style={{
+          gridTemplateColumns: columns
+            ? `repeat(${columns}, minmax(0, 1fr))`
+            : `repeat(auto-fill, minmax(${COLUMN_WIDTH}px, 1fr))`,
+        }}
       >
         {items.map(({ label, value }) => (
           <div key={label} className="ui:flex ui:flex-col ui:gap-1">
