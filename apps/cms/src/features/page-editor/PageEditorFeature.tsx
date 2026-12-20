@@ -8,13 +8,13 @@ import {
   type WidgetName,
 } from '@mini/contracts';
 import { ApiError } from '@mini/core/auth';
-import { Badge, Button, Input, Text } from '@sarwa/ui';
+import { Badge, Button, Text } from '@sarwa/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CloudCheck, Ellipsis, EyeOff, GripVertical, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CmsApi } from '@/api/client';
-import { isPagePublished } from '@/pages';
+import { isPagePublished } from '@/features/page-list';
 import {
   DialogActions,
   EditorIconButton,
@@ -23,9 +23,21 @@ import {
   WidgetLibrary,
 } from './components/EditorPrimitives';
 import { useEditorLeaveGuard, type EditorLeaveGuard } from './hooks/useEditorLeaveGuard';
+import { useEditorShortcuts } from './hooks/useEditorShortcuts';
+import { useUnloadWarning } from './hooks/useUnloadWarning';
 import { InspectorPanel } from './inspector/InspectorPanel';
+import { HistoryDialog } from './dialogs/HistoryDialog';
+import { PublishDialog } from './dialogs/PublishDialog';
 import { PreviewPanel } from './preview/PreviewPanel';
-import { defaultSection, sectionChanges, widgetIcon, widgetLabel } from './model';
+import {
+  defaultSection,
+  duplicateSection,
+  MAX_SECTIONS,
+  moveSection,
+  removeSection,
+  widgetIcon,
+  widgetLabel,
+} from './model';
 
 function revisionOf(page: CmsPage) {
   const { draftVersion, publishedVersion } = page.summary;
@@ -207,31 +219,15 @@ function Editor({
   }, []);
   useEditorLeaveGuard({ guard: leaveGuard, dirty, busy, onBlocked: onBlockedLeave });
 
-  useEffect(() => {
-    if (!dirty && !busy) return;
-    const prevent = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', prevent);
-    return () => window.removeEventListener('beforeunload', prevent);
-  }, [dirty, busy]);
+  useUnloadWarning(dirty || busy);
 
-  useEffect(() => {
-    const keyboard = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || modal || busy) return;
-      if (event.key.toLowerCase() === 's') {
-        event.preventDefault();
-        if (dirty) void save();
-      }
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        setModal('publish');
-      }
-    };
-    window.addEventListener('keydown', keyboard);
-    return () => window.removeEventListener('keydown', keyboard);
-  }, [busy, dirty, modal, save]);
+  useEditorShortcuts({
+    enabled: !modal && !busy,
+    onSave: useCallback(() => {
+      if (dirty) void save();
+    }, [dirty, save]),
+    onPublish: useCallback(() => setModal('publish'), []),
+  });
 
   function update(next: PageContent) {
     latest.current = next;
@@ -242,31 +238,26 @@ function Editor({
     update({ ...latest.current, sections });
   }
   function add(widget: WidgetName) {
-    if (draft.sections.length >= 50) return;
+    if (draft.sections.length >= MAX_SECTIONS) return;
     const section = defaultSection(widget, draft.kind);
     updateSections([...draft.sections, section]);
     setSelectedId(section.id);
     setModal(null);
   }
   function move(direction: -1 | 1) {
-    const next = [...draft.sections];
-    const target = selectedIndex + direction;
-    if (selectedIndex < 0 || !next[target]) return;
-    [next[selectedIndex], next[target]] = [next[target]!, next[selectedIndex]!];
-    updateSections(next);
+    if (selectedIndex < 0 || !draft.sections[selectedIndex + direction]) return;
+    updateSections(moveSection(draft.sections, selectedIndex, direction));
   }
   function duplicate() {
-    if (!selected || draft.sections.length >= 50) return;
-    const copy = { ...selected, id: crypto.randomUUID() };
-    const next = [...draft.sections];
-    next.splice(selectedIndex + 1, 0, copy);
-    updateSections(next);
-    setSelectedId(copy.id);
+    if (!selected || draft.sections.length >= MAX_SECTIONS) return;
+    const { sections, copy } = duplicateSection(draft.sections, selectedIndex, crypto.randomUUID());
+    updateSections(sections);
+    if (copy) setSelectedId(copy.id);
   }
   function remove() {
-    const next = draft.sections.filter((section) => section.id !== selectedId);
-    updateSections(next);
-    setSelectedId(next[Math.min(selectedIndex, next.length - 1)]?.id ?? null);
+    const next = removeSection(draft.sections, selectedId);
+    updateSections(next.sections);
+    setSelectedId(next.selectedId);
   }
 
   async function publish(overwrite = false): Promise<CmsPage | null> {
@@ -483,120 +474,31 @@ function Editor({
         <WidgetLibrary api={api} onAdd={add} onClose={() => setModal(null)} />
       )}
       {modal === 'publish' && (
-        <StudioDialog
-          title={
-            canPublish
-              ? `Publish ${draft.kind === 'home' ? 'Home' : draft.title.en}`
-              : 'Publish blocked'
-          }
-          onClose={() => setModal(null)}
+        <PublishDialog
+          draft={draft}
+          published={server.published}
+          canPublish={canPublish}
+          issues={validationIssues}
+          note={note}
+          onNoteChange={setNote}
           busy={busy}
-        >
-          {canPublish ? (
-            <>
-              <p>
-                {(() => {
-                  const changes = sectionChanges(draft, server.published);
-                  return `${changes.edited} sections edited, ${changes.added} added and ${changes.removed} removed.`;
-                })()}
-              </p>
-              <div className="cms-editor-dialog-check">
-                <strong>Validation passed</strong>
-                <p>Widget configuration and translations are valid.</p>
-              </div>
-              <Input
-                label="Release note · Required"
-                value={note}
-                onChange={setNote}
-                required
-                maxLength={500}
-              />
-              <DialogActions>
-                <Button
-                  label="Cancel"
-                  variant="ghost"
-                  disabled={busy}
-                  onPress={() => setModal(null)}
-                />
-                <Button
-                  label="Publish"
-                  loading={busy}
-                  disabled={!note.trim()}
-                  onPress={() => void publish()}
-                />
-              </DialogActions>
-            </>
-          ) : (
-            <>
-              <p>Fix the following issues before publishing.</p>
-              <div className="cms-editor-validation">
-                {validationIssues.map((issue, index) => (
-                  <p key={index}>
-                    {issue.path.join('.')} · {issue.message}
-                  </p>
-                ))}
-              </div>
-              <DialogActions>
-                <Button label="Close" onPress={() => setModal(null)} />
-              </DialogActions>
-            </>
-          )}
-          {problem && <p role="alert">{problem}</p>}
-        </StudioDialog>
+          problem={problem}
+          onPublish={() => void publish()}
+          onClose={() => setModal(null)}
+        />
       )}
       {modal === 'history' && (
-        <StudioDialog
-          title="Version history"
+        <HistoryDialog
+          title={draft.title.en}
+          versions={server.versions}
+          selected={historyVersion}
+          onSelect={setHistoryVersion}
+          onRollback={() => setModal('rollback')}
           onClose={() => {
             setModal(null);
             setHistoryVersion(null);
           }}
-        >
-          <p>{draft.title.en} · Choose a version to preview or restore.</p>
-          <div className="cms-editor-dialog-list">
-            {server.versions.length ? (
-              server.versions.map((version) => (
-                <button
-                  type="button"
-                  key={version.version}
-                  aria-pressed={historyVersion?.version === version.version}
-                  onClick={() => setHistoryVersion(version)}
-                >
-                  <strong>
-                    v{version.version} · {new Date(version.publishedAt).toLocaleString()}
-                  </strong>
-                  <span>{version.note ?? 'No release note'}</span>
-                </button>
-              ))
-            ) : (
-              <p>No published versions yet.</p>
-            )}
-          </div>
-          {historyVersion && (
-            <div className="cms-history-preview">
-              <PreviewPanel
-                page={historyVersion.content}
-                selectedId={null}
-                onSelect={() => undefined}
-              />
-            </div>
-          )}
-          <DialogActions>
-            <Button
-              label="Close"
-              variant="ghost"
-              onPress={() => {
-                setModal(null);
-                setHistoryVersion(null);
-              }}
-            />
-            <Button
-              label="Roll back"
-              disabled={!historyVersion}
-              onPress={() => setModal('rollback')}
-            />
-          </DialogActions>
-        </StudioDialog>
+        />
       )}
       {modal === 'rollback' && historyVersion && (
         <StudioDialog

@@ -1,5 +1,6 @@
 import type { CmsApi } from '@/api/client';
-import { PageEditorFeature, type EditorLeaveGuard } from '@/features/page-editor';
+import { PageEditorFeature } from './PageEditorFeature';
+import type { EditorLeaveGuard } from './hooks/useEditorLeaveGuard';
 
 export function PageEditorPage({
   slug,
