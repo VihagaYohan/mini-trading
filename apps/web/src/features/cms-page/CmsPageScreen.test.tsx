@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@sarwa/ui';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -112,10 +113,10 @@ const query = (overrides: object) => ({
   ...overrides,
 });
 
-const renderScreen = () =>
+const renderScreen = (fallback?: ReactElement) =>
   render(
     <ThemeProvider theme="light" language="en">
-      <CmsPageScreen slug="home" />
+      <CmsPageScreen slug="home" fallback={fallback} />
     </ThemeProvider>,
   );
 
@@ -173,5 +174,12 @@ it('says a page that is not published is not found', async () => {
   mocks.page.mockReturnValue(query({ isError: true, error: { status: 404 } }));
   renderScreen();
   expect(screen.getByText('errors.notFoundTitle')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'common.retry' })).toBeNull();
+});
+
+it('shows the code-built screen when the page cannot load and there is one', async () => {
+  mocks.page.mockReturnValue(query({ isError: true, error: { status: 500 } }));
+  renderScreen(<p>Code-built home</p>);
+  expect(screen.getByText('Code-built home')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'common.retry' })).toBeNull();
 });

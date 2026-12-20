@@ -50,6 +50,27 @@ In Claude Code, run `/mcp` once to sign in to Expo (the Expo plugin is enabled i
 
 Every ready pull request gets a review from the repo's agents, and an issue labelled `agent` becomes a pull request ([spec](docs/specs/ai-github-agents.md), [ADR 0014](docs/adr/0014-agents-on-github-without-expo-simulators.md)). Setup once: run `/install-github-app` in Claude Code (installs the Claude GitHub App and saves `CLAUDE_CODE_OAUTH_TOKEN`), then `gh label create agent`.
 
+## Run everything locally with no setup
+
+```bash
+pnpm install
+pnpm dev        # API, web app and CMS (Vite prints their URLs)
+pnpm db:up      # optional, needs Docker: Postgres for sign-in, watchlist sync and CMS editing
+```
+
+No `.env` files to create, and the mobile app (`cd apps/mobile && npx expo run:ios`) also points at the local API by default. Prices, charts and live quotes work straight away from the built-in
+simulator. After `pnpm db:up`, sign in to the web app with `demo@example.com` /
+`MiniTrade-Demo-2026` and to the CMS as the local admin (leave the password empty). `pnpm db:down` stops
+Postgres.
+
+**Why there are committed env files.** To spare reviewers any setup, the repo commits demo-only
+values in `apps/*/.env.development` (local database URL, local admin, public demo account) and
+defaults the local API URLs in code. I would not do this in a real production app: there the
+values would come from a secret manager and untracked `.env` files, with only empty
+`.env.example` files in git. Nothing committed here is a secret: the values only work on
+localhost, and the real ones (Neon database, CMS admin password) live in Render's environment.
+Details and overrides: [ADR 0023](docs/adr/0023-committed-demo-env-defaults.md).
+
 ## Run the API
 
 Needs Node 22 and pnpm. No database and no configuration: prices come from a built-in simulator.
@@ -74,13 +95,13 @@ To change the port, the market or anything else, copy [`apps/api/.env.example`](
 
 ## Run the apps
 
-Start the API first (above). Each app reads its settings from an `.env` file next to its `.env.example`; with none, it uses the defaults below. Vite prints each web URL when it starts (5173, then 5174).
+Start the API first (above). Each app works without an `.env` file (see [above](#run-everything-locally-with-no-setup)); its `.env.example` lists what you can override. Vite prints each web URL when it starts (5173, then 5174).
 
-| App    | Command                                                 | Notes                                                                                                                                                                                                                                                                                                                         |
-| ------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web    | `pnpm --filter @mini/web dev`                           | `VITE_API_URL=http://localhost:4000`, `VITE_WS_URL=ws://localhost:4000/ws`. `VITE_CMS_HOME=true` renders Home from the CMS. To sign in, set `DEMO_AUTH_EMAIL` and `DEMO_AUTH_PASSWORD` in `apps/api/.env` (needs the database), and the same values as `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` to show them on the dialog. |
-| CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database. For a local login without Google, set `LOCAL_AUTH_ENABLED=true`, `LOCAL_AUTH_EMAIL` (also listed in `CMS_ADMIN_EMAILS`) in `apps/api/.env`, and `VITE_LOCAL_AUTH_ENABLED=true` in `apps/cms/.env`. Then `pnpm --filter @mini/api db:seed-cms` adds the demo pages.                                        |
-| Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` (ending in `/ws`); on an Android emulator use `10.0.2.2` instead of `localhost`.                                                                                                                       |
+| App    | Command                                                 | Notes                                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web    | `pnpm --filter @mini/web dev`                           | Uses the local API in development. `VITE_CMS_HOME=false` shows the code-built Home. To sign in, run `pnpm db:up`: the demo account is already set in `.env.development`.                                                                 |
+| CMS    | `pnpm --filter @mini/cms dev`                           | Needs the database (`pnpm db:up`, which also seeds the demo pages). The local admin sign-in is on in development, with no password.                                                                                                      |
+| Mobile | `cd apps/mobile && npx expo run:ios` (or `run:android`) | A development build, not Expo Go: Google Sign-In needs native code. Uses the local API in development (`10.0.2.2` on the Android emulator); set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WS_URL` in `apps/mobile/.env` to point elsewhere. |
 
 ### Run mobile against the live backend
 
@@ -134,15 +155,12 @@ The API, the web app and the CMS run on free Render services (one Blueprint) wit
 
 ## Local market database (optional)
 
-Install Docker with Compose. In `apps/api/.env` uncomment the two database lines and set
-`POSTGRES_PASSWORD` to a local URL-safe password. Replace `REPLACE_ME` in
-`DATABASE_URL` with the same password. From the repository root run
+Install Docker with Compose. `pnpm db:up` starts Postgres with the demo-only password from
+`apps/api/.env.development`, migrates and seeds the CMS pages. To also load the candle history run
 
 ```bash
-docker compose --env-file apps/api/.env up -d --wait
-pnpm --filter @mini/api db:migrate
 pnpm --filter @mini/api db:seed
-docker compose --env-file apps/api/.env down
+pnpm db:down
 ```
 
 The volume retains data and the initial password across restarts. Run

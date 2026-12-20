@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { z } from 'zod';
 
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
@@ -7,8 +8,6 @@ const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional
 const envSchema = z.object({
   EXPO_PUBLIC_API_URL: optionalUrl,
   EXPO_PUBLIC_WS_URL: optionalUrl,
-  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: optionalString,
-  EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME: optionalString,
   EXPO_PUBLIC_POSTHOG_API_KEY: optionalString,
   EXPO_PUBLIC_POSTHOG_HOST: optionalUrl.default('https://us.i.posthog.com'),
   STORYBOOK_ENABLED: z.preprocess(
@@ -24,19 +23,21 @@ const envSchema = z.object({
 const parsedConfig = envSchema.parse({
   EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
   EXPO_PUBLIC_WS_URL: process.env.EXPO_PUBLIC_WS_URL,
-  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME: process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME,
   EXPO_PUBLIC_POSTHOG_API_KEY: process.env.EXPO_PUBLIC_POSTHOG_API_KEY,
   EXPO_PUBLIC_POSTHOG_HOST: process.env.EXPO_PUBLIC_POSTHOG_HOST,
   STORYBOOK_ENABLED: process.env.STORYBOOK_ENABLED,
   EXPO_PUBLIC_CMS_HOME: process.env.EXPO_PUBLIC_CMS_HOME,
 });
 
+// In development an unset address means the local API (`pnpm dev`), so a fresh clone needs no
+// .env. The Android emulator reaches the computer at 10.0.2.2. A release build never guesses.
+const localHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+const local = (url: string | undefined, fallback: string) =>
+  url ?? (__DEV__ && process.env.NODE_ENV !== 'test' ? fallback : undefined);
+
 export const appConfig = {
-  apiUrl: parsedConfig.EXPO_PUBLIC_API_URL,
-  wsUrl: parsedConfig.EXPO_PUBLIC_WS_URL,
-  googleWebClientId: parsedConfig.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  googleIosUrlScheme: parsedConfig.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME,
+  apiUrl: local(parsedConfig.EXPO_PUBLIC_API_URL, `http://${localHost}:4000`),
+  wsUrl: local(parsedConfig.EXPO_PUBLIC_WS_URL, `ws://${localHost}:4000/ws`),
   posthogApiKey: parsedConfig.EXPO_PUBLIC_POSTHOG_API_KEY,
   posthogHost: parsedConfig.EXPO_PUBLIC_POSTHOG_HOST,
   storybookEnabled: parsedConfig.STORYBOOK_ENABLED,

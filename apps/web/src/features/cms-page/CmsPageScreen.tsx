@@ -93,6 +93,9 @@ export function CmsPageScreen({ slug, fallback }: CmsPageScreenProps) {
 
   if (restoring || (page.isPending && page.fetchStatus !== 'paused')) return <PageSkeleton />;
 
+  // A screen with a code-built version (Home) shows it when the CMS cannot serve the page, for
+  // example a local API without its database.
+  if (!rendered && fallback) return fallback;
   if (!rendered) {
     return (
       <Frame>
