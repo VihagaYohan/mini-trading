@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams, usePathname } from 'expo-router';
 import type { ReactElement } from 'react';
 
 import { useAppI18n } from '@/providers/i18n';
-import { StockDetailScreen } from '@/screens/StockDetailScreen';
+import { StockDetailScreen } from '@/features/stock-detail';
 
 /**
  * A tab whose list opens a stock: a stack on phones, list and detail side by side on wide

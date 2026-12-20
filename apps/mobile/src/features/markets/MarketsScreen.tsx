@@ -25,15 +25,11 @@ import { useMarketClient } from '@/providers/market';
 import { useWatchlist, useWatchlistClient, useWatchlistToggle } from '@/providers/watchlist';
 import { SCREEN_EDGES } from '@/shell/edges';
 import { useScreenPadding } from '@/shell/screen-padding';
+import { connectionStatus } from './utils/connection-status';
 
-import { MarketRow } from './MarketRow';
+import { MarketRow } from '@/components/MarketRow';
 
 const SORTS: readonly MarketSort[] = ['name', 'price', 'percentChange', 'watchlistFirst'];
-
-function connectionStatus(socket: ReturnType<typeof useSocketStatus>, hasData: boolean) {
-  if (socket === 'connected') return 'connected' as const;
-  return hasData ? ('offline' as const) : ('reconnecting' as const);
-}
 
 export function MarketsScreen() {
   const padding = useScreenPadding();

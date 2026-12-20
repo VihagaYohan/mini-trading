@@ -1,4 +1,4 @@
-import { MarketsScreen } from '@/screens/MarketsScreen';
+import { MarketsScreen } from '@/features/markets';
 import { StockSplitLayout } from '@/shell/StockSplitLayout';
 
 export default function MarketsLayout() {

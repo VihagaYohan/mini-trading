@@ -137,7 +137,7 @@ Before the screens PRs merge, on the Android development build and the iOS simul
 
 ## New skill: `add-screen`
 
-`.claude/skills/add-screen/SKILL.md`: route file in `app/` that only reads params, screen in `src/screens` composed from `@sarwa/ui` only, data from core hooks, every state of the feature doc, keys through `add-translation-key`, analytics `screen_viewed`, tests for each state, a check in Arabic and on each size class, and the web counterpart noted for 4.2.
+`.claude/skills/add-screen/SKILL.md`: route file in `app/` that only reads params, screen in its feature folder `src/features/<feature>/` composed from `@sarwa/ui` only, data from core hooks, every state of the feature doc, keys through `add-translation-key`, analytics `screen_viewed`, tests for each state, a check in Arabic and on each size class, and the web counterpart noted for 4.2.
 
 ## PR breakdown
 

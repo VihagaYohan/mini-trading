@@ -14,7 +14,7 @@ it('has a component for every widget view', () => {
 // Jest reads @sarwa/ui from source; the app must too, or a stale `dist` hides new widgets.
 it('bundles @sarwa/ui from its source, like the tests', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { uiSource, withUiSource } = require('../../metro.ui-source.js') as {
+  const { uiSource, withUiSource } = require('../../../metro.ui-source.js') as {
     uiSource: string;
     withUiSource: (next: unknown) => (context: unknown, name: string, platform: string) => unknown;
   };
